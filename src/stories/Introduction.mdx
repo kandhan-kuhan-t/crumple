@@ -1,0 +1,29 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Introduction" />
+
+# Stickstick component catalog
+
+This catalog is the review surface for the visual language already used by the
+application. It does not introduce a new theme or UI framework.
+
+## What owns what
+
+- React owns composition and state.
+- Radix owns accessible popup-menu behavior.
+- Lucide owns interface icons.
+- Native controls own editing and focus behavior.
+- `src/styles.css` owns the current component appearance and variants.
+
+Use the toolbar to switch between the existing light and dark themes and the
+five supported accent palettes.
+
+## Suggested review order
+
+1. **Foundations** — note colors, accent colors, and Markdown typography.
+2. **Controls** — buttons, canvas navigation, and the interactive Radix menu.
+3. **Notes** — color variants, editing/resting/archive states, and empty canvas.
+4. **Workspace** — the real application assembled with representative data.
+
+Storybook documents component states. Vitest and Playwright remain the
+release-critical behavior and visual-regression gates.

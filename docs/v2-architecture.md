@@ -72,6 +72,32 @@ editor footer. It has no edit-only focus ring, font, foreground, or background;
 the caret is the editing affordance. The note card does not change border width
 when a block becomes editable.
 
+## Archive-effect subsystem
+
+Archiving commits the store transition and accessible status immediately. When
+motion is allowed and source/destination geometry is available, a transient
+`aria-hidden` canvas lazy-loads the archive-effect chunk:
+
+```text
+archive control
+    -> transient flight descriptor (visual fields + measured centres + seed)
+        -> fixed-step connected paper simulation
+            -> frozen local mesh + target-solved rigid flight
+                -> dispose WebGL resources and bounce dustbin
+```
+
+`archivePhysics.js` owns the deterministic connected mesh, constraints,
+plastic deformation, self-contact, compaction, and rigid-flight state.
+`archiveWebGL.js` owns only Three.js geometry, texture, lighting, rendering, and
+GPU cleanup. Neither module reads rendered DOM, mutates board data, or owns
+editor state. Three.js is dynamically imported and is not part of the initial
+application chunk. Reduced motion, WebGL failure, document hiding, or unmount
+skip/terminate the visual effect without changing archive semantics.
+
+The architecture decision, alternatives, and acceptance criteria are recorded
+in
+[research/physical-paper-crumple-animation.md](research/physical-paper-crumple-animation.md).
+
 ## Regression boundaries
 
 1. Exactly one block editor is mounted.

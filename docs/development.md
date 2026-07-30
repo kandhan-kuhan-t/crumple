@@ -25,9 +25,16 @@ npx playwright install chromium
 npm run dev
 ```
 
+Run the component catalog separately with:
+
+```bash
+npm run storybook
+```
+
 Before changing behavior, read:
 
 - [quality.md](quality.md) for the mandatory working and review contract;
+- [component-library.md](component-library.md) for component and Storybook conventions;
 - [v2-architecture.md](v2-architecture.md) for active binding decisions and non-goals;
 - [research/block-markdown-editor-interactions.md](research/block-markdown-editor-interactions.md) for product/library evidence;
 - the existing tests for the executable interaction contract.
@@ -53,7 +60,8 @@ npm run check
 ```
 
 `npm run check` runs repository policy, Vitest, the production build, the bundle
-budget, and the managed-Chromium Playwright suite. All five are mandatory. Do not tag, release,
+budget, the static Storybook build, and the managed-Chromium Playwright suite.
+All six are mandatory. Do not tag, release,
 or hand off a change unless this exact command is green. `npm run check:full`
 is retained as an alias for the same gate.
 
@@ -142,6 +150,9 @@ Prefer the smallest dependency that owns a real problem. For this app:
 - app code owns the small view/edit/move state machine.
 
 Do not adopt a full editor or UI framework just to replace these narrow responsibilities.
+For reusable interface patterns, follow
+[component-library.md](component-library.md): build on the current native,
+Radix, Lucide, and CSS stack, and document meaningful variants in Storybook.
 
 ## Release versioning
 

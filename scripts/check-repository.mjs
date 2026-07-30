@@ -72,6 +72,7 @@ export async function repositoryPolicyViolations(root) {
     'npm test',
     'npm run build',
     'npm run check:performance',
+    'npm run build-storybook',
     'npm run test:e2e',
   ]) {
     if (!checkScript.includes(required)) {
@@ -116,6 +117,7 @@ export async function repositoryPolicyViolations(root) {
     'AGENTS.md',
     'README.md',
     'docs/development.md',
+    'docs/component-library.md',
     'docs/quality.md',
     'docs/v2-architecture.md',
   ]) {

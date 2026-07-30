@@ -11,8 +11,10 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:visual:update": "playwright test --update-snapshots",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build",
     "check:policy": "node scripts/check-repository.mjs",
-    "check": "npm run check:policy && npm test && npm run build && npm run check:performance && npm run test:e2e",
+    "check": "npm run check:policy && npm test && npm run build && npm run check:performance && npm run build-storybook && npm run test:e2e",
     "check:full": "npm run check",
     "check:performance": "npm run build && node scripts/check-bundle.mjs",
     "restart": "./scripts/rebuild-and-launch.sh"
@@ -27,16 +29,21 @@
     "react-dom": "^18.3.1",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
+    "three": "^0.185.1",
     "zustand": "^4.5.5"
   },
   "devDependencies": {
     "@playwright/test": "^1.62.1",
+    "@storybook/addon-a11y": "^10.5.5",
+    "@storybook/addon-docs": "^10.5.5",
+    "@storybook/react-vite": "^10.5.5",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.0.1",
     "@testing-library/user-event": "^14.5.2",
     "@vitejs/plugin-react": "^4.3.2",
     "jsdom": "^25.0.0",
+    "storybook": "^10.5.5",
     "vite": "^5.4.8",
     "vite-plugin-pwa": "^0.20.5",
     "vitest": "^2.1.1"

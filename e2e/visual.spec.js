@@ -83,6 +83,116 @@ test('Tab indents only the active list item', async ({ page }) => {
   await page.screenshot({ path: screenshotPath('note-list-indented-desktop.png'), fullPage: true });
 });
 
+test('dustbin opens archived notes after archiving a note', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => { window.__STICKSTICK_ARCHIVE_SEED__ = 'visual-archive-flight'; });
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Product direction' })).toBeVisible();
+  const note = page.getByRole('group', { name: /sticky note: product direction/i });
+  await note.getByRole('button', { name: 'Archive note' }).click();
+  const flight = page.locator('.archive-physics-canvas');
+  await expect(flight).toHaveAttribute('data-archive-phase', 'crumple');
+  const sourceX = Number(await flight.getAttribute('data-archive-x'));
+  const sourceY = Number(await flight.getAttribute('data-archive-y'));
+  await expect(flight).toHaveAttribute('data-archive-phase', 'flight');
+  await expect.poll(async () => {
+    const x = Number(await flight.getAttribute('data-archive-x'));
+    const y = Number(await flight.getAttribute('data-archive-y'));
+    return Math.hypot(x - sourceX, y - sourceY);
+  }).toBeGreaterThan(120);
+  await expect(flight).toHaveCount(0);
+  await expect(page.getByText('Note archived')).toBeAttached();
+  await expect(page.getByRole('button', { name: 'Open archived notes' })).toHaveScreenshot('dustbin.png');
+  await page.getByRole('button', { name: 'Open archived notes' }).click();
+  await expect(page.getByRole('heading', { name: 'Product direction' })).toBeVisible();
+  await expect(page.getByRole('textbox')).toHaveCount(0);
+});
+
+test('archived notes retain their stable slots when another note is restored', async ({ page }) => {
+  const archivedState = structuredClone(boardState);
+  archivedState.canvases[0].notes = [
+    { ...archivedState.canvases[0].notes[0], pinned: false, x: 64, y: 112 },
+    {
+      id: 'archive-two',
+      content: '# Later note\n\nThis note stays where it was placed.',
+      color: 'sky',
+      x: 416,
+      y: 188,
+      pinned: false,
+      updatedAt: 1,
+    },
+  ];
+  await page.addInitScript(
+    ({ key, value }) => window.localStorage.setItem(key, JSON.stringify(value)),
+    { key: STORAGE_KEY, value: archivedState },
+  );
+  await page.reload();
+  await page.getByRole('button', { name: 'Open archived notes' }).click();
+
+  const archive = page.getByRole('region', { name: 'Default archive canvas' });
+  const laterNote = page.locator('.archived-note').filter({ hasText: 'Later note' });
+  const beforeRestore = await laterNote.boundingBox();
+  await expect(archive).toHaveScreenshot('archive-board.png');
+  await page.screenshot({ path: screenshotPath('archive-board-desktop.png'), fullPage: true });
+
+  await page.locator('.archived-note').filter({ hasText: 'Product direction' }).getByRole('button', { name: 'Restore' }).click();
+  await expect(laterNote).toBeVisible();
+  expect(await laterNote.boundingBox()).toEqual(beforeRestore);
+});
+
+test('reduced motion archives without leaving a flight overlay', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const note = page.getByRole('group', { name: /sticky note: product direction/i });
+  await note.getByRole('button', { name: 'Archive note' }).click();
+  await expect(page.locator('.archive-physics-canvas')).toHaveCount(0);
+  await expect(page.getByText('Note archived')).toBeAttached();
+});
+
+test('canvas tabs reveal a right scroll cue when they overflow', async ({ page }) => {
+  const crowded = structuredClone(boardState);
+  crowded.canvases = Array.from({ length: 8 }, (_, index) => ({
+    id: `canvas-${index}`,
+    name: `Workspace ${index + 1}`,
+    notes: index === 0 ? crowded.canvases[0].notes : [],
+  }));
+  crowded.selectedCanvas = 'canvas-0';
+  await page.addInitScript(
+    ({ key, value }) => window.localStorage.setItem(key, JSON.stringify(value)),
+    { key: STORAGE_KEY, value: crowded },
+  );
+  await page.reload();
+  await expect(page.locator('.canvas-scroll-cue')).toBeVisible();
+  await page.getByRole('button', { name: 'Workspace 2' }).click();
+  await expect(page.getByRole('button', { name: 'Workspace 2' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('canvas navigation and primary action use a filled elevated treatment', async ({ page }) => {
+  const tabsState = structuredClone(boardState);
+  tabsState.canvases.push({ id: 'research', name: 'Research', notes: [] });
+  await page.addInitScript(
+    ({ key, value }) => window.localStorage.setItem(key, JSON.stringify(value)),
+    { key: STORAGE_KEY, value: tabsState },
+  );
+  await page.reload();
+
+  const tabs = page.getByRole('navigation', { name: 'Canvases' });
+  await page.getByRole('button', { name: 'Research' }).click();
+  await expect(page.getByRole('button', { name: 'Research' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(tabs).toHaveScreenshot('canvas-tabs-selected.png');
+  await expect(page.getByRole('button', { name: 'New note' })).toHaveScreenshot('new-note-button.png');
+  await page.screenshot({ path: screenshotPath('canvas-navigation-desktop.png'), fullPage: true });
+});
+
+test('theme control presents physical day and night emblems while toggling modes', async ({ page }) => {
+  const themeControl = page.getByRole('button', { name: 'Use dark mode' });
+  await expect(themeControl).toHaveScreenshot('theme-control-dark.png');
+
+  await themeControl.click();
+  const lightControl = page.getByRole('button', { name: 'Use light mode' });
+  await expect(lightControl).toBeVisible();
+  await expect(lightControl).toHaveScreenshot('theme-control-light.png');
+});
+
 test('Enter after a heading and blank-space clicks start normal paragraphs', async ({ page }) => {
   const headingOnlyState = structuredClone(boardState);
   headingOnlyState.canvases[0].notes[0].content = '# Solo heading';

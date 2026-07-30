@@ -1,0 +1,99 @@
+html,
+body,
+#storybook-root {
+  min-height: 100%;
+}
+
+body {
+  overflow: auto;
+}
+
+.storybook-canvas {
+  min-height: 100vh;
+  padding: 32px;
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+.storybook-canvas:has(.app) {
+  padding: 0;
+}
+
+.storybook-section {
+  display: grid;
+  gap: 18px;
+  width: min(100%, 1080px);
+  margin: 0 auto;
+}
+
+.storybook-section > h2,
+.storybook-section > p {
+  margin: 0;
+}
+
+.storybook-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 20px;
+}
+
+.storybook-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.storybook-variant-list {
+  display: grid;
+  gap: 18px;
+}
+
+.storybook-variant-list > div {
+  display: grid;
+  gap: 8px;
+}
+
+.storybook-variant-list h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.storybook-swatch {
+  min-height: 120px;
+  display: grid;
+  align-content: end;
+  gap: 3px;
+  border: 1px solid #00000024;
+  border-radius: 10px;
+  padding: 14px;
+  color: #24221d;
+}
+
+.storybook-swatch strong,
+.storybook-swatch code {
+  font-size: 12px;
+}
+
+.storybook-stage {
+  min-height: 330px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #c8c6c0;
+  border-radius: 12px;
+  background-color: var(--canvas);
+  background-image: radial-gradient(#c7c4bd 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.storybook-stage .note {
+  left: 24px;
+  top: 24px;
+}
+
+.storybook-menu-stage {
+  min-height: 260px;
+  display: grid;
+  place-items: start;
+  padding: 24px;
+}

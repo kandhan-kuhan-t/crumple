@@ -5,7 +5,7 @@ export const HISTORY_LIMIT = 20_000;
 
 const uid = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
 
-export const DEFAULT_THEME = { mode: 'light' };
+export const DEFAULT_THEME = { mode: 'light', accent: 'indigo', effectsSound: false };
 
 export const starter = {
   id: 'default',

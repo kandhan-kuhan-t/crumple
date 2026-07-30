@@ -85,6 +85,8 @@ cannot pass.
 
 Read `docs/v2-architecture.md` before changing the editing state machine and
 `docs/development.md` before changing release or snapshot workflows.
+Read `docs/component-library.md` before adding or changing a reusable visual
+pattern, component variant, Storybook story, or UI dependency.
 
 The policy gate automatically rejects focused/skipped tests, a mismatched Node
 pin, an incomplete release gate, raw-HTML editor APIs, and other known

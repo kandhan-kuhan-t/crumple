@@ -9,17 +9,18 @@ import React, {
 } from 'react';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import {
-  Archive,
   Check,
-  ChevronDown,
+  ChevronRight,
   CirclePlus,
   GripHorizontal,
   Moon,
+  Paintbrush,
   Palette,
   Pin,
   PinOff,
   Redo2,
   Sun,
+  Trash2,
   Undo2,
   X,
 } from 'lucide-react';
@@ -46,6 +47,124 @@ const THEMES = {
   light: { canvas: '#f3f1ec', ink: '#242424', chrome: '#ffffff' },
   dark: { canvas: '#20201f', ink: '#f6f5f2', chrome: '#2b2b2a' },
 };
+
+const ARCHIVE_COLUMNS = 4;
+const ARCHIVE_Y_OFFSETS = [0, 8, -5, 4];
+
+const archivePosition = (index) => {
+  const column = index % ARCHIVE_COLUMNS;
+  return {
+    left: 48 + column * 324,
+    top: 44 + Math.floor(index / ARCHIVE_COLUMNS) * 600 + ARCHIVE_Y_OFFSETS[column],
+  };
+};
+
+const ACCENTS = [
+  { id: 'indigo', label: 'Indigo', value: '#4f46e5', strong: '#3730a3', soft: '#e0e7ff', contrast: '#ffffff' },
+  { id: 'coral', label: 'Coral', value: '#e85d4a', strong: '#b83e31', soft: '#ffe0da', contrast: '#ffffff' },
+  { id: 'forest', label: 'Forest', value: '#27835c', strong: '#176344', soft: '#d9f3e6', contrast: '#ffffff' },
+  { id: 'amber', label: 'Amber', value: '#c97900', strong: '#945600', soft: '#ffedc2', contrast: '#ffffff' },
+  { id: 'plum', label: 'Plum', value: '#8c4ab7', strong: '#66328a', soft: '#f1ddff', contrast: '#ffffff' },
+];
+
+function playPaperCrunch() {
+  try {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return;
+    const context = new AudioContext();
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    oscillator.type = 'triangle';
+    oscillator.frequency.setValueAtTime(320, context.currentTime);
+    oscillator.frequency.exponentialRampToValueAtTime(105, context.currentTime + 0.12);
+    gain.gain.setValueAtTime(0.0001, context.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.09, context.currentTime + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.15);
+    oscillator.connect(gain).connect(context.destination);
+    oscillator.start();
+    oscillator.stop(context.currentTime + 0.16);
+    oscillator.addEventListener('ended', () => context.close());
+  } catch {
+    // Sound is optional enhancement; the archive action must never depend on it.
+  }
+}
+
+function useReducedMotionPreference() {
+  const [reduced, setReduced] = useState(
+    () => typeof window.matchMedia === 'function'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return undefined;
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReduced(query.matches);
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+  return reduced;
+}
+
+function ArchiveFlight({ flight, onComplete }) {
+  const canvasRef = useRef(null);
+  const reducedMotion = useReducedMotionPreference();
+
+  useEffect(() => {
+    if (reducedMotion || navigator.userAgent.includes('jsdom')) {
+      onComplete(flight.id, false);
+      return undefined;
+    }
+    let disposed = false;
+    let cleanup = () => {};
+    import('./archiveWebGL')
+      .then(({ runArchiveWebGL }) => {
+        if (disposed || !canvasRef.current) return;
+        cleanup = runArchiveWebGL({
+          canvas: canvasRef.current,
+          flight,
+          onPhase: () => {},
+          onComplete: () => onComplete(flight.id, true),
+          onFailure: () => onComplete(flight.id, false),
+        });
+      })
+      .catch(() => onComplete(flight.id, false));
+    return () => {
+      disposed = true;
+      cleanup();
+    };
+  }, [flight, onComplete, reducedMotion]);
+
+  if (reducedMotion) return null;
+  return (
+    <canvas
+      ref={canvasRef}
+      className="archive-physics-canvas"
+      data-archive-flight={flight.id}
+      aria-hidden="true"
+    />
+  );
+}
+
+function Dustbin({ binRef, onOpenArchive, bump }) {
+  return (
+    <button
+      ref={binRef}
+      className={`dustbin ${bump ? 'is-bouncing' : ''}`}
+      type="button"
+      aria-label="Open archived notes"
+      title="Open archived notes"
+      onClick={onOpenArchive}
+    >
+      <span className="dustbin-lid" aria-hidden="true" />
+      <span className="dustbin-body" aria-hidden="true">
+        <i className="discarded-sticky sticky-one" />
+        <i className="discarded-sticky sticky-two" />
+        <i className="discarded-sticky sticky-three" />
+        <Trash2 size={20} strokeWidth={2.2} />
+      </span>
+    </button>
+  );
+}
 
 function usePersist() {
   const save = useBoard((state) => state.save);
@@ -368,12 +487,11 @@ export function MarkdownView({ source, onEdit }) {
   );
 }
 
-function Note({ note, editing, onEdit, onFinish }) {
+function Note({ note, editing, onArchive, onEdit, onFinish }) {
   const updateNote = useBoard((state) => state.updateNote);
   const updateNoteContent = useBoard((state) => state.updateNoteContent);
   const undoNote = useBoard((state) => state.undoNote);
   const redoNote = useBoard((state) => state.redoNote);
-  const archiveNote = useBoard((state) => state.archiveNote);
   const save = useBoard((state) => state.save);
   const noteRef = useRef(null);
   const drag = useRef(null);
@@ -800,7 +918,7 @@ function Note({ note, editing, onEdit, onFinish }) {
             type="button"
             aria-label="Archive note"
             disabled={editing}
-            onClick={() => archiveNote(note.id)}
+            onClick={(event) => onArchive(note, event.currentTarget)}
           >
             <X size={17} />
           </button>
@@ -817,10 +935,14 @@ function Note({ note, editing, onEdit, onFinish }) {
   );
 }
 
-function ArchivedNote({ note }) {
+function ArchivedNote({ note, archiveIndex }) {
   const restoreNote = useBoard((state) => state.restoreNote);
+  const position = archivePosition(archiveIndex);
   return (
-    <article className={`note archived-note note-${note.color}`}>
+    <article
+      className={`note archived-note note-${note.color}`}
+      style={position}
+    >
       <header className="note-bar">
         <PinOff size={17} aria-label="Archived" />
         <button className="restore-note" type="button" onClick={() => restoreNote(note.id)}>
@@ -834,14 +956,29 @@ function ArchivedNote({ note }) {
 
 export function App() {
   usePersist();
-  const { canvases, selectedCanvas, addCanvas, addNote, selectCanvas, theme, updateTheme, save } = useBoard();
+  const { canvases, selectedCanvas, addCanvas, addNote, archiveNote, selectCanvas, theme, updateTheme, save } = useBoard();
   const canvas = canvases.find((item) => item.id === selectedCanvas) ?? canvases[0];
   const [showArchive, setShowArchive] = useState(false);
   const [editingNoteId, setEditingNoteId] = useState(null);
+  const [flights, setFlights] = useState([]);
+  const [binBump, setBinBump] = useState(false);
+  const [status, setStatus] = useState('');
+  const tabsRef = useRef(null);
+  const binRef = useRef(null);
+  const [showCanvasScrollCue, setShowCanvasScrollCue] = useState(false);
   const palette = THEMES[theme.mode];
+  const accent = ACCENTS.find((item) => item.id === theme.accent) ?? ACCENTS[0];
   const css = useMemo(
-    () => ({ '--canvas': palette.canvas, '--ink': palette.ink, '--chrome': palette.chrome }),
-    [palette],
+    () => ({
+      '--canvas': palette.canvas,
+      '--ink': palette.ink,
+      '--chrome': palette.chrome,
+      '--accent': accent.value,
+      '--accent-strong': accent.strong,
+      '--accent-soft': accent.soft,
+      '--accent-contrast': accent.contrast,
+    }),
+    [accent, palette],
   );
   const visibleNotes = canvas.notes.filter((note) => (showArchive ? !note.pinned : note.pinned));
   const workspaceName = showArchive ? `${canvas.name} archive` : canvas.name;
@@ -857,6 +994,62 @@ export function App() {
     setEditingNoteId(id);
   };
 
+  const updateCanvasScrollCue = () => {
+    const tabs = tabsRef.current;
+    if (!tabs) return;
+    setShowCanvasScrollCue(tabs.scrollWidth - tabs.clientWidth - tabs.scrollLeft > 2);
+  };
+
+  useLayoutEffect(() => {
+    updateCanvasScrollCue();
+    window.addEventListener('resize', updateCanvasScrollCue);
+    return () => window.removeEventListener('resize', updateCanvasScrollCue);
+  }, [canvases.length]);
+
+  const openArchive = () => {
+    save();
+    setEditingNoteId(null);
+    setShowArchive(true);
+  };
+
+  const archiveWithFlight = (note, origin) => {
+    const source = origin.closest('.note')?.getBoundingClientRect();
+    const bin = binRef.current?.getBoundingClientRect();
+    const id = `${note.id}-${Date.now()}-${Math.random()}`;
+    if (source && bin) {
+      const readableLines = note.content
+        .split('\n')
+        .map((line) => line.replace(/^#{1,6}\s+|^[-*+]\s+|^>\s?/, '').replace(/[*_`~]/g, '').trim())
+        .filter(Boolean);
+      setFlights((current) => [...current, {
+        id,
+        color: note.color,
+        title: readableLines[0] ?? 'Untitled note',
+        excerpt: readableLines.slice(1, 3).join(' · '),
+        seed: window.__STICKSTICK_ARCHIVE_SEED__ ?? id,
+        sourceX: source.left + source.width / 2,
+        sourceY: source.top + source.height / 2,
+        binX: bin.left + bin.width / 2,
+        binY: bin.top + bin.height / 2,
+        width: source.width,
+        height: source.height,
+      }]);
+    }
+    if (theme.effectsSound) playPaperCrunch();
+    archiveNote(note.id);
+    save();
+    setEditingNoteId(null);
+    setStatus('Note archived');
+  };
+
+  const completeFlight = (id, animated = true) => {
+    setFlights((current) => current.filter((flight) => flight.id !== id));
+    if (animated) {
+      setBinBump(true);
+      window.setTimeout(() => setBinBump(false), 260);
+    }
+  };
+
   return (
     <main className="app" style={css}>
       <header className="topbar">
@@ -865,44 +1058,41 @@ export function App() {
           <span>stickstick</span>
         </div>
         <div className="canvas-switcher">
-          <DropdownMenu.Root>
-            <DropdownMenu.Trigger asChild>
-              <button className="canvas-name" aria-label={`Select canvas, currently ${workspaceName}`}>
-                {workspaceName}<ChevronDown size={15} />
+          <nav
+            ref={tabsRef}
+            className="canvas-tabs"
+            aria-label="Canvases"
+            onScroll={updateCanvasScrollCue}
+          >
+            {canvases.map((item) => (
+              <button
+                key={item.id}
+                className={`canvas-tab ${item.id === selectedCanvas && !showArchive ? 'is-selected' : ''}`}
+                type="button"
+                aria-pressed={item.id === selectedCanvas && !showArchive}
+                onClick={() => {
+                  save();
+                  selectCanvas(item.id);
+                  setShowArchive(false);
+                  setEditingNoteId(null);
+                }}
+              >
+                {item.name}
               </button>
-            </DropdownMenu.Trigger>
-            <DropdownMenu.Portal>
-              <DropdownMenu.Content className="menu" sideOffset={8}>
-                {canvases.map((item) => (
-                  <DropdownMenu.Item
-                    key={item.id}
-                    className="menu-item"
-                    onSelect={() => {
-                      save();
-                      selectCanvas(item.id);
-                      setShowArchive(false);
-                      setEditingNoteId(null);
-                    }}
-                  >
-                    {item.name}{item.id === selectedCanvas && !showArchive && <Check size={14} />}
-                  </DropdownMenu.Item>
-                ))}
-                <DropdownMenu.Separator className="menu-divider" />
-                <DropdownMenu.Item className="menu-item" onSelect={() => setShowArchive(true)}>
-                  <Archive size={15} />{canvas.name} archive{showArchive && <Check size={14} />}
-                </DropdownMenu.Item>
-                <DropdownMenu.Item
-                  className="menu-item"
-                  onSelect={() => {
-                    const name = window.prompt('Name this canvas');
-                    if (name !== null) addCanvas(name);
-                  }}
-                >
-                  <CirclePlus size={15} />New canvas
-                </DropdownMenu.Item>
-              </DropdownMenu.Content>
-            </DropdownMenu.Portal>
-          </DropdownMenu.Root>
+            ))}
+            <button
+              className="canvas-tab canvas-add"
+              type="button"
+              aria-label="New canvas"
+              onClick={() => {
+                const name = window.prompt('Name this canvas');
+                if (name !== null) addCanvas(name);
+              }}
+            >
+              <CirclePlus size={16} />
+            </button>
+          </nav>
+          {showCanvasScrollCue && <span className="canvas-scroll-cue" aria-hidden="true"><ChevronRight size={18} /></span>}
         </div>
         <div className="top-actions">
           {!showArchive && (
@@ -910,26 +1100,54 @@ export function App() {
               <CirclePlus size={17} />New note
             </button>
           )}
+          <DropdownMenu.Root>
+            <DropdownMenu.Trigger asChild>
+              <button className="icon-button palette-button" type="button" aria-label="Choose accent color">
+                <span className="palette-button-icon" aria-hidden="true">
+                  <Paintbrush size={18} strokeWidth={2.2} />
+                </span>
+              </button>
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Portal>
+              <DropdownMenu.Content className="menu" sideOffset={8} align="end">
+                {ACCENTS.map((item) => (
+                  <DropdownMenu.Item
+                    key={item.id}
+                    className="menu-item"
+                    onSelect={() => updateTheme({ accent: item.id })}
+                  >
+                    <span className="accent-swatch" style={{ background: item.value }} />
+                    {item.label}{accent.id === item.id && <Check size={14} />}
+                  </DropdownMenu.Item>
+                ))}
+                <DropdownMenu.Separator className="menu-divider" />
+                <DropdownMenu.Item
+                  className="menu-item"
+                  onSelect={() => updateTheme({ effectsSound: !theme.effectsSound })}
+                >
+                  Effects sound{theme.effectsSound && <Check size={14} />}
+                </DropdownMenu.Item>
+              </DropdownMenu.Content>
+            </DropdownMenu.Portal>
+          </DropdownMenu.Root>
           <button
-            className="icon-button"
-            type="button"
-            aria-label={showArchive ? 'Return to canvas' : 'Open archived notes'}
-            aria-pressed={showArchive}
-            onClick={() => {
-              save();
-              setEditingNoteId(null);
-              setShowArchive((value) => !value);
-            }}
-          >
-            <Archive size={18} />
-          </button>
-          <button
-            className="icon-button"
+            className={`icon-button theme-button theme-button--${theme.mode === 'light' ? 'dark' : 'light'}`}
             type="button"
             aria-label={`Use ${theme.mode === 'light' ? 'dark' : 'light'} mode`}
             onClick={() => updateTheme({ mode: theme.mode === 'light' ? 'dark' : 'light' })}
           >
-            {theme.mode === 'light' ? <Moon size={18} /> : <Sun size={18} />}
+            {theme.mode === 'light' ? (
+              <span className="theme-button-icon" aria-hidden="true">
+                <Moon className="theme-button-moon" size={19} strokeWidth={2.2} />
+                <span className="theme-button-star theme-button-star--large" />
+                <span className="theme-button-star theme-button-star--small" />
+              </span>
+            ) : (
+              <span className="theme-button-icon" aria-hidden="true">
+                <Sun className="theme-button-sun" size={20} strokeWidth={2.1} />
+                <Paintbrush className="theme-button-brush" size={10} strokeWidth={2.4} />
+              </span>
+            )}
           </button>
         </div>
       </header>
@@ -947,12 +1165,13 @@ export function App() {
       >
         {visibleNotes.map((note) => (
           showArchive
-            ? <ArchivedNote key={note.id} note={note} />
+            ? <ArchivedNote key={note.id} note={note} archiveIndex={canvas.notes.indexOf(note)} />
             : (
               <Note
                 key={note.id}
                 note={note}
                 editing={editingNoteId === note.id}
+                onArchive={archiveWithFlight}
                 onEdit={() => beginEdit(note.id)}
                 onFinish={() => setEditingNoteId((current) => (current === note.id ? null : current))}
               />
@@ -964,12 +1183,12 @@ export function App() {
             <CirclePlus size={20} />Create your first note
           </button>
         )}
-        <p className="board-hint">
-          {showArchive
-            ? 'Restore a note to return it to the canvas'
-            : 'Click a block to edit · ⌘/Ctrl+Z undo · ↑/↓ move between blocks · Tab indents lists'}
-        </p>
       </section>
+      {!showArchive && <Dustbin binRef={binRef} onOpenArchive={openArchive} bump={binBump} />}
+      <div className="archive-flight-layer" aria-hidden="true">
+        {flights.map((flight) => <ArchiveFlight key={flight.id} flight={flight} onComplete={completeFlight} />)}
+      </div>
+      <p className="sr-only" aria-live="polite">{status}</p>
     </main>
   );
 }

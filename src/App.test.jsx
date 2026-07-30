@@ -472,10 +472,49 @@ describe('sticky note editor', () => {
     render(<App />);
     const note = screen.getByRole('group', { name: /sticky note/i });
     await user.click(within(note).getByRole('button', { name: /archive note/i }));
+    expect(screen.getByText('Note archived')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /open archived notes/i }));
     expect(screen.getByRole('heading', { name: 'Project plan' })).toBeInTheDocument();
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /restore/i }));
     expect(useBoard.getState().canvases[0].notes[0].pinned).toBe(true);
+  });
+
+  it('keeps archived notes in their stable archive slots when another note is restored', async () => {
+    resetBoard([
+      { id: 'first', content: '# First', color: 'sun', x: 40, y: 100, pinned: false, updatedAt: 1 },
+      { id: 'second', content: '# Second', color: 'sky', x: 420, y: 170, pinned: false, updatedAt: 1 },
+    ]);
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: /open archived notes/i }));
+    const second = screen.getByRole('heading', { name: 'Second' }).closest('article');
+    expect(second).toHaveStyle({ left: '372px', top: '52px' });
+
+    const first = screen.getByRole('heading', { name: 'First' }).closest('article');
+    await user.click(within(first).getByRole('button', { name: /restore/i }));
+    expect(second).toHaveStyle({ left: '372px', top: '52px' });
+    expect(useBoard.getState().canvases[0].notes).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: 'first', x: 40, y: 100, pinned: true }),
+      expect.objectContaining({ id: 'second', x: 420, y: 170, pinned: false }),
+    ]));
+  });
+
+  it('uses the dustbin to open the archive and removes the old bottom hint', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<App />);
+    await user.click(screen.getByRole('button', { name: /open archived notes/i }));
+    expect(screen.getByRole('region', { name: /default archive canvas/i })).toBeInTheDocument();
+    expect(container.querySelector('.board-hint')).not.toBeInTheDocument();
+  });
+
+  it('persists a chosen accent color and exposes canvases as selectable tabs', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: /choose accent color/i }));
+    await user.click(screen.getByRole('menuitem', { name: /coral/i }));
+    expect(useBoard.getState().theme.accent).toBe('coral');
+    expect(screen.getByRole('button', { name: 'Default' })).toHaveAttribute('aria-pressed', 'true');
   });
 });

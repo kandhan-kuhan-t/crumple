@@ -63,6 +63,7 @@ v2 contract.
 | Focus, pointer, selection, reload, or browser keyboard behavior | Playwright interaction assertion |
 | Typography, spacing, geometry, color, focus treatment | Playwright assertion plus reviewed golden and full-page captures |
 | Dependency or build configuration | Repository policy, production build, bundle budget, complete gate |
+| Reusable component or component variant | Story for each meaningful state, static Storybook build, and applicable behavior/visual coverage |
 | Documentation or comments only | Repository policy and link/command verification; run the complete gate if instructions or workflows change |
 
 For every bug fix, first add or identify a test that fails for the reported
@@ -86,7 +87,8 @@ npm run check
 2. Vitest behavior and source-preservation tests;
 3. production build;
 4. initial JavaScript bundle budget;
-5. managed-Chromium interaction and visual-regression tests.
+5. static Storybook catalog build;
+6. managed-Chromium interaction and visual-regression tests.
 
 Do not claim that a change is complete if any stage was skipped, failed, or was
 run before the final edit. Report the exact failure and remaining uncertainty.

@@ -46,8 +46,9 @@ Markdown rendering supports CommonMark plus GitHub-flavored tables, task lists, 
 
 The active architecture is documented in
 [docs/v2-architecture.md](docs/v2-architecture.md). The engineering standard is
-in [docs/quality.md](docs/quality.md), and the development and release workflow
-is in [docs/development.md](docs/development.md).
+in [docs/quality.md](docs/quality.md), the component catalog standard is in
+[docs/component-library.md](docs/component-library.md), and the development and
+release workflow is in [docs/development.md](docs/development.md).
 
 ## Requirements
 
@@ -75,6 +76,14 @@ Vite normally serves the app at `http://localhost:5173`.
 
 On macOS, `npm run restart` builds the app, restarts the project-owned Vite process at `127.0.0.1:5173`, and opens it.
 
+To browse existing components, states, colors, and assembled examples:
+
+```bash
+npm run storybook
+```
+
+Storybook runs at `http://localhost:6006`.
+
 ## Quality gates
 
 ```bash
@@ -87,7 +96,8 @@ This runs:
 2. Vitest behavior and source-preservation tests;
 3. the production build;
 4. the JavaScript bundle budget;
-5. Playwright interaction and visual-regression tests in managed Chromium.
+5. the static Storybook catalog build;
+6. Playwright interaction and visual-regression tests in managed Chromium.
 
 `npm run check` is the complete required release gate. Do not substitute
 `npm test`, `npm run build`, or a manual browser pass for it. `npm run
@@ -128,6 +138,7 @@ docs/screenshots/            Reviewed 15-inch MacBook desktop captures
 src/store.test.js            Store and persistence contract
 docs/v2-architecture.md      Active block-editor decisions and regression rules
 docs/quality.md              Required engineering, testing, and handoff standard
+docs/component-library.md    Storybook and component-library standard
 docs/architecture.md         Preserved v1 whole-note editor decisions
 docs/development.md          nvm workflow and release checklist
 AGENTS.md                    Required agent workflow and product invariants
@@ -135,6 +146,8 @@ docs/research/               Baseline audit, product research, test strategy
 scripts/check-bundle.mjs     Initial JavaScript budget
 scripts/check-repository.mjs Enforced repository and architecture policy
 scripts/rebuild-and-launch.sh macOS local restart helper
+src/stories/                 Existing component and variant catalog
+.storybook/                  Storybook React–Vite configuration
 ```
 
 ## Data policy
