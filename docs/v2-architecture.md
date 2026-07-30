@@ -94,6 +94,13 @@ editor state. Three.js is dynamically imported and is not part of the initial
 application chunk. Reduced motion, WebGL failure, document hiding, or unmount
 skip/terminate the visual effect without changing archive semantics.
 
+`theme.archiveSpeed` persists one of `relaxed`, `standard`, or `swift`.
+The renderer multiplies elapsed presentation time before advancing the same
+fixed-step simulation. Speed therefore changes wall-clock duration without
+changing solver timestep, constraint ordering, seeded shape, or destination.
+Missing/legacy values fall back to `standard`; reduced motion always overrides
+the configured speed and skips the effect.
+
 The architecture decision, alternatives, and acceptance criteria are recorded
 in
 [research/physical-paper-crumple-animation.md](research/physical-paper-crumple-animation.md).

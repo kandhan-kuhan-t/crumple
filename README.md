@@ -7,6 +7,46 @@ Stickstick is a local-first canvas for Markdown-native sticky notes. Its core pr
 The source string remains canonical; the editor replaces only the parser-derived source range that was activated.
 The sole supported runtime is a Safari-installed PWA on a 15-inch MacBook.
 
+## Product positioning
+
+This is not a general-purpose whiteboard, drawing tool, diagrammer, database, or
+"second brain." It is a private pinboard for Markdown notes: open the board,
+double-click where the thought belongs, type, and leave the note pinned there.
+Spatial placement is the organization.
+
+The interaction promise is intentionally immediate:
+
+1. Open the board and see the notes where they were left.
+2. Double-click blank space to create and place a note in one action.
+3. Type without choosing an object type, template, or editing mode.
+4. Click one rendered block to change exactly that source.
+5. Finish and return to a quiet, readable board.
+
+The product should feel more like a physical desk than an infinite-canvas
+workspace. Drawing tools, connectors, object palettes, nested navigation,
+databases, AI panels, and elaborate organizational systems are explicit
+non-goals. If a feature slows down creating, reading, or repositioning a note,
+it probably does not belong.
+
+Working positioning lines:
+
+- **A private pinboard for Markdown notes.**
+- **Not a whiteboard. Just a really fast note board.**
+- **Open. Pin. Type. Done.**
+- **Sticky notes for people who write in Markdown.**
+- **Put a thought somewhere before it disappears.**
+- **A quiet place to pin your thoughts.**
+- **Notes that stay exactly where you left them.**
+
+The rebrand should emphasize immediacy and physical placement rather than
+generic productivity. Current naming directions include **Here**, **Plonk**,
+**Tack**, **Pinny**, **Notelet**, **Jotboard**, **Quickpin**, **Pinstantly**,
+**Put**, **Right Here**, **Dropnote**, **Pinpoint**, and **Little Corner**.
+Two especially useful name-and-line combinations are:
+
+- **Here** — Put a thought somewhere before it disappears.
+- **Plonk** — Notes, wherever you put them.
+
 ## v2.2 release
 
 v2.2 adds persistent, note-level undo and redo with compact patch history for up
@@ -29,7 +69,13 @@ and visual-regression tests.
 - **Links:** rendered links remain links and do not open the editor.
 - **Move:** drag only the handle in the note header. Arrow keys on the handle provide a non-drag alternative.
 - **Create:** use **New note**, double-click blank canvas space, or use the empty-board action.
-- **Archive:** use the × action; restore from the archive workspace.
+- **Archive:** use the × action; the note physically crumples and flies into
+  the dustbin. Restore it from the archive workspace.
+- **Archive effects:** open the paintbrush menu to choose **Relaxed**,
+  **Standard**, or **Swift** archive motion and optionally enable effects sound.
+  Relaxed runs at 0.72×, Standard at 1×, and Swift at 1.7×.
+  The preference is saved with the local board. Reduced-motion mode always
+  skips the visual effect regardless of this speed setting.
 - **Persist:** the board and each note's compact edit history save to browser `localStorage` under `stickstick-markdown-board`.
 
 Markdown rendering supports CommonMark plus GitHub-flavored tables, task lists, autolinks, and strikethrough. Raw HTML is ignored.
@@ -43,6 +89,8 @@ Markdown rendering supports CommonMark plus GitHub-flavored tables, task lists, 
 - Radix Dropdown Menu for accessible canvas/color menus
 - Vitest, Testing Library, and user-event for the release-critical interaction suite
 - Vite PWA for installability and offline assets
+- Lazy-loaded Three.js plus a deterministic connected paper solver for archive
+  crumpling and rigid flight
 
 The active architecture is documented in
 [docs/v2-architecture.md](docs/v2-architecture.md). The engineering standard is

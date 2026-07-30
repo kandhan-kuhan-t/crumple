@@ -33,6 +33,13 @@ Current stories live in `src/stories/` and cover:
 - sticky-note colors and interaction states;
 - empty canvas and assembled workspace examples.
 
+The paintbrush menu owns both color and optional effects preferences. Archive
+motion exposes three textual presets—**Relaxed**, **Standard**, and **Swift**—
+rather than a precision slider. The selected preset is shown in the parent menu
+and checked in its submenu. Their playback multipliers are 0.72×, 1×, and 1.7×
+respectively. These are playback-rate choices over one fixed-step simulation,
+not separate visual variants.
+
 The story catalog includes small story-only compositions where production
 components are currently private to `App.jsx`. These compositions must mirror
 production markup and classes exactly. When a pattern becomes reusable in the

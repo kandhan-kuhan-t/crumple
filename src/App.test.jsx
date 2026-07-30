@@ -517,4 +517,15 @@ describe('sticky note editor', () => {
     expect(useBoard.getState().theme.accent).toBe('coral');
     expect(screen.getByRole('button', { name: 'Default' })).toHaveAttribute('aria-pressed', 'true');
   });
+
+  it('persists the selected archive animation speed', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: /choose accent color/i }));
+    const speedMenu = screen.getByRole('menuitem', { name: /archive speed standard/i });
+    speedMenu.focus();
+    await user.keyboard('{ArrowRight}');
+    await user.click(screen.getByRole('menuitem', { name: 'Swift' }));
+    expect(useBoard.getState().theme.archiveSpeed).toBe('swift');
+  });
 });

@@ -107,7 +107,10 @@ Then manually verify in a real browser:
 12. Confirm dragging works only from the handle.
 13. Confirm arrow keys move a focused handle.
 14. Check long content, an empty note, archive, and restore.
-15. Confirm editing adds no focus ring, font, foreground, or background change,
+15. In the paintbrush menu, verify Relaxed, Standard, and Swift archive speeds
+    remain physically identical, differ in duration, and persist after reload.
+    Confirm reduced-motion mode skips all three.
+16. Confirm editing adds no focus ring, font, foreground, or background change,
     and that no note becomes unreachable offscreen.
 
 Keep release-critical browser behavior encoded in Playwright. The manual pass is

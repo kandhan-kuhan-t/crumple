@@ -177,6 +177,48 @@ export function ColorMenu() {
   );
 }
 
+export function AppearanceMenu() {
+  const [speed, setSpeed] = useState('standard');
+  const selectedSpeed = { relaxed: 'Relaxed', standard: 'Standard', swift: 'Swift' }[speed];
+
+  return (
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger asChild>
+        <button className="icon-button palette-button" type="button" aria-label="Choose accent color">
+          <Paintbrush size={18} />
+        </button>
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content className="menu" sideOffset={6}>
+          <DropdownMenu.Item className="menu-item">Indigo <Check size={14} /></DropdownMenu.Item>
+          <DropdownMenu.Separator className="menu-divider" />
+          <DropdownMenu.Item className="menu-item">Effects sound</DropdownMenu.Item>
+          <DropdownMenu.Sub>
+            <DropdownMenu.SubTrigger className="menu-item">
+              Archive speed
+              <span className="menu-value">{selectedSpeed}</span>
+              <ChevronRight size={14} />
+            </DropdownMenu.SubTrigger>
+            <DropdownMenu.Portal>
+              <DropdownMenu.SubContent className="menu" sideOffset={6} alignOffset={-5}>
+                {[
+                  ['relaxed', 'Relaxed'],
+                  ['standard', 'Standard'],
+                  ['swift', 'Swift'],
+                ].map(([id, label]) => (
+                  <DropdownMenu.Item className="menu-item" key={id} onSelect={() => setSpeed(id)}>
+                    {label}{speed === id && <Check size={14} />}
+                  </DropdownMenu.Item>
+                ))}
+              </DropdownMenu.SubContent>
+            </DropdownMenu.Portal>
+          </DropdownMenu.Sub>
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Root>
+  );
+}
+
 export function NotePreview({
   color = 'sun',
   state = 'resting',

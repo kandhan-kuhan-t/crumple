@@ -2,7 +2,7 @@ import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { CanvasTabs, ColorMenu } from './catalog';
+import { AppearanceMenu, CanvasTabs, ColorMenu } from './catalog';
 
 describe('Storybook control examples', () => {
   it('selects a canvas and adds a new canvas', async () => {
@@ -34,5 +34,17 @@ describe('Storybook control examples', () => {
     await user.click(screen.getByRole('menuitem', { name: 'Blue' }));
 
     expect(screen.getByRole('button', { name: 'Choose note color: Blue' })).toBeInTheDocument();
+  });
+
+  it('updates archive motion speed from the appearance submenu', async () => {
+    const user = userEvent.setup();
+    render(<AppearanceMenu />);
+    await user.click(screen.getByRole('button', { name: 'Choose accent color' }));
+    const speed = screen.getByRole('menuitem', { name: /Archive speed Standard/ });
+    speed.focus();
+    await user.keyboard('{ArrowRight}');
+    await user.click(screen.getByRole('menuitem', { name: 'Swift' }));
+    await user.click(screen.getByRole('button', { name: 'Choose accent color' }));
+    expect(screen.getByRole('menuitem', { name: /Archive speed Swift/ })).toBeInTheDocument();
   });
 });

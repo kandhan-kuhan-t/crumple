@@ -56,6 +56,7 @@ describe('Markdown note store', () => {
     useBoard.getState().save();
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     expect(saved.canvases[0].notes[0].content).toBe(exact);
+    expect(saved.theme.archiveSpeed).toBe('standard');
     expect(saved).not.toHaveProperty('editing');
     expect(saved).not.toHaveProperty('draft');
   });

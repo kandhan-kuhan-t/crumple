@@ -193,6 +193,37 @@ test('theme control presents physical day and night emblems while toggling modes
   await expect(lightControl).toHaveScreenshot('theme-control-light.png');
 });
 
+test('archive animation speed is configurable and persists', async ({ page }) => {
+  await page.getByRole('button', { name: 'Choose accent color' }).click();
+  const speed = page.getByRole('menuitem', { name: /Archive speed Standard/ });
+  await speed.focus();
+  await speed.press('ArrowRight');
+  await page.getByRole('menuitem', { name: 'Relaxed' }).click();
+
+  await expect.poll(async () => page.evaluate((key) => {
+    const saved = JSON.parse(window.localStorage.getItem(key));
+    return saved.theme.archiveSpeed;
+  }, STORAGE_KEY)).toBe('relaxed');
+});
+
+test('dropdown items show a visible keyboard focus treatment', async ({ page }) => {
+  const trigger = page.getByRole('button', { name: 'Choose accent color' });
+  await trigger.focus();
+  await trigger.press('Enter');
+
+  const indigo = page.getByRole('menuitem', { name: 'Indigo' });
+  await expect(indigo).toBeFocused();
+  await expect(indigo).toHaveAttribute('data-highlighted', '');
+  await expect(indigo).toHaveCSS('box-shadow', /rgb\(79, 70, 229\)/);
+  await expect(page.getByRole('menu')).toHaveScreenshot('accent-menu-keyboard-focus.png');
+  await page.screenshot({ path: screenshotPath('accent-menu-keyboard-focus-desktop.png'), fullPage: true });
+
+  await indigo.press('ArrowDown');
+  const coral = page.getByRole('menuitem', { name: 'Coral' });
+  await expect(coral).toBeFocused();
+  await expect(coral).toHaveAttribute('data-highlighted', '');
+});
+
 test('Enter after a heading and blank-space clicks start normal paragraphs', async ({ page }) => {
   const headingOnlyState = structuredClone(boardState);
   headingOnlyState.canvases[0].notes[0].content = '# Solo heading';

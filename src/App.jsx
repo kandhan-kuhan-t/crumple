@@ -20,7 +20,6 @@ import {
   PinOff,
   Redo2,
   Sun,
-  Trash2,
   Undo2,
   X,
 } from 'lucide-react';
@@ -65,6 +64,12 @@ const ACCENTS = [
   { id: 'forest', label: 'Forest', value: '#27835c', strong: '#176344', soft: '#d9f3e6', contrast: '#ffffff' },
   { id: 'amber', label: 'Amber', value: '#c97900', strong: '#945600', soft: '#ffedc2', contrast: '#ffffff' },
   { id: 'plum', label: 'Plum', value: '#8c4ab7', strong: '#66328a', soft: '#f1ddff', contrast: '#ffffff' },
+];
+
+const ARCHIVE_SPEEDS = [
+  { id: 'relaxed', label: 'Relaxed', multiplier: 0.72 },
+  { id: 'standard', label: 'Standard', multiplier: 1 },
+  { id: 'swift', label: 'Swift', multiplier: 1.7 },
 ];
 
 function playPaperCrunch() {
@@ -123,7 +128,7 @@ function ArchiveFlight({ flight, onComplete }) {
           canvas: canvasRef.current,
           flight,
           onPhase: () => {},
-          onComplete: () => onComplete(flight.id, true),
+          onComplete: () => onComplete(flight.id, true, flight.speed),
           onFailure: () => onComplete(flight.id, false),
         });
       })
@@ -145,7 +150,7 @@ function ArchiveFlight({ flight, onComplete }) {
   );
 }
 
-function Dustbin({ binRef, onOpenArchive, bump }) {
+function Dustbin({ binRef, onOpenArchive, bump, speed }) {
   return (
     <button
       ref={binRef}
@@ -154,13 +159,15 @@ function Dustbin({ binRef, onOpenArchive, bump }) {
       aria-label="Open archived notes"
       title="Open archived notes"
       onClick={onOpenArchive}
+      style={bump ? { animationDuration: `${260 / speed}ms` } : undefined}
     >
       <span className="dustbin-lid" aria-hidden="true" />
       <span className="dustbin-body" aria-hidden="true">
         <i className="discarded-sticky sticky-one" />
         <i className="discarded-sticky sticky-two" />
         <i className="discarded-sticky sticky-three" />
-        <Trash2 size={20} strokeWidth={2.2} />
+        <i className="discarded-sticky sticky-four" />
+        <i className="discarded-sticky sticky-five" />
       </span>
     </button>
   );
@@ -968,6 +975,7 @@ export function App() {
   const [showCanvasScrollCue, setShowCanvasScrollCue] = useState(false);
   const palette = THEMES[theme.mode];
   const accent = ACCENTS.find((item) => item.id === theme.accent) ?? ACCENTS[0];
+  const archiveSpeed = ARCHIVE_SPEEDS.find((item) => item.id === theme.archiveSpeed) ?? ARCHIVE_SPEEDS[1];
   const css = useMemo(
     () => ({
       '--canvas': palette.canvas,
@@ -1033,6 +1041,7 @@ export function App() {
         binY: bin.top + bin.height / 2,
         width: source.width,
         height: source.height,
+        speed: archiveSpeed.multiplier,
       }]);
     }
     if (theme.effectsSound) playPaperCrunch();
@@ -1042,11 +1051,11 @@ export function App() {
     setStatus('Note archived');
   };
 
-  const completeFlight = (id, animated = true) => {
+  const completeFlight = (id, animated = true, speed = 1) => {
     setFlights((current) => current.filter((flight) => flight.id !== id));
     if (animated) {
       setBinBump(true);
-      window.setTimeout(() => setBinBump(false), 260);
+      window.setTimeout(() => setBinBump(false), 260 / speed);
     }
   };
 
@@ -1127,6 +1136,27 @@ export function App() {
                 >
                   Effects sound{theme.effectsSound && <Check size={14} />}
                 </DropdownMenu.Item>
+                <DropdownMenu.Sub>
+                  <DropdownMenu.SubTrigger className="menu-item">
+                    Archive speed
+                    <span className="menu-value">{archiveSpeed.label}</span>
+                    <ChevronRight size={14} />
+                  </DropdownMenu.SubTrigger>
+                  <DropdownMenu.Portal>
+                    <DropdownMenu.SubContent className="menu" sideOffset={6} alignOffset={-5}>
+                      {ARCHIVE_SPEEDS.map((item) => (
+                        <DropdownMenu.Item
+                          key={item.id}
+                          className="menu-item"
+                          onSelect={() => updateTheme({ archiveSpeed: item.id })}
+                        >
+                          {item.label}
+                          {archiveSpeed.id === item.id && <Check size={14} />}
+                        </DropdownMenu.Item>
+                      ))}
+                    </DropdownMenu.SubContent>
+                  </DropdownMenu.Portal>
+                </DropdownMenu.Sub>
               </DropdownMenu.Content>
             </DropdownMenu.Portal>
           </DropdownMenu.Root>
@@ -1184,7 +1214,14 @@ export function App() {
           </button>
         )}
       </section>
-      {!showArchive && <Dustbin binRef={binRef} onOpenArchive={openArchive} bump={binBump} />}
+      {!showArchive && (
+        <Dustbin
+          binRef={binRef}
+          onOpenArchive={openArchive}
+          bump={binBump}
+          speed={archiveSpeed.multiplier}
+        />
+      )}
       <div className="archive-flight-layer" aria-hidden="true">
         {flights.map((flight) => <ArchiveFlight key={flight.id} flight={flight} onComplete={completeFlight} />)}
       </div>

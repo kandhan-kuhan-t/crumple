@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  AppearanceMenu,
   CanvasTabs,
   ColorMenu,
   DestructiveButton,
@@ -120,6 +121,18 @@ export const DropdownMenu = {
       <p>Open the trigger to review focus, highlighted items, and color swatches.</p>
       <div className="storybook-menu-stage">
         <ColorMenu />
+      </div>
+    </section>
+  ),
+};
+
+export const ArchiveMotionSpeed = {
+  render: () => (
+    <section className="storybook-section">
+      <h2>Archive motion speed</h2>
+      <p>Relaxed, Standard, and Swift alter playback rate while preserving the same fixed-step physics.</p>
+      <div className="storybook-menu-stage">
+        <AppearanceMenu />
       </div>
     </section>
   ),

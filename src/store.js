@@ -5,7 +5,12 @@ export const HISTORY_LIMIT = 20_000;
 
 const uid = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
 
-export const DEFAULT_THEME = { mode: 'light', accent: 'indigo', effectsSound: false };
+export const DEFAULT_THEME = {
+  mode: 'light',
+  accent: 'indigo',
+  effectsSound: false,
+  archiveSpeed: 'standard',
+};
 
 export const starter = {
   id: 'default',
@@ -77,7 +82,10 @@ const hydrate = () => {
   }
 };
 
-const initial = hydrate() ?? { canvases: [starter], selectedCanvas: 'default', theme: DEFAULT_THEME };
+const hydrated = hydrate();
+const initial = hydrated
+  ? { ...hydrated, theme: { ...DEFAULT_THEME, ...hydrated.theme } }
+  : { canvases: [starter], selectedCanvas: 'default', theme: DEFAULT_THEME };
 
 export const useBoard = create((set, get) => ({
   ...initial,

@@ -141,7 +141,7 @@ export function runArchiveWebGL({ canvas, flight, onPhase, onComplete, onFailure
       finish();
       return;
     }
-    accumulator += Math.min(0.05, (time - previousTime) / 1000);
+    accumulator += Math.min(0.05, (time - previousTime) / 1000) * flight.speed;
     previousTime = time;
     let substeps = 0;
     while (accumulator >= simulation.fixedDt && substeps < 4) {
