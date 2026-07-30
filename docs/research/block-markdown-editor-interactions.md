@@ -192,11 +192,11 @@ what makes the control disappear perceptually.
    lose selection, composed text, undo, or the last character.
 9. Keyboard-only flow covers note → selected block → Enter → edit → Escape →
    same block, with a visible focus indicator and no trap.
-10. Browser screenshots compare view and edit states for every block type and
-    at narrow/wide note widths. The note's outer box and unaffected block
+10. Browser screenshots compare view and edit states for every block type at
+    the supported desktop note width. The note's outer box and unaffected block
     positions should remain stable within a small pixel tolerance.
 11. Browser tests cover paste, native undo/redo, spellcheck-friendly input,
-    IME composition, touch tap-to-edit, zoom to 200%, and reduced motion.
+    IME composition, zoom to 200%, and reduced motion.
 
 ## Implementation order
 

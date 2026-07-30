@@ -75,14 +75,16 @@ Then manually verify in a real browser:
 5. Use Tab/Shift-Tab on a list item and Enter to continue its marker.
 6. Press Up and Down from the middle of a source slice and confirm the adjacent
    block opens on the first press.
-7. Repeat finishing with Escape, click-away, and `Command/Ctrl + Enter`.
-8. Reload and confirm the last exact source persisted.
-9. Confirm a link navigates without opening editing.
-10. Confirm dragging works only from the handle.
-11. Confirm arrow keys move a focused handle.
-12. Repeat creation/editing at a narrow mobile-sized viewport.
-13. Check long content, an empty note, archive, and restore.
-14. Confirm editing adds no focus ring, font, foreground, or background change,
+7. Use Shift+Up and Shift+Down to select adjacent blocks, delete the selection,
+   and repeat by dragging across rendered blocks with the mouse.
+8. Clear a block, press Backspace, and confirm the previous block opens at its end.
+9. Repeat finishing with Escape, click-away, and `Command/Ctrl + Enter`.
+10. Reload and confirm the last exact source persisted.
+11. Confirm a link navigates without opening editing.
+12. Confirm dragging works only from the handle.
+13. Confirm arrow keys move a focused handle.
+14. Check long content, an empty note, archive, and restore.
+15. Confirm editing adds no focus ring, font, foreground, or background change,
     and that no note becomes unreachable offscreen.
 
 Keep release-critical browser behavior encoded in Playwright. The manual pass is

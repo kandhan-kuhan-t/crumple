@@ -5,14 +5,17 @@ Stickstick is a local-first canvas for Markdown-native sticky notes. Its core pr
 > Notes stay rendered. Click a Markdown block and only that block reveals its exact source in a seamless inline editor.
 
 The source string remains canonical; the editor replaces only the parser-derived source range that was activated.
+The sole supported runtime is a Safari-installed PWA on a 15-inch MacBook.
 
-## v2.1 release
+## v2.2 release
 
-v2.1 makes block editing feel like one continuous note: Up and Down move
-immediately between adjacent blocks, the active editor keeps the rendered
-typography and background without a focus ring, and menu items use the expected
-pointer cursor. The release is covered by Vitest, production and bundle checks,
-and managed-Chromium interaction and visual-regression tests.
+v2.2 adds persistent, note-level undo and redo with compact patch history for up
+to 20,000 edit steps per note. Natural typing is grouped into predictable undo
+steps, histories remain isolated between notes, redo is cleared by divergent
+edits, and both note content and its history survive reloads. The release also
+includes continuous cross-block navigation and selection refinements. It is
+covered by Vitest, production and bundle checks, and managed-Chromium interaction
+and visual-regression tests.
 
 ## v2 interaction
 
@@ -22,11 +25,12 @@ and managed-Chromium interaction and visual-regression tests.
 - **Navigate:** `Up` and `Down` move immediately to the previous or next editable block.
 - **Lists:** `Tab` and `Shift + Tab` indent and outdent the active item. `Enter` continues bullets, ordered markers, and task markers; Enter on an empty marker exits the list.
 - **Finish:** click outside, press `Escape`, or press `Command/Ctrl + Enter`. Every finish path saves.
+- **History:** use the note controls or `Command/Ctrl + Z` to undo. Use `Shift + Command/Ctrl + Z` or `Ctrl + Y` to redo.
 - **Links:** rendered links remain links and do not open the editor.
 - **Move:** drag only the handle in the note header. Arrow keys on the handle provide a non-drag alternative.
 - **Create:** use **New note**, double-click blank canvas space, or use the empty-board action.
 - **Archive:** use the × action; restore from the archive workspace.
-- **Persist:** the board saves to browser `localStorage` under `stickstick-markdown-board`.
+- **Persist:** the board and each note's compact edit history save to browser `localStorage` under `stickstick-markdown-board`.
 
 Markdown rendering supports CommonMark plus GitHub-flavored tables, task lists, autolinks, and strikethrough. Raw HTML is ignored.
 
@@ -111,12 +115,12 @@ assertions and reviewed visual snapshots. Together they cover:
 src/App.jsx                  Note state machine and board UI
 src/markdownEditing.js       Lossless source-range and list-key transforms
 src/store.js                 Markdown-native board state and persistence
-src/styles.css               Opaque visual system and responsive layout
+src/styles.css               Desktop visual system
 src/App.test.jsx             View/edit/security/integration contract
 src/markdownEditing.test.js  Source-splice and structural keyboard contract
 e2e/visual.spec.js           Chromium behavior and visual-regression contract
 playwright.config.js         Deterministic local browser configuration
-docs/screenshots/            Reviewed desktop and mobile captures
+docs/screenshots/            Reviewed 15-inch MacBook desktop captures
 src/store.test.js            Store and persistence contract
 docs/v2-architecture.md      Active block-editor decisions and regression rules
 docs/architecture.md         Preserved v1 whole-note editor decisions

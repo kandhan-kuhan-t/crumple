@@ -33,7 +33,7 @@ This is not a polish issue. The data model and editor are for a different produc
 
 - `pointerdown`, `pointermove`, and `pointerup` are registered on the entire `<article>` (`src/App.jsx:17-23`), although the UI visually suggests that only `.drag-hint` is the drag area (`src/App.jsx:24`, `src/styles.css:15`).
 - In read mode, pressing anywhere in content starts a drag session before the later click opens the editor. There is no movement threshold, so small pointer jitter updates note coordinates and then also enters edit mode.
-- Pointer capture plus `touch-action: none` applies to the entire note (`src/App.jsx:17`, `src/styles.css:14`), making text selection and touch behavior unnecessarily hostile.
+- Pointer capture applies to the entire note (`src/App.jsx:17`), making text selection unnecessarily hostile.
 - There is no `pointercancel` handler. A cancelled gesture can leave the in-memory drag ref active until another pointer-up path happens.
 - Drag movement has no viewport bounds. Notes can be moved fully behind an edge; the board uses `overflow: hidden`, so off-screen content cannot be recovered by scrolling (`src/App.jsx:18`, `src/styles.css:13`).
 - Notes with long rendered or editable content can extend below the clipped board; neither read view nor the note has a usable maximum height/scroll strategy (`src/styles.css:13-15`).
@@ -41,7 +41,7 @@ This is not a polish issue. The data model and editor are for a different produc
 
 Creation has similar coordinate and input problems:
 
-- Creation is only exposed through a right-click context menu (`src/App.jsx:58`, `src/App.jsx:61-63`). This is undiscoverable or unavailable for keyboard and many touch users.
+- Creation is only exposed through a right-click context menu (`src/App.jsx:58`, `src/App.jsx:61-63`). This is undiscoverable and unavailable for keyboard users.
 - The context-menu handler is on `<main>` and does not require blank canvas, so right-clicking a note also offers “Pin new note.”
 - New-note `y` receives a viewport coordinate but is later used as a position relative to the board below the 68 px top bar (`src/App.jsx:58-63`, `src/styles.css:13`), so a created note is vertically offset from the requested canvas point.
 - `noteAt` only clamps the minimum edge and knows nothing about board/note dimensions (`src/store.js:16`); it cannot prevent right/bottom overflow.
@@ -52,7 +52,7 @@ Creation has similar coordinate and input problems:
 - Draft changes live only in component state. The store receives content only on Done/blur (`src/App.jsx:15`, `src/App.jsx:20-21`, `src/App.jsx:29`). Closing/reloading the app during an active edit loses the draft.
 - Blur is treated as save unless focus remains inside `.note-content` (`src/App.jsx:29`). Toolbar/color/archive interactions therefore couple saving to browser-specific `relatedTarget` behavior. A `null` related target also commits.
 - Escape silently discards the entire current editing session (`src/App.jsx:29`) with no dirty-state signal.
-- “Done” and formatting handlers are attached to `onMouseDown`, not `onClick` (`src/App.jsx:29`). Native buttons therefore advertise keyboard semantics that their actions do not implement reliably, and touch behavior depends on mouse-event synthesis.
+- “Done” and formatting handlers are attached to `onMouseDown`, not `onClick` (`src/App.jsx:29`). Native buttons therefore advertise keyboard semantics that their actions do not implement reliably.
 - Every note update changes `canvases`; `usePersist` responds by synchronously serializing the whole state to `localStorage` (`src/App.jsx:9-11`, `src/store.js:25-27`). Dragging calls `updateNote` on every pointer move, producing repeated React/store work and synchronous full-board writes.
 - `App` subscribes to the entire Zustand store and `usePersist` also subscribes without a selector (`src/App.jsx:10`, `src/App.jsx:55-56`), increasing re-renders during dragging.
 - `localStorage.setItem` errors (quota, unavailable storage) are not caught and there is no visible save state/error (`src/store.js:25`).
@@ -81,14 +81,14 @@ After migration, rendering Markdown through React elements should not enable raw
 
 ### 5. Accessibility failures affect the primary flow
 
-- Creation has no keyboard/touch equivalent.
+- Creation has no keyboard equivalent.
 - Repositioning is drag-only, with no single-pointer non-drag or keyboard alternative.
 - The drag handle is an empty `<span>` with no name, role, focus, or keyboard behavior (`src/App.jsx:24`).
 - The formatting/Done buttons have inaccessible activation behavior because their work is mouse-down-only (`src/App.jsx:29`).
 - Active note articles have no programmatic note name or selected/editing state; every note content affordance is simply named “Edit note,” which is ambiguous in a list of notes (`src/App.jsx:23-29`).
 - The editor’s visible label is absent; `aria-label="Edit note"` does not distinguish notes.
 - Archived content is not meaningfully structured/named as a recoverable note (`src/App.jsx:53`).
-- Small note controls are nominally 28 px high but can be far narrower and have no explicit touch-size policy (`src/styles.css:15`).
+- Small note controls are nominally 28 px high but can be far narrower (`src/styles.css:15`).
 - Focus styling omits `select`, `contenteditable`, Radix menu items, and the toolbar role unless it happens to be a button (`src/styles.css:5`).
 - Color mixing, opacity, canvas textures, translucent hover surfaces, and backdrop blur make actual contrast dependent on the pixels beneath them (`src/styles.css:8-17`). The contrast unit tests check only two solid theme pairs, not controls or composited surfaces (`src/store.test.js:13-22`).
 
@@ -127,7 +127,7 @@ Missing coverage:
 - Legacy HTML → Markdown migration, backup, idempotence, malformed HTML, and no data loss.
 - No HTML/script/event-handler injection in read or archive mode; safe link protocols.
 - Multiple notes/canvases and updating the correct note while selection changes.
-- Automated accessibility (`axe`), a real-browser E2E flow, mobile/touch coverage, and visual regression at desktop/narrow widths.
+- Automated accessibility (`axe`), a real-browser E2E flow, and visual regression at the supported desktop width.
 
 Test execution itself was not healthy at audit time:
 
@@ -181,8 +181,8 @@ Avoid TipTap/Lexical/ProseMirror for this requirement: they solve structured ric
 
 - The complete major flow after reload: create, type Markdown, save, see formatted output, reopen exact source, edit, drag by handle, reload, and verify both text and position.
 - Keyboard-only equivalent.
-- Pointer/touch smoke test.
-- Desktop and narrow visual screenshots in light/dark mode, including long content and overlapping notes.
+- Pointer smoke test.
+- Desktop visual screenshots in light/dark mode, including long content and overlapping notes.
 
 ## Definition of done for the requested experience
 
@@ -193,7 +193,7 @@ Do not call the experience complete until all of the following are true:
 - The primary E2E round trip passes across a reload.
 - Content clicking, text selection, and editing cannot initiate dragging.
 - Dragging is handle-only, bounded, cancellable, and does not synchronously save the full board per pointer event.
-- Creation works with mouse, touch-accessible controls, and keyboard, and immediately starts editing.
+- Creation works with mouse and keyboard and immediately starts editing.
 - Long and overlapping notes remain viewable/recoverable.
 - Storage/migration failures do not silently discard notes.
 - The behavioral, migration, accessibility, and real-browser tests above are green under the documented Node version.

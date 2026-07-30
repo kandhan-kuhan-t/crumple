@@ -113,6 +113,49 @@ describe('sticky note editor', () => {
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY)).canvases[0].notes[0].content).toBe(next);
   });
 
+  it('undoes grouped typing across the whole note and supports redo shortcuts', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByText(/bold/).closest('p'));
+    const editor = screen.getByRole('textbox', { name: /edit markdown block/i });
+    await user.type(editor, ' updated');
+    expect(useBoard.getState().canvases[0].notes[0].content).toContain('example.com). updated');
+
+    await user.keyboard('{Meta>}z{/Meta}');
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(useBoard.getState().canvases[0].notes[0].content).toBe(markdown);
+    expect(screen.getByText(/bold/).closest('p')).not.toHaveTextContent('updated');
+
+    await user.keyboard('{Meta>}{Shift>}z{/Shift}{/Meta}');
+    expect(useBoard.getState().canvases[0].notes[0].content).toContain('example.com). updated');
+    expect(screen.getByText(/bold/).closest('p')).toHaveTextContent('updated');
+  });
+
+  it('offers note-level undo and redo controls and isolates histories by note', async () => {
+    resetBoard([
+      { id: 'one', content: '# One\n\nFirst body', color: 'sun', x: 30, y: 90, pinned: true, updatedAt: 1 },
+      { id: 'two', content: '# Two\n\nSecond body', color: 'sky', x: 370, y: 90, pinned: true, updatedAt: 1 },
+    ]);
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByText('First body'));
+    await user.type(screen.getByRole('textbox'), ' changed');
+    await user.keyboard('{Escape}');
+
+    const firstNote = screen.getByRole('group', { name: /sticky note: one/i });
+    const secondNote = screen.getByRole('group', { name: /sticky note: two/i });
+    expect(within(firstNote).getByRole('button', { name: /undo note edit/i })).toBeEnabled();
+    expect(within(secondNote).getByRole('button', { name: /undo note edit/i })).toBeDisabled();
+
+    await user.click(within(firstNote).getByRole('button', { name: /undo note edit/i }));
+    expect(useBoard.getState().canvases[0].notes[0].content).toBe('# One\n\nFirst body');
+    expect(within(firstNote).getByRole('button', { name: /redo note edit/i })).toBeEnabled();
+
+    await user.click(within(firstNote).getByRole('button', { name: /redo note edit/i }));
+    expect(useBoard.getState().canvases[0].notes[0].content).toBe('# One\n\nFirst body changed');
+  });
+
   it('uses Tab and Shift+Tab to indent and outdent a Markdown list item', async () => {
     const user = userEvent.setup();
     render(<App />);
@@ -174,6 +217,86 @@ describe('sticky note editor', () => {
     expect(editor.selectionStart).toBe(editor.value.length);
   });
 
+  it('extends a keyboard selection across blocks and deletes the selected Markdown', async () => {
+    resetBoard([{
+      id: 'selection',
+      content: '# Title\n\nFirst paragraph\n\nLast paragraph',
+      color: 'sun',
+      x: 40,
+      y: 100,
+      pinned: true,
+      updatedAt: 1,
+    }]);
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByText('First paragraph'));
+    let editor = screen.getByRole('textbox');
+    editor.setSelectionRange(0, 0);
+    await user.keyboard('{Shift>}{ArrowUp}{/Shift}');
+
+    editor = screen.getByRole('textbox');
+    expect(editor).toHaveValue('# Title\n\nFirst paragraph');
+    expect(editor.selectionStart).toBe(0);
+    expect(editor.selectionEnd).toBe(editor.value.length);
+
+    await user.keyboard('{Backspace}{Escape}');
+    expect(useBoard.getState().canvases[0].notes[0].content).toBe('\n\nLast paragraph');
+    expect(screen.getByText('Last paragraph')).toBeInTheDocument();
+  });
+
+  it('turns a native mouse-style selection across rendered blocks into one deletable range', async () => {
+    resetBoard([{
+      id: 'selection',
+      content: '# Title\n\nFirst paragraph\n\nLast paragraph',
+      color: 'sun',
+      x: 40,
+      y: 100,
+      pinned: true,
+      updatedAt: 1,
+    }]);
+    render(<App />);
+    const heading = screen.getByRole('heading', { name: 'Title' });
+    const paragraph = screen.getByText('First paragraph');
+    const range = document.createRange();
+    range.setStart(heading.firstChild, 0);
+    range.setEnd(paragraph.firstChild, paragraph.textContent.length);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+
+    fireEvent.pointerUp(paragraph.closest('.markdown-view'));
+
+    const editor = await screen.findByRole('textbox');
+    expect(editor).toHaveValue('# Title\n\nFirst paragraph');
+    expect(editor.selectionStart).toBe(0);
+    expect(editor.selectionEnd).toBe(editor.value.length);
+  });
+
+  it('Backspace in an empty block removes it and moves to the previous block', async () => {
+    resetBoard([{
+      id: 'backspace',
+      content: '# Title\n\nRemove me\n\nLast paragraph',
+      color: 'sun',
+      x: 40,
+      y: 100,
+      pinned: true,
+      updatedAt: 1,
+    }]);
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByText('Remove me'));
+    let editor = screen.getByRole('textbox');
+    await user.clear(editor);
+    await user.keyboard('{Backspace}');
+
+    editor = screen.getByRole('textbox');
+    expect(editor).toHaveValue('# Title');
+    expect(editor.selectionStart).toBe(editor.value.length);
+    expect(useBoard.getState().canvases[0].notes[0].content).toBe('# Title\n\nLast paragraph');
+  });
+
   it('continues list markers on Enter and exits an empty list item on the next Enter', async () => {
     const user = userEvent.setup();
     render(<App />);
@@ -188,6 +311,56 @@ describe('sticky note editor', () => {
     await user.keyboard('{Escape}');
 
     expect(screen.getByText('Inserted').closest('li')).toBeInTheDocument();
+  });
+
+  it('starts a normal paragraph when Enter is pressed at the end of a heading', async () => {
+    resetBoard([{
+      id: 'heading',
+      content: '# abc',
+      color: 'sun',
+      x: 40,
+      y: 100,
+      pinned: true,
+      updatedAt: 1,
+    }]);
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('heading', { name: 'abc' }));
+    await user.keyboard('{Enter}');
+
+    const editor = screen.getByRole('textbox', { name: /edit markdown block/i });
+    expect(editor).toHaveValue('');
+    expect(editor.closest('p')).toHaveClass('active-markdown-block');
+    expect(screen.getByRole('heading', { name: 'abc' })).toBeInTheDocument();
+
+    await user.type(editor, 'normal text');
+    expect(useBoard.getState().canvases[0].notes[0].content).toBe('# abc\n\nnormal text');
+    await user.keyboard('{Escape}');
+    expect(screen.getByText('normal text').closest('p')).toBeInTheDocument();
+  });
+
+  it('starts a paragraph when the blank note body is clicked', async () => {
+    resetBoard([{
+      id: 'blank-space',
+      content: '# abc',
+      color: 'sun',
+      x: 40,
+      y: 100,
+      pinned: true,
+      updatedAt: 1,
+    }]);
+    const user = userEvent.setup();
+    const { container } = render(<App />);
+
+    await user.click(container.querySelector('.markdown-view'));
+    const editor = screen.getByRole('textbox', { name: /edit markdown block/i });
+    expect(editor).toHaveValue('');
+    expect(editor.closest('p')).toHaveClass('active-markdown-block');
+
+    await user.type(editor, 'added in empty space');
+    expect(useBoard.getState().canvases[0].notes[0].content)
+      .toBe('# abc\n\nadded in empty space');
   });
 
   it('selects the deepest nested list item and whole multi-line Markdown constructs', async () => {

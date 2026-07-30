@@ -3,6 +3,7 @@ import {
   adjustIndent,
   blockSource,
   continueList,
+  removeBlockSource,
   replaceBlockSource,
 } from './markdownEditing';
 
@@ -12,6 +13,12 @@ describe('Markdown block source editing', () => {
     const block = { startLine: 5, endLine: 6 };
     expect(blockSource(source, block)).toBe('- One\n- Two');
     expect(replaceBlockSource(source, block, '- Changed')).toBe('# Title\n\nFirst\n\n- Changed');
+  });
+
+  it('removes a block with one adjacent Markdown separator', () => {
+    const source = '# Title\n\nFirst\n\nLast';
+    expect(removeBlockSource(source, { startLine: 3, endLine: 3 })).toBe('# Title\n\nLast');
+    expect(removeBlockSource(source, { startLine: 1, endLine: 1 })).toBe('First\n\nLast');
   });
 
   it('indents and outdents every selected line without losing the selection', () => {

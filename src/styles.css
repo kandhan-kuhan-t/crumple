@@ -172,7 +172,7 @@ a:focus-visible {
   justify-content: center;
 }
 
-.move-handle { cursor: grab; touch-action: none; }
+.move-handle { cursor: grab; }
 .move-handle:active { cursor: grabbing; }
 .move-handle:disabled { cursor: default; }
 
@@ -328,14 +328,6 @@ a:focus-visible {
   gap: 8px;
   align-items: center;
   font-weight: 700;
-}
-
-@media (max-width: 680px) {
-  .topbar { padding: 0 10px; grid-template-columns: auto 1fr auto; }
-  .brand > span:last-child { display: none; }
-  .new-note-button { width: 38px; padding: 7px; font-size: 0; }
-  .note { width: min(300px, calc(100vw - 24px)); }
-  .board-hint { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

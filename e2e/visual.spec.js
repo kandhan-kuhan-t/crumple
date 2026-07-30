@@ -83,14 +83,122 @@ test('Tab indents only the active list item', async ({ page }) => {
   await page.screenshot({ path: screenshotPath('note-list-indented-desktop.png'), fullPage: true });
 });
 
-test('inline editing remains usable at a mobile viewport', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByText(/Editing should feel physical/).click();
+test('Enter after a heading and blank-space clicks start normal paragraphs', async ({ page }) => {
+  const headingOnlyState = structuredClone(boardState);
+  headingOnlyState.canvases[0].notes[0].content = '# Solo heading';
+  await page.addInitScript(
+    ({ key, value }) => window.localStorage.setItem(key, JSON.stringify(value)),
+    { key: STORAGE_KEY, value: headingOnlyState },
+  );
+  await page.reload();
+
+  await page.getByRole('heading', { name: 'Solo heading' }).click();
+  let editor = page.getByRole('textbox', { name: 'Edit Markdown block' });
+  await editor.press('Enter');
+  await expect(editor).toHaveValue('');
+  await expect(editor.locator('xpath=..')).toHaveCSS('font-size', '14px');
+  await expect(page.getByRole('heading', { name: 'Solo heading' })).toBeVisible();
+  await editor.fill('First paragraph');
+  await editor.press('Escape');
+
+  const noteBody = page.locator('.markdown-view');
+  const bodyBox = await noteBody.boundingBox();
+  await page.mouse.click(bodyBox.x + bodyBox.width - 4, bodyBox.y + bodyBox.height - 4);
+
+  editor = page.getByRole('textbox', { name: 'Edit Markdown block' });
+  await expect(editor).toHaveValue('');
+  await editor.fill('Second paragraph');
+  await editor.press('Escape');
+  await expect(page.getByText('First paragraph')).toBeVisible();
+  await expect(page.getByText('Second paragraph')).toBeVisible();
+});
+
+test('keyboard selection extends across blocks and deletes them together', async ({ page }) => {
+  await page.getByText(/Keep the canvas/).click();
+  let editor = page.getByRole('textbox', { name: 'Edit Markdown block' });
+  await editor.press('Shift+ArrowUp');
+
+  editor = page.getByRole('textbox', { name: 'Edit Markdown block' });
+  await expect(editor).toHaveValue(
+    '# Product direction\n\nKeep the canvas **calm** while editing one block at a time.',
+  );
+  await expect(editor).toHaveJSProperty('selectionStart', 0);
+  await expect(editor).toHaveJSProperty(
+    'selectionEnd',
+    '# Product direction\n\nKeep the canvas **calm** while editing one block at a time.'.length,
+  );
+
+  await editor.press('Backspace');
+  await editor.press('Escape');
+  await expect(page.getByRole('heading', { name: 'Product direction' })).toHaveCount(0);
+  await expect(page.getByText(/Keep the canvas/)).toHaveCount(0);
+  await expect(page.getByText('First idea', { exact: true })).toBeVisible();
+});
+
+test('dragging across rendered blocks creates one deletable selection', async ({ page }) => {
+  const heading = page.getByRole('heading', { name: 'Product direction' });
+  const paragraph = page.getByText(/Keep the canvas/);
+  const headingBox = await heading.boundingBox();
+  const paragraphBox = await paragraph.boundingBox();
+
+  await page.mouse.move(headingBox.x + 2, headingBox.y + headingBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(
+    paragraphBox.x + paragraphBox.width - 2,
+    paragraphBox.y + paragraphBox.height / 2,
+    { steps: 12 },
+  );
+  await page.mouse.up();
 
   const editor = page.getByRole('textbox', { name: 'Edit Markdown block' });
-  await expect(editor).toBeFocused();
-  await expect(editor).toHaveValue('> Editing should feel physical, not modal.');
+  await expect(editor).toHaveValue(
+    '# Product direction\n\nKeep the canvas **calm** while editing one block at a time.',
+  );
+  await editor.press('Backspace');
+  await editor.press('Escape');
+  await expect(page.getByText('First idea', { exact: true })).toBeVisible();
+});
 
-  await expect(page).toHaveScreenshot('inline-edit-mobile.png');
-  await page.screenshot({ path: screenshotPath('inline-edit-mobile.png'), fullPage: true });
+test('Backspace from an empty block removes it and edits the previous block', async ({ page }) => {
+  await page.getByText(/Keep the canvas/).click();
+  let editor = page.getByRole('textbox', { name: 'Edit Markdown block' });
+  await editor.fill('');
+  await editor.press('Backspace');
+
+  editor = page.getByRole('textbox', { name: 'Edit Markdown block' });
+  await expect(editor).toHaveValue('# Product direction');
+  await expect(editor).toBeFocused();
+  await expect(editor).toHaveJSProperty('selectionStart', '# Product direction'.length);
+  await expect(page.getByText('First idea', { exact: true })).toBeVisible();
+});
+
+test('note history groups typing and supports undo and redo across render mode', async ({ page }) => {
+  const note = page.getByRole('group', { name: /sticky note: product direction/i });
+  await page.getByText(/Keep the canvas/).click();
+  const editor = page.getByRole('textbox', { name: 'Edit Markdown block' });
+  await editor.press('End');
+  await editor.type(' Updated.');
+  await expect(editor).toHaveValue(
+    'Keep the canvas **calm** while editing one block at a time. Updated.',
+  );
+
+  await editor.press(process.platform === 'darwin' ? 'Meta+z' : 'Control+z');
+  await expect(editor).toHaveCount(0);
+  await expect(page.getByText(/Keep the canvas/)).not.toContainText('Updated');
+  await expect(note).toBeFocused();
+
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+Shift+z' : 'Control+y');
+  await expect(page.getByText(/Keep the canvas/)).toContainText('Updated');
+
+  await expect.poll(async () => page.evaluate((key) => (
+    JSON.parse(window.localStorage.getItem(key)).canvases[0].notes[0].content
+  ), STORAGE_KEY)).toContain('Updated');
+
+  const reloadedPage = await page.context().newPage();
+  await reloadedPage.goto('/');
+  await expect(reloadedPage.getByText(/Keep the canvas/)).toContainText('Updated');
+  const reloadedNote = reloadedPage.getByRole('group', { name: /sticky note: product direction/i });
+  await reloadedNote.getByRole('button', { name: 'Undo note edit' }).click();
+  await expect(reloadedPage.getByText(/Keep the canvas/)).not.toContainText('Updated');
+  await reloadedPage.close();
 });

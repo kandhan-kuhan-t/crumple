@@ -31,7 +31,7 @@ The inspected implementation and tests have several important mismatches:
 - There is no test that a heading/list/link is actually rendered with the right semantics or that unsafe Markdown cannot execute.
 - There is no test of the click-away behavior described in the README, including clicking another note or a note action.
 - Store tests cover only note placement and theme contrast. They do not cover Markdown updates, `updatedAt`, hydration, save/reload, canvas isolation, or migration from existing HTML-shaped data.
-- There is no real-browser runner. Consequently no existing test covers actual focus transfer, textarea sizing, pointer capture/drag conflicts, link navigation, CSS overflow, mobile viewport behavior, or screenshots.
+- There is no real-browser runner. Consequently no existing test covers actual focus transfer, textarea sizing, pointer capture/drag conflicts, link navigation, CSS overflow, or screenshots.
 - The checked-in dependency set is not currently reproducible as a green suite. Under the required Node 22.23.1, `npm test` fails before collection because `@testing-library/react@16` has an undeclared-in-this-project runtime peer on `@testing-library/dom` and that package is absent. The shell's default Node is also v14.17.0, which cannot parse Vitest's `||=` syntax; contributors must use `.nvmrc`.
 - `react-markdown` and `remark-gfm` are now declared, but there are no tests defining their accepted syntax or safety boundary.
 
@@ -184,10 +184,10 @@ Replace the existing full-App snapshot with these assertions. A small ARIA snaps
 
 Vitest describes jsdom as an emulated browser environment running inside Node; it is not a real browser ([Vitest environments](https://vitest.dev/guide/environment)). Keep the following out of jsdom-only acceptance:
 
-- Geometry and paint: note overlap, textarea `scrollHeight`, auto-grow behavior, clipping/overflow, shadows, opacity, focus-ring visibility, responsive layout, and text wrapping.
-- Real pointer behavior: pointer capture, drag thresholds, coordinate transforms, touch/pen input, native text selection versus drag.
+- Geometry and paint: note overlap, textarea `scrollHeight`, auto-grow behavior, clipping/overflow, shadows, opacity, focus-ring visibility, desktop layout, and text wrapping.
+- Real pointer behavior: pointer capture, drag thresholds, coordinate transforms, and native text selection versus drag.
 - Browser focus edge cases: actual focus timing around pointerdown/click/blur, link navigation, reload, PWA/offline lifecycle, and OS/browser keyboard shortcuts.
-- Native editing fidelity: selection, clipboard, undo/redo, IME composition, spellcheck, and mobile virtual keyboard resizing.
+- Native editing fidelity: selection, clipboard, undo/redo, IME composition, and spellcheck.
 - CSS visual state: jsdom can expose classes/styles but does not prove what the user sees.
 
 Likely shims for component tests:
@@ -238,20 +238,16 @@ Add `tests/e2e/note-editing.spec.js` and seed localStorage with a stable fixture
    - A safe rendered link triggers the documented navigation behavior without edit mode.
    - Hostile URL/raw HTML fixtures cannot execute (`window` sentinel remains unchanged) or navigate.
 
-8. **Narrow viewport**
-   - Repeat the core edit/commit flow around 390×844.
-   - Assert the focused editor and action controls remain within viewport and are not obscured.
-
-9. **Keyboard-only**
+8. **Keyboard-only**
    - Reach the note with Tab, Enter EDIT, type, Escape/Done, and verify focus.
 
 Run the P0 path on Chromium for every change and a smaller VIEW → EDIT → commit → reload smoke path on WebKit. Do not use arbitrary sleeps. Use Playwright's web-server configuration to start Vite and its `baseURL` support for relative navigation ([web server configuration](https://playwright.dev/docs/test-webserver)).
 
 ### Visual and accessibility coverage
 
-- Keep small element screenshots for one note in VIEW and EDIT at desktop and narrow widths; avoid whole-page baselines containing dynamic IDs or coordinates.
+- Keep small element screenshots for one note in VIEW and EDIT at the supported desktop width; avoid whole-page baselines containing dynamic IDs or coordinates.
 - Mask/disable animations and use the same CI OS/browser image for baselines. Playwright warns screenshot results vary with OS, browser, hardware, settings, and headless mode ([visual comparisons](https://playwright.dev/docs/test-snapshots)).
-- Add `@axe-core/playwright` scans for the board in VIEW and EDIT. Also manually test screen reader announcements, zoom, text selection, IME, touch drag, and focus visibility.
+- Add `@axe-core/playwright` scans for the board in VIEW and EDIT. Also manually test screen reader announcements, zoom, text selection, IME, and focus visibility.
 - Record traces on first retry in CI; Playwright recommends traces for CI failure diagnosis ([best practices](https://playwright.dev/docs/best-practices)).
 
 ## Tooling gaps and recommended scripts
@@ -291,7 +287,7 @@ Coverage is a backstop, not the target. If thresholds are introduced, apply them
 ### Main/release
 
 - Chromium full suite plus WebKit smoke suite pass from a clean browser profile.
-- Manual desktop and narrow-viewport smoke passes for focus, text selection, IME, undo/redo, link behavior, and drag/edit separation.
+- Manual desktop smoke passes for focus, text selection, IME, undo/redo, link behavior, and drag/edit separation.
 - A real existing HTML-shaped localStorage fixture migrates without data loss.
 
 The sticky-note experience is ready only when all of these observable statements are true:
@@ -301,5 +297,5 @@ The sticky-note experience is ready only when all of these observable statements
 - Commit, cancel, note-to-note handoff, canvas switching, archive/restore, and reload have tested data-loss semantics.
 - Markdown rendering is semantic and hostile content is inert.
 - Editing never drags the note, and dragging never opens the editor.
-- The same core path passes in a real desktop browser and a narrow viewport.
+- The same core path passes at the supported desktop viewport.
 - The suite is reproducibly green from a clean install on the pinned Node version.

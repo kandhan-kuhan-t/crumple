@@ -117,6 +117,6 @@ The minimum automated contract lives in `src/App.test.jsx` and `src/store.test.j
 
 ## Future work boundary
 
-A real-browser suite should be added when browser automation is available in the development environment. It should cover actual pointer capture, focus timing, localStorage reload, narrow viewports, IME, visual overflow, and screenshots. These are browser facts and cannot be proven by jsdom.
+A real-browser suite should be added when browser automation is available in the development environment. It should cover actual pointer capture, focus timing, localStorage reload, IME, visual overflow, and screenshots at the supported desktop viewport. These are browser facts and cannot be proven by jsdom.
 
 Do not expand the feature set until the rendered → raw → rendered path is covered in a real browser.

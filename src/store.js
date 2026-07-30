@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
 export const STORAGE_KEY = 'stickstick-markdown-board';
+export const HISTORY_LIMIT = 20_000;
 
 const uid = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
 
@@ -17,6 +18,7 @@ export const starter = {
     y: 150,
     pinned: true,
     updatedAt: Date.now(),
+    history: { undo: [], redo: [] },
   }],
 };
 
@@ -28,7 +30,43 @@ export const noteAt = (point, id = uid()) => ({
   y: Math.max(84, point.y),
   pinned: true,
   updatedAt: Date.now(),
+  history: { undo: [], redo: [] },
 });
+
+const noteHistory = (note) => ({
+  undo: Array.isArray(note.history?.undo) ? note.history.undo : [],
+  redo: Array.isArray(note.history?.redo) ? note.history.redo : [],
+});
+
+const textPatch = (before, after, group) => {
+  let start = 0;
+  while (start < before.length && start < after.length && before[start] === after[start]) start += 1;
+
+  let beforeEnd = before.length;
+  let afterEnd = after.length;
+  while (
+    beforeEnd > start
+    && afterEnd > start
+    && before[beforeEnd - 1] === after[afterEnd - 1]
+  ) {
+    beforeEnd -= 1;
+    afterEnd -= 1;
+  }
+
+  return {
+    start,
+    removed: before.slice(start, beforeEnd),
+    inserted: after.slice(start, afterEnd),
+    group,
+  };
+};
+
+const applyPatch = (content, patch, reverse = false) => {
+  const removed = reverse ? patch.inserted : patch.removed;
+  const inserted = reverse ? patch.removed : patch.inserted;
+  if (content.slice(patch.start, patch.start + removed.length) !== removed) return null;
+  return `${content.slice(0, patch.start)}${inserted}${content.slice(patch.start + removed.length)}`;
+};
 
 const hydrate = () => {
   try {
@@ -71,6 +109,99 @@ export const useBoard = create((set, get) => ({
       };
     }),
   })),
+  updateNoteContent: (id, content, group) => set((state) => ({
+    canvases: state.canvases.map((canvas) => {
+      if (canvas.id !== state.selectedCanvas) return canvas;
+      return {
+        ...canvas,
+        notes: canvas.notes.map((note) => {
+          if (note.id !== id || note.content === content) return note;
+          const history = noteHistory(note);
+          const previous = history.undo.at(-1);
+          let undo;
+
+          if (group && previous?.group === group) {
+            const groupStart = applyPatch(note.content, previous, true);
+            undo = groupStart == null
+              ? [...history.undo, textPatch(note.content, content, group)]
+              : [...history.undo.slice(0, -1), textPatch(groupStart, content, group)];
+          } else {
+            undo = [...history.undo, textPatch(note.content, content, group)];
+          }
+
+          return {
+            ...note,
+            content,
+            updatedAt: Date.now(),
+            history: {
+              undo: undo.slice(-HISTORY_LIMIT),
+              redo: [],
+            },
+          };
+        }),
+      };
+    }),
+  })),
+  undoNote: (id) => {
+    let changed = false;
+    set((state) => ({
+      canvases: state.canvases.map((canvas) => {
+        if (canvas.id !== state.selectedCanvas) return canvas;
+        return {
+          ...canvas,
+          notes: canvas.notes.map((note) => {
+            if (note.id !== id) return note;
+            const history = noteHistory(note);
+            const patch = history.undo.at(-1);
+            if (!patch) return note;
+            const content = applyPatch(note.content, patch, true);
+            if (content == null) return note;
+            changed = true;
+            return {
+              ...note,
+              content,
+              updatedAt: Date.now(),
+              history: {
+                undo: history.undo.slice(0, -1),
+                redo: [...history.redo, patch].slice(-HISTORY_LIMIT),
+              },
+            };
+          }),
+        };
+      }),
+    }));
+    return changed;
+  },
+  redoNote: (id) => {
+    let changed = false;
+    set((state) => ({
+      canvases: state.canvases.map((canvas) => {
+        if (canvas.id !== state.selectedCanvas) return canvas;
+        return {
+          ...canvas,
+          notes: canvas.notes.map((note) => {
+            if (note.id !== id) return note;
+            const history = noteHistory(note);
+            const patch = history.redo.at(-1);
+            if (!patch) return note;
+            const content = applyPatch(note.content, patch);
+            if (content == null) return note;
+            changed = true;
+            return {
+              ...note,
+              content,
+              updatedAt: Date.now(),
+              history: {
+                undo: [...history.undo, patch].slice(-HISTORY_LIMIT),
+                redo: history.redo.slice(0, -1),
+              },
+            };
+          }),
+        };
+      }),
+    }));
+    return changed;
+  },
   archiveNote: (id) => get().updateNote(id, { pinned: false }),
   restoreNote: (id) => get().updateNote(id, { pinned: true }),
   addCanvas: (name) => {

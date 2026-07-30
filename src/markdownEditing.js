@@ -17,6 +17,22 @@ export function replaceBlockSource(source, block, replacement) {
   return lines.join('\n');
 }
 
+export function removeBlockSource(source, block) {
+  const lines = source.split('\n');
+  let start = block.startLine - 1;
+  let count = block.endLine - block.startLine + 1;
+
+  if (start > 0 && lines[start - 1] === '') {
+    start -= 1;
+    count += 1;
+  } else if (start + count < lines.length && lines[start + count] === '') {
+    count += 1;
+  }
+
+  lines.splice(start, count);
+  return lines.join('\n');
+}
+
 export function adjustIndent(value, selectionStart, selectionEnd, outdent = false) {
   const start = lineStartAt(value, selectionStart);
   let end = lineEndAt(value, selectionEnd);

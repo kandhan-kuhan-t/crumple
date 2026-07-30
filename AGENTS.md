@@ -40,7 +40,7 @@ If Chromium is missing, install it; do not skip the Playwright portion.
 - Golden comparisons live in `e2e/visual.spec.js-snapshots/`.
 - Human-reviewable full-page captures live in `docs/screenshots/`.
 - Any change to note editing, keyboard behavior, typography, spacing, note
-  geometry, responsive layout, or editor focus treatment must include or update
+  geometry, desktop layout, or editor focus treatment must include or update
   relevant Playwright coverage.
 - Never update golden snapshots merely to make a failure pass. First inspect the
   diff and decide whether the UI change is intended.
@@ -66,4 +66,3 @@ If Chromium is missing, install it; do not skip the Playwright portion.
 
 Read `docs/v2-architecture.md` before changing the editing state machine and
 `docs/development.md` before changing release or snapshot workflows.
-

@@ -24,7 +24,7 @@ export default defineConfig({
     reducedMotion: 'reduce',
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
-    viewport: { width: 1280, height: 800 },
+    viewport: { width: 1512, height: 982 },
   },
   webServer: {
     command: 'npm run dev -- --host 127.0.0.1 --port 4173 --strictPort',

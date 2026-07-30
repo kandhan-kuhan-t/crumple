@@ -27,7 +27,7 @@ The interaction should be:
   the selected note's non-content rim), never from the textarea or rendered
   Markdown body. This removes the central edit-versus-drag ambiguity.
 - A focused/selected note enters editing with `Enter`; `Escape` exits editing;
-  a visible `Done` button provides the same exit for pointer/touch users.
+  a visible `Done` button provides the same exit for pointer users.
 - Changes update local note state on every input. Persist on a short debounce and
   flush on blur, `Escape`, `Done`, unmount, and page visibility change. `Escape`
   means “finish editing,” not “silently discard my work.” Undo is the way to
@@ -50,7 +50,7 @@ rendered canvas whenever the user is not actively typing.
 | Apple Freeform | Items are selected before being dragged; `Space`+drag pans the board. Apple documents double-clicking a shape to edit its text and supports locking items against accidental movement/modification. ([Move items](https://support.apple.com/en-al/guide/freeform/frfm220e044a/mac), [shape text](https://support.apple.com/guide/freeform/add-a-shape-or-line-frfm8479c716/mac), [lock items](https://support.apple.com/en-mide/guide/freeform/frfmf86d53af/mac)) | Do not let the same undifferentiated pointer-down both move and edit content. A move handle/rim is simpler than timing a double-click. Locking is useful later, not part of the basic editing loop. |
 | Apple Freeform sticky notes | New stickies accept text immediately; selecting the note or selected text reveals formatting. Return extends lists, while Tab/Shift-Tab changes nesting. ([Sticky notes](https://support.apple.com/en-ca/guide/freeform/frfm6b59871e/mac)) | Once editing starts, standard text keys belong to the editor, not the canvas. |
 | Apple Notes | With a note selected in list/gallery view, `Return` begins typing; `Command-Return` returns to the list. ([Notes shortcuts](https://support.apple.com/en-lamr/guide/notes/apd46c25187e/mac)) | A selected-reading state and an editing state can coexist cleanly; keyboard users need a deterministic way back out. |
-| Milanote | Double-clicking empty canvas creates a note. `Escape` is “Deselect / Stop editing”; arrows nudge selected objects; long-press then drag moves a card on iPad. ([Keyboard shortcuts](https://help.milanote.com/en/articles/111393-keyboard-shortcuts)) | Escape-to-exit is expected, and moving should be unavailable while text input owns the interaction. Long-press/handle behavior is preferable on touch. |
+| Milanote | Double-clicking empty canvas creates a note. `Escape` is “Deselect / Stop editing”; arrows nudge selected objects. ([Keyboard shortcuts](https://help.milanote.com/en/articles/111393-keyboard-shortcuts)) | Escape-to-exit is expected, and moving should be unavailable while text input owns the interaction. |
 | Notion | `Escape` selects/leaves the current block, arrow keys navigate selected blocks, and `Enter` edits text in a selected block. ([Keyboard shortcuts](https://www.notion.com/help/keyboard-shortcuts)) | Mirror `Enter` to edit and `Escape` to leave. Do not steal arrow keys from the textarea while editing. |
 | Obsidian | Reading view hides Markdown syntax. Source mode exposes plain Markdown; Live Preview reveals syntax around the cursor. ([Views and editing mode](https://obsidian.md/help/edit-and-read)) | The requested read/source split is an established Markdown model. Obsidian’s Live Preview is more complex than needed: a whole-note source swap gives the user the exact raw Markdown they asked for. |
 
@@ -102,15 +102,15 @@ stops propagation to the note's edit handler. If links open a new tab, add
 ### Edit: native `<textarea>` first
 
 A `<textarea>` already has the implicit `textbox` role, multiline input
-behavior, native selection, IME, spellcheck, mobile keyboard support, undo, and
+behavior, native selection, IME, spellcheck, undo, and
 screen-reader semantics. ([MDN element reference](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/textarea))
 Give it a real accessible label such as “Edit note: {title or short preview}”
 and associate concise shortcut help with `aria-describedby`.
 
 Use CodeMirror 6 only if source editing later needs material code-editor
 features such as Markdown syntax highlighting, search/replace, or code folding.
-CodeMirror documents screen-reader/keyboard accessibility, native mobile
-selection, and a Markdown language package, but it adds state synchronization
+CodeMirror documents screen-reader/keyboard accessibility, native selection,
+and a Markdown language package, but it adds state synchronization
 and styling complexity that is not justified for the basic sticky-note loop.
 ([CodeMirror official site](https://codemirror.com/))
 
@@ -175,8 +175,8 @@ Implementation invariants:
 - Show persistent, high-contrast focus and editing outlines. WCAG requires a
   visible focus indicator for keyboard-operable UI.
   ([WCAG Focus Visible](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible))
-- Controls need at least a 24×24 CSS-pixel target (larger is preferable on
-  touch), or must meet WCAG's spacing/equivalent-control exceptions.
+- Controls need at least a 24×24 CSS-pixel target or must meet WCAG's
+  spacing/equivalent-control exceptions.
   ([WCAG Target Size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum))
 - Dragging cannot be the only way to reposition notes. WCAG 2.2 requires a
   single-pointer alternative to authored dragging. A “Move…” action with numeric
@@ -214,8 +214,6 @@ integration/E2E levels:
     state, and succeeds without duplicated writes when retried.
 11. Tab order reaches each note's actions; focus is visibly indicated and returns
     to the same note after editing.
-12. Touch tests cover tap-to-edit, long-press/handle-to-move, scrolling a long
-    textarea, and controls meeting the minimum target size.
 
 ## Bottom line
 

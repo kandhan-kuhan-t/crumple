@@ -31,6 +31,16 @@ Markdown delimiters cannot unmount the focused editor mid-keystroke. In-memory
 note content still updates on every input. Finishing reparses the latest canonical
 string.
 
+## Note history
+
+Each note keeps a persisted undo and redo journal of compact source patches.
+`note.content` remains the only canonical Markdown string; journal entries only
+describe how to move between its prior versions. Consecutive insertions or
+deletions within one block and a short typing window form one undo step, while
+structural edits and block changes start a new step. A new edit after undo clears
+that note's redo journal. Journals are isolated per note and retain up to 20,000
+steps.
+
 ## Keyboard contract
 
 - `Tab` / `Shift+Tab` indent or outdent every physical line in an active list
@@ -40,7 +50,14 @@ string.
 - `Shift+Enter` remains a literal newline.
 - `Up` and `Down` move immediately to the previous or next editable block,
   regardless of the caret position within the active source slice.
+- `Shift+Up` and `Shift+Down` extend the active selection by one whole adjacent
+  block; the selected source range remains one native textarea.
+- Backspace on an empty block removes it and opens the previous editable block
+  with the caret at its end.
 - `Escape` and `Command/Ctrl+Enter` save and finish.
+- `Command/Ctrl+Z` undoes the latest note edit. `Shift+Command/Ctrl+Z` and
+  `Ctrl+Y` redo it. Undo and redo finish the active block before showing the
+  restored rendered version.
 - Structural commands are ignored during IME composition.
 
 ## Visual contract

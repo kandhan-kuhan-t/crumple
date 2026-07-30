@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_THEME, STORAGE_KEY, noteAt, useBoard } from './store';
+import {
+  DEFAULT_THEME,
+  HISTORY_LIMIT,
+  STORAGE_KEY,
+  noteAt,
+  useBoard,
+} from './store';
 
 const reset = () => {
   localStorage.clear();
@@ -52,5 +58,52 @@ describe('Markdown note store', () => {
     expect(saved.canvases[0].notes[0].content).toBe(exact);
     expect(saved).not.toHaveProperty('editing');
     expect(saved).not.toHaveProperty('draft');
+  });
+
+  it('keeps compact per-note versions and walks backward and forward through them', () => {
+    const board = useBoard.getState();
+    board.updateNoteContent('a', '# Alpha', 'typing-1');
+    board.updateNoteContent('a', '# Alphabet', 'typing-1');
+    board.updateNoteContent('a', '# Alphabet\n\nSecond block', 'typing-2');
+
+    let note = useBoard.getState().canvases[0].notes[0];
+    expect(note.history.undo).toHaveLength(2);
+    expect(note.history.undo[0]).toMatchObject({
+      start: 3,
+      removed: '',
+      inserted: 'lphabet',
+    });
+    expect(note.history.undo[0]).not.toHaveProperty('content');
+
+    expect(useBoard.getState().undoNote('a')).toBe(true);
+    note = useBoard.getState().canvases[0].notes[0];
+    expect(note.content).toBe('# Alphabet');
+    expect(note.history.redo).toHaveLength(1);
+
+    expect(useBoard.getState().undoNote('a')).toBe(true);
+    expect(useBoard.getState().canvases[0].notes[0].content).toBe('# A');
+    expect(useBoard.getState().redoNote('a')).toBe(true);
+    expect(useBoard.getState().canvases[0].notes[0].content).toBe('# Alphabet');
+  });
+
+  it('clears redo after a divergent edit and bounds the persisted journal', () => {
+    const board = useBoard.getState();
+    board.updateNoteContent('a', '# B', 'first');
+    board.undoNote('a');
+    board.updateNoteContent('a', '# C', 'replacement');
+
+    let note = useBoard.getState().canvases[0].notes[0];
+    expect(note.history.redo).toEqual([]);
+    expect(board.redoNote('a')).toBe(false);
+
+    for (let index = 0; index <= HISTORY_LIMIT; index += 1) {
+      useBoard.getState().updateNoteContent('a', `# Version ${index}`, `version-${index}`);
+    }
+    note = useBoard.getState().canvases[0].notes[0];
+    expect(note.history.undo).toHaveLength(HISTORY_LIMIT);
+
+    useBoard.getState().save();
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    expect(saved.canvases[0].notes[0].history.undo).toHaveLength(HISTORY_LIMIT);
   });
 });
