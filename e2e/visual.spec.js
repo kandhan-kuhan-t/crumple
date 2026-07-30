@@ -109,6 +109,8 @@ test('dustbin opens archived notes after archiving a note', async ({ page }) => 
 });
 
 test('archived notes retain their stable slots when another note is restored', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => { window.__STICKSTICK_RESTORE_SEED__ = 'visual-restore-flight'; });
   const archivedState = structuredClone(boardState);
   archivedState.canvases[0].notes = [
     { ...archivedState.canvases[0].notes[0], pinned: false, x: 64, y: 112 },
@@ -130,12 +132,32 @@ test('archived notes retain their stable slots when another note is restored', a
   await page.getByRole('button', { name: 'Open archived notes' }).click();
 
   const archive = page.getByRole('region', { name: 'Default archive canvas' });
+  const firstNote = page.locator('.archived-note').filter({ hasText: 'Product direction' });
   const laterNote = page.locator('.archived-note').filter({ hasText: 'Later note' });
+  const firstBox = await firstNote.boundingBox();
   const beforeRestore = await laterNote.boundingBox();
+  expect(firstBox.x).toBeLessThanOrEqual(8);
+  expect(1512 - beforeRestore.x - beforeRestore.width).toBeLessThanOrEqual(8);
   await expect(archive).toHaveScreenshot('archive-board.png');
   await page.screenshot({ path: screenshotPath('archive-board-desktop.png'), fullPage: true });
 
-  await page.locator('.archived-note').filter({ hasText: 'Product direction' }).getByRole('button', { name: 'Restore' }).click();
+  await firstNote.getByRole('button', { name: 'Restore' }).click();
+  const restoreFlight = page.locator('.restore-physics-canvas');
+  await expect(restoreFlight).toHaveAttribute('data-restore-phase', 'fold');
+  const sourceX = Number(await restoreFlight.getAttribute('data-restore-x'));
+  const sourceY = Number(await restoreFlight.getAttribute('data-restore-y'));
+  await expect(restoreFlight).toHaveAttribute('data-restore-phase', 'flight');
+  await page.screenshot({
+    path: screenshotPath('restore-paper-rocket-desktop.png'),
+    fullPage: true,
+  });
+  await expect.poll(async () => {
+    const x = Number(await restoreFlight.getAttribute('data-restore-x'));
+    const y = Number(await restoreFlight.getAttribute('data-restore-y'));
+    return Math.hypot(x - sourceX, y - sourceY);
+  }).toBeGreaterThan(120);
+  await expect(restoreFlight).toHaveCount(0);
+  await expect(page.getByText('Note restored')).toBeAttached();
   await expect(laterNote).toBeVisible();
   expect(await laterNote.boundingBox()).toEqual(beforeRestore);
 });
@@ -146,6 +168,21 @@ test('reduced motion archives without leaving a flight overlay', async ({ page }
   await note.getByRole('button', { name: 'Archive note' }).click();
   await expect(page.locator('.archive-physics-canvas')).toHaveCount(0);
   await expect(page.getByText('Note archived')).toBeAttached();
+});
+
+test('reduced motion restores without leaving a paper-rocket overlay', async ({ page }) => {
+  const archivedState = structuredClone(boardState);
+  archivedState.canvases[0].notes[0].pinned = false;
+  await page.addInitScript(
+    ({ key, value }) => window.localStorage.setItem(key, JSON.stringify(value)),
+    { key: STORAGE_KEY, value: archivedState },
+  );
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await page.getByRole('button', { name: 'Open archived notes' }).click();
+  await page.getByRole('button', { name: 'Restore' }).click();
+  await expect(page.locator('.restore-physics-canvas')).toHaveCount(0);
+  await expect(page.getByText('Note restored')).toBeAttached();
 });
 
 test('canvas tabs reveal a right scroll cue when they overflow', async ({ page }) => {

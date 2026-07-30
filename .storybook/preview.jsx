@@ -94,7 +94,7 @@ const preview = {
     },
     options: {
       storySort: {
-        order: ['Introduction', 'Foundations', 'Controls', 'Notes', 'Workspace'],
+        order: ['Introduction', 'Foundations', 'Controls', ['Existing patterns', 'Dustbins'], 'Notes', 'Workspace'],
       },
     },
     a11y: {

@@ -478,6 +478,8 @@ describe('sticky note editor', () => {
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /restore/i }));
     expect(useBoard.getState().canvases[0].notes[0].pinned).toBe(true);
+    expect(screen.getByText('Note restored')).toBeInTheDocument();
+    expect(document.querySelector('.restore-physics-canvas')).not.toBeInTheDocument();
   });
 
   it('keeps archived notes in their stable archive slots when another note is restored', async () => {
@@ -489,12 +491,14 @@ describe('sticky note editor', () => {
     render(<App />);
 
     await user.click(screen.getByRole('button', { name: /open archived notes/i }));
+    expect(screen.getByRole('region', { name: /archive canvas/i }))
+      .toHaveStyle({ '--archive-columns': '2' });
     const second = screen.getByRole('heading', { name: 'Second' }).closest('article');
-    expect(second).toHaveStyle({ left: '372px', top: '52px' });
+    expect(second).toHaveStyle({ gridColumn: '2', gridRow: '1' });
 
     const first = screen.getByRole('heading', { name: 'First' }).closest('article');
     await user.click(within(first).getByRole('button', { name: /restore/i }));
-    expect(second).toHaveStyle({ left: '372px', top: '52px' });
+    expect(second).toHaveStyle({ gridColumn: '2', gridRow: '1' });
     expect(useBoard.getState().canvases[0].notes).toEqual(expect.arrayContaining([
       expect.objectContaining({ id: 'first', x: 40, y: 100, pinned: true }),
       expect.objectContaining({ id: 'second', x: 420, y: 170, pinned: false }),
@@ -504,7 +508,10 @@ describe('sticky note editor', () => {
   it('uses the dustbin to open the archive and removes the old bottom hint', async () => {
     const user = userEvent.setup();
     const { container } = render(<App />);
-    await user.click(screen.getByRole('button', { name: /open archived notes/i }));
+    const dustbin = screen.getByRole('button', { name: /open archived notes/i });
+    expect(dustbin).toHaveClass('dustbin--basket', 'dustbin--basket-enamel');
+    expect(dustbin.querySelectorAll('.dustbin-crumple')).toHaveLength(3);
+    await user.click(dustbin);
     expect(screen.getByRole('region', { name: /default archive canvas/i })).toBeInTheDocument();
     expect(container.querySelector('.board-hint')).not.toBeInTheDocument();
   });

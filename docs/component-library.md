@@ -36,7 +36,7 @@ Current stories live in `src/stories/` and cover:
 The paintbrush menu owns both color and optional effects preferences. Archive
 motion exposes three textual presets—**Relaxed**, **Standard**, and **Swift**—
 rather than a precision slider. The selected preset is shown in the parent menu
-and checked in its submenu. Their playback multipliers are 0.72×, 1×, and 1.7×
+and checked in its submenu. Their playback multipliers are 0.72×, 1×, and 3×
 respectively. These are playback-rate choices over one fixed-step simulation,
 not separate visual variants.
 

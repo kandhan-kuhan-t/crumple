@@ -495,10 +495,19 @@ a:focus-visible {
 .accent-swatch { width: 16px; height: 16px; border: 1px solid #00000030; border-radius: 50%; }
 
 .archive-board {
+  display: grid;
+  grid-template-columns: repeat(var(--archive-columns, 1), 300px);
+  grid-auto-rows: max-content;
+  align-content: start;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px 0;
   overflow: auto;
+  box-sizing: border-box;
+  padding: 8px;
 }
 
-.archived-note { position: absolute; }
+.archived-note { position: relative; }
 .restore-note { gap: 5px; padding: 4px 8px; font-size: 12px; font-weight: 700; }
 .empty-board { margin: 40px; }
 
@@ -530,6 +539,10 @@ a:focus-visible {
   background: transparent;
   color: var(--accent-contrast);
   filter: drop-shadow(0 4px 6px color-mix(in srgb, var(--accent-strong) 24%, transparent));
+}
+.dustbin-face,
+.dustbin-pedal {
+  display: none;
 }
 .dustbin-lid {
   position: absolute;
@@ -604,6 +617,340 @@ a:focus-visible {
 .sticky-three { bottom: 6px; left: 18px; width: 8px; height: 4px; background: #a9d9ff; clip-path: polygon(2% 32%, 25% 2%, 78% 13%, 100% 58%, 66% 100%, 17% 76%); transform: rotate(9deg) skew(14deg); }
 .sticky-four { bottom: 10px; right: 15px; width: 5px; height: 6px; background: #a9e4bb; clip-path: polygon(20% 0, 96% 19%, 84% 68%, 51% 100%, 4% 80%, 10% 31%); transform: rotate(-9deg) skew(-15deg); }
 .sticky-five { bottom: 3px; left: 9px; width: 7px; height: 4px; background: #d4b7f5; clip-path: polygon(0 23%, 39% 2%, 94% 28%, 83% 86%, 30% 100%, 7% 67%); transform: rotate(-17deg) skew(10deg); }
+.dustbin--empty .discarded-sticky { display: none; }
+
+.dustbin--pedal {
+  width: 62px;
+  height: 67px;
+}
+.dustbin--pedal .dustbin-lid {
+  left: 9px;
+  top: 7px;
+  width: 44px;
+  height: 9px;
+  border-radius: 50% 50% 4px 4px;
+  transform: rotate(1deg);
+}
+.dustbin--pedal .dustbin-lid::before {
+  left: 17px;
+  top: -5px;
+  width: 8px;
+  height: 4px;
+}
+.dustbin--pedal .dustbin-lid::after { display: none; }
+.dustbin--pedal .dustbin-body {
+  inset: 14px 8px 7px;
+  border-radius: 7px 7px 18px 18px;
+  background:
+    linear-gradient(90deg, transparent 62%, color-mix(in srgb, #ffffff 22%, transparent) 63% 72%, transparent 73%),
+    var(--accent);
+}
+.dustbin--pedal .dustbin-pedal {
+  position: absolute;
+  z-index: 3;
+  left: 22px;
+  bottom: 2px;
+  display: block;
+  width: 19px;
+  height: 6px;
+  border: 2px solid color-mix(in srgb, var(--accent-strong) 70%, transparent);
+  border-radius: 3px 3px 6px 6px;
+  background: var(--accent-soft);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--accent-strong) 58%, transparent);
+}
+
+.dustbin--basket {
+  width: 62px;
+  height: 65px;
+}
+.dustbin--basket .dustbin-lid {
+  left: 6px;
+  top: 8px;
+  width: 50px;
+  height: 8px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent-soft) 72%, var(--chrome));
+  box-shadow: inset 0 1px #ffffff70, 0 2px 0 color-mix(in srgb, var(--accent-strong) 55%, transparent);
+  transform: rotate(-2deg);
+}
+.dustbin--basket .dustbin-lid::before,
+.dustbin--basket .dustbin-lid::after {
+  display: none;
+}
+.dustbin--basket .dustbin-body {
+  inset: 13px 8px 3px;
+  border-radius: 4px 4px 14px 14px;
+  clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%);
+  background:
+    linear-gradient(90deg, transparent 54%, color-mix(in srgb, #ffffff 25%, transparent) 55% 68%, transparent 69%),
+    var(--accent);
+  box-shadow:
+    inset 0 2px color-mix(in srgb, #ffffff 32%, transparent),
+    inset 0 -7px 9px color-mix(in srgb, var(--accent-strong) 27%, transparent),
+    0 2px 0 color-mix(in srgb, var(--accent-strong) 65%, transparent);
+}
+.dustbin--basket .discarded-sticky { display: none; }
+.dustbin-basket-charm {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: block;
+}
+.dustbin-crumples {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: block;
+}
+.dustbin--empty .dustbin-crumples { display: none; }
+.dustbin-crumple {
+  position: absolute;
+  display: block;
+  width: 13px;
+  height: 12px;
+  border: 1px solid #0000002b;
+  filter: drop-shadow(1px 2px 1px #00000032);
+  box-shadow:
+    inset 3px 2px 0 #ffffff42,
+    inset -3px -2px 0 #00000014;
+}
+.dustbin-crumple::before,
+.dustbin-crumple::after {
+  position: absolute;
+  content: '';
+}
+.dustbin-crumple::before {
+  inset: 2px 1px;
+  background:
+    linear-gradient(28deg, transparent 43%, #00000026 45% 51%, transparent 53%),
+    linear-gradient(126deg, transparent 42%, #ffffff66 44% 50%, transparent 52%);
+  clip-path: polygon(0 28%, 34% 0, 100% 19%, 73% 47%, 96% 82%, 47% 100%, 7% 74%);
+}
+.dustbin-crumple::after {
+  left: 3px;
+  top: 4px;
+  width: 6px;
+  height: 4px;
+  border-top: 1px solid #0000002b;
+  border-right: 1px solid #ffffff73;
+  transform: rotate(-18deg) skewX(24deg);
+}
+.dustbin-crumple--sun {
+  left: 4px;
+  bottom: 4px;
+  background: #ffdc67;
+  clip-path: polygon(10% 18%, 39% 0, 84% 11%, 100% 45%, 82% 89%, 45% 100%, 5% 76%, 0 39%);
+  transform: rotate(-14deg);
+}
+.dustbin-crumple--blush {
+  right: 4px;
+  bottom: 3px;
+  width: 12px;
+  height: 13px;
+  background: #ffa6a0;
+  clip-path: polygon(20% 0, 67% 7%, 100% 36%, 88% 76%, 57% 100%, 13% 87%, 0 45%);
+  transform: rotate(18deg);
+}
+.dustbin-crumple--sky {
+  left: 17px;
+  bottom: 12px;
+  width: 14px;
+  height: 11px;
+  background: #a9d9ff;
+  clip-path: polygon(8% 23%, 36% 0, 78% 8%, 100% 37%, 88% 83%, 53% 100%, 12% 88%, 0 51%);
+  transform: rotate(7deg);
+}
+
+.dustbin--basket-candy-dots .dustbin-body {
+  background:
+    radial-gradient(circle at 23% 28%, #ffdc67 0 3px, transparent 3.5px),
+    radial-gradient(circle at 72% 38%, #ffa6a0 0 3px, transparent 3.5px),
+    radial-gradient(circle at 43% 72%, #a9e4bb 0 3px, transparent 3.5px),
+    radial-gradient(circle at 78% 78%, #d4b7f5 0 2px, transparent 2.5px),
+    var(--accent);
+}
+.dustbin--basket-scallops .dustbin-body {
+  background:
+    radial-gradient(circle at 6px 0, var(--accent-soft) 0 6px, transparent 6.5px) 0 18px / 12px 12px repeat-x,
+    radial-gradient(circle at 6px 0, color-mix(in srgb, #ffffff 58%, var(--accent)) 0 6px, transparent 6.5px) 6px 29px / 12px 12px repeat-x,
+    var(--accent);
+}
+.dustbin--basket-daisy .dustbin-body {
+  background:
+    radial-gradient(ellipse at 50% 31%, #ffffff 0 3px, transparent 3.5px),
+    radial-gradient(ellipse at 50% 55%, #ffffff 0 3px, transparent 3.5px),
+    radial-gradient(ellipse at 38% 43%, #ffffff 0 3px, transparent 3.5px),
+    radial-gradient(ellipse at 62% 43%, #ffffff 0 3px, transparent 3.5px),
+    radial-gradient(circle at 50% 43%, #ffdc67 0 3px, transparent 3.5px),
+    var(--accent);
+}
+.dustbin--basket-daisy .dustbin-basket-charm::after {
+  position: absolute;
+  left: 22px;
+  top: 25px;
+  width: 8px;
+  height: 13px;
+  border-left: 2px solid #a9e4bb;
+  border-bottom: 3px solid #a9e4bb;
+  border-radius: 0 0 0 8px;
+  content: '';
+  transform: rotate(12deg);
+}
+.dustbin--basket-sleepy .dustbin-basket-charm::before,
+.dustbin--basket-sleepy .dustbin-basket-charm::after {
+  position: absolute;
+  top: 18px;
+  width: 9px;
+  height: 5px;
+  border-bottom: 2px solid var(--accent-contrast);
+  border-radius: 50%;
+  content: '';
+}
+.dustbin--basket-sleepy .dustbin-basket-charm::before { left: 9px; transform: rotate(7deg); }
+.dustbin--basket-sleepy .dustbin-basket-charm::after { right: 9px; transform: rotate(-7deg); }
+.dustbin--basket-sleepy .dustbin-body::after {
+  position: absolute;
+  left: 20px;
+  top: 31px;
+  width: 7px;
+  height: 3px;
+  border-bottom: 2px solid var(--accent-contrast);
+  border-radius: 50%;
+  content: '';
+}
+.dustbin--basket-cat .dustbin-lid::before,
+.dustbin--basket-cat .dustbin-lid::after {
+  position: absolute;
+  top: -8px;
+  display: block;
+  width: 12px;
+  height: 12px;
+  border: 2px solid color-mix(in srgb, var(--accent-strong) 70%, transparent);
+  background: var(--accent);
+  content: '';
+  transform: rotate(45deg);
+}
+.dustbin--basket-cat .dustbin-lid::before { left: 5px; }
+.dustbin--basket-cat .dustbin-lid::after { right: 5px; }
+.dustbin--basket-cat .dustbin-basket-charm {
+  background:
+    radial-gradient(ellipse at 34% 41%, var(--accent-contrast) 0 2px, transparent 2.5px),
+    radial-gradient(ellipse at 66% 41%, var(--accent-contrast) 0 2px, transparent 2.5px);
+}
+.dustbin--basket-cat .dustbin-basket-charm::after {
+  position: absolute;
+  left: 20px;
+  top: 24px;
+  width: 7px;
+  height: 5px;
+  border-right: 2px solid var(--accent-contrast);
+  border-bottom: 2px solid var(--accent-contrast);
+  border-radius: 50%;
+  content: '';
+  transform: rotate(38deg);
+}
+.dustbin--basket-starry .dustbin-body {
+  background:
+    radial-gradient(circle at 24% 25%, #ffed9a 0 1.5px, transparent 2px),
+    radial-gradient(circle at 70% 18%, #ffffff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 78% 66%, #ffed9a 0 1.5px, transparent 2px),
+    radial-gradient(circle at 35% 75%, #ffffff 0 1px, transparent 1.5px),
+    var(--accent-strong);
+}
+.dustbin--basket-starry .dustbin-basket-charm::after {
+  position: absolute;
+  left: 17px;
+  top: 17px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #ffed9a;
+  box-shadow: 5px -2px 0 1px var(--accent-strong);
+  content: '';
+}
+.dustbin--basket-waves .dustbin-body {
+  background:
+    radial-gradient(12px 8px at 12px 0, transparent 7px, var(--accent-soft) 7.5px 10px, transparent 10.5px) 0 18px / 24px 15px repeat,
+    radial-gradient(12px 8px at 0 8px, transparent 7px, color-mix(in srgb, #ffffff 55%, var(--accent)) 7.5px 10px, transparent 10.5px) 0 26px / 24px 15px repeat,
+    var(--accent);
+}
+.dustbin--basket-checker .dustbin-body {
+  background:
+    linear-gradient(45deg, color-mix(in srgb, var(--accent-strong) 58%, transparent) 25%, transparent 25% 75%, color-mix(in srgb, var(--accent-strong) 58%, transparent) 75%) 0 0 / 14px 14px,
+    linear-gradient(45deg, color-mix(in srgb, var(--accent-strong) 58%, transparent) 25%, transparent 25% 75%, color-mix(in srgb, var(--accent-strong) 58%, transparent) 75%) 7px 7px / 14px 14px,
+    var(--accent);
+}
+.dustbin--basket-confetti .dustbin-body {
+  background:
+    linear-gradient(32deg, transparent 47%, #ffdc67 48% 56%, transparent 57%) 6px 8px / 17px 19px,
+    linear-gradient(128deg, transparent 45%, #ffa6a0 46% 56%, transparent 57%) 1px 4px / 21px 23px,
+    linear-gradient(75deg, transparent 47%, #a9e4bb 48% 55%, transparent 56%) 8px 1px / 19px 17px,
+    var(--accent);
+}
+
+.dustbin--capsule {
+  width: 62px;
+  height: 68px;
+}
+.dustbin--capsule .dustbin-lid {
+  left: 14px;
+  top: 3px;
+  width: 34px;
+  height: 14px;
+  border-radius: 50% 50% 5px 5px;
+  transform: rotate(-2deg);
+}
+.dustbin--capsule .dustbin-lid::before {
+  left: 9px;
+  top: -5px;
+  width: 12px;
+}
+.dustbin--capsule .dustbin-lid::after {
+  inset: 4px 6px 2px;
+  background: linear-gradient(90deg, transparent 0 45%, color-mix(in srgb, #ffffff 46%, transparent) 46% 64%, transparent 65%);
+}
+.dustbin--capsule .dustbin-body {
+  inset: 14px 6px 3px;
+  border-radius: 14px 14px 22px 22px;
+  background:
+    radial-gradient(circle at 68% 18%, color-mix(in srgb, #ffffff 42%, transparent) 0 4px, transparent 5px),
+    var(--accent);
+}
+.dustbin--capsule .dustbin-face {
+  position: absolute;
+  z-index: 2;
+  left: 11px;
+  top: 12px;
+  display: block;
+  width: 24px;
+  height: 14px;
+  border: 1px solid color-mix(in srgb, var(--accent-strong) 58%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent-soft) 84%, var(--chrome));
+  box-shadow: inset 0 1px #ffffff8c;
+}
+.dustbin-eye {
+  position: absolute;
+  top: 4px;
+  width: 3px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent-strong);
+}
+.dustbin-eye--left { left: 5px; }
+.dustbin-eye--right { right: 5px; }
+.dustbin-mouth {
+  position: absolute;
+  left: 10px;
+  top: 8px;
+  width: 4px;
+  height: 2px;
+  border-bottom: 1px solid var(--accent-strong);
+  border-radius: 50%;
+}
+.dustbin--capsule .discarded-sticky {
+  transform: scale(.85);
+}
 .dustbin:hover {
   filter: drop-shadow(0 6px 8px color-mix(in srgb, var(--accent-strong) 28%, transparent));
   transform: translateY(-2px) rotate(2deg);
@@ -611,7 +958,8 @@ a:focus-visible {
 .dustbin.is-bouncing { animation: dustbin-arrival 260ms cubic-bezier(.2, .9, .35, 1); }
 
 .archive-flight-layer { position: fixed; z-index: 35; inset: 0; pointer-events: none; }
-.archive-physics-canvas {
+.archive-physics-canvas,
+.restore-physics-canvas {
   position: absolute;
   inset: 0;
   width: 100%;

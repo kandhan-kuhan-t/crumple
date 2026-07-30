@@ -101,6 +101,14 @@ changing solver timestep, constraint ordering, seeded shape, or destination.
 Missing/legacy values fall back to `standard`; reduced motion always overrides
 the configured speed and skips the effect.
 
+Restoring follows the same immediate-store-transition and lazy-rendering
+contract. A separate deterministic connected-sheet simulation folds the visible
+archived note along a center crease into a narrow paper-rocket mesh, then solves
+a seeded rigid flight to the measured center of the top navigation. The restore
+uses the configured archive playback speed, while reduced motion, rendering
+failure, document hiding, and unmount preserve the completed restore and only
+skip or terminate its transient visual.
+
 The architecture decision, alternatives, and acceptance criteria are recorded
 in
 [research/physical-paper-crumple-animation.md](research/physical-paper-crumple-animation.md).

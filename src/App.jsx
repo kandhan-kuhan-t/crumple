@@ -33,6 +33,7 @@ import {
   replaceBlockSource,
 } from './markdownEditing';
 import { useBoard } from './store';
+import { Dustbin } from './Dustbin';
 
 const COLORS = [
   { id: 'sun', label: 'Yellow' },
@@ -48,15 +49,11 @@ const THEMES = {
 };
 
 const ARCHIVE_COLUMNS = 4;
-const ARCHIVE_Y_OFFSETS = [0, 8, -5, 4];
 
-const archivePosition = (index) => {
-  const column = index % ARCHIVE_COLUMNS;
-  return {
-    left: 48 + column * 324,
-    top: 44 + Math.floor(index / ARCHIVE_COLUMNS) * 600 + ARCHIVE_Y_OFFSETS[column],
-  };
-};
+const archivePosition = (slot) => ({
+  gridColumn: slot % ARCHIVE_COLUMNS + 1,
+  gridRow: Math.floor(slot / ARCHIVE_COLUMNS) + 1,
+});
 
 const ACCENTS = [
   { id: 'indigo', label: 'Indigo', value: '#4f46e5', strong: '#3730a3', soft: '#e0e7ff', contrast: '#ffffff' },
@@ -69,7 +66,7 @@ const ACCENTS = [
 const ARCHIVE_SPEEDS = [
   { id: 'relaxed', label: 'Relaxed', multiplier: 0.72 },
   { id: 'standard', label: 'Standard', multiplier: 1 },
-  { id: 'swift', label: 'Swift', multiplier: 1.7 },
+  { id: 'swift', label: 'Swift', multiplier: 3 },
 ];
 
 function playPaperCrunch() {
@@ -150,26 +147,43 @@ function ArchiveFlight({ flight, onComplete }) {
   );
 }
 
-function Dustbin({ binRef, onOpenArchive, bump, speed }) {
+function RestoreFlight({ flight, onComplete }) {
+  const canvasRef = useRef(null);
+  const reducedMotion = useReducedMotionPreference();
+
+  useEffect(() => {
+    if (reducedMotion || navigator.userAgent.includes('jsdom')) {
+      onComplete(flight.id);
+      return undefined;
+    }
+    let disposed = false;
+    let cleanup = () => {};
+    import('./restoreWebGL')
+      .then(({ runRestoreWebGL }) => {
+        if (disposed || !canvasRef.current) return;
+        cleanup = runRestoreWebGL({
+          canvas: canvasRef.current,
+          flight,
+          onPhase: () => {},
+          onComplete: () => onComplete(flight.id),
+          onFailure: () => onComplete(flight.id),
+        });
+      })
+      .catch(() => onComplete(flight.id));
+    return () => {
+      disposed = true;
+      cleanup();
+    };
+  }, [flight, onComplete, reducedMotion]);
+
+  if (reducedMotion) return null;
   return (
-    <button
-      ref={binRef}
-      className={`dustbin ${bump ? 'is-bouncing' : ''}`}
-      type="button"
-      aria-label="Open archived notes"
-      title="Open archived notes"
-      onClick={onOpenArchive}
-      style={bump ? { animationDuration: `${260 / speed}ms` } : undefined}
-    >
-      <span className="dustbin-lid" aria-hidden="true" />
-      <span className="dustbin-body" aria-hidden="true">
-        <i className="discarded-sticky sticky-one" />
-        <i className="discarded-sticky sticky-two" />
-        <i className="discarded-sticky sticky-three" />
-        <i className="discarded-sticky sticky-four" />
-        <i className="discarded-sticky sticky-five" />
-      </span>
-    </button>
+    <canvas
+      ref={canvasRef}
+      className="restore-physics-canvas"
+      data-restore-flight={flight.id}
+      aria-hidden="true"
+    />
   );
 }
 
@@ -942,9 +956,8 @@ function Note({ note, editing, onArchive, onEdit, onFinish }) {
   );
 }
 
-function ArchivedNote({ note, archiveIndex }) {
-  const restoreNote = useBoard((state) => state.restoreNote);
-  const position = archivePosition(archiveIndex);
+function ArchivedNote({ note, archiveSlot, onRestore }) {
+  const position = archivePosition(archiveSlot);
   return (
     <article
       className={`note archived-note note-${note.color}`}
@@ -952,7 +965,11 @@ function ArchivedNote({ note, archiveIndex }) {
     >
       <header className="note-bar">
         <PinOff size={17} aria-label="Archived" />
-        <button className="restore-note" type="button" onClick={() => restoreNote(note.id)}>
+        <button
+          className="restore-note"
+          type="button"
+          onClick={(event) => onRestore(note, event.currentTarget)}
+        >
           <Pin size={15} /> Restore
         </button>
       </header>
@@ -963,14 +980,28 @@ function ArchivedNote({ note, archiveIndex }) {
 
 export function App() {
   usePersist();
-  const { canvases, selectedCanvas, addCanvas, addNote, archiveNote, selectCanvas, theme, updateTheme, save } = useBoard();
+  const {
+    canvases,
+    selectedCanvas,
+    addCanvas,
+    addNote,
+    archiveNote,
+    restoreNote,
+    selectCanvas,
+    theme,
+    updateTheme,
+    save,
+  } = useBoard();
   const canvas = canvases.find((item) => item.id === selectedCanvas) ?? canvases[0];
   const [showArchive, setShowArchive] = useState(false);
+  const [archiveLayout, setArchiveLayout] = useState({ slots: {}, columns: 1 });
   const [editingNoteId, setEditingNoteId] = useState(null);
   const [flights, setFlights] = useState([]);
+  const [restoreFlights, setRestoreFlights] = useState([]);
   const [binBump, setBinBump] = useState(false);
   const [status, setStatus] = useState('');
   const tabsRef = useRef(null);
+  const topbarRef = useRef(null);
   const binRef = useRef(null);
   const [showCanvasScrollCue, setShowCanvasScrollCue] = useState(false);
   const palette = THEMES[theme.mode];
@@ -1017,6 +1048,11 @@ export function App() {
   const openArchive = () => {
     save();
     setEditingNoteId(null);
+    const archived = canvas.notes.filter((note) => !note.pinned);
+    setArchiveLayout({
+      slots: Object.fromEntries(archived.map((note, index) => [note.id, index])),
+      columns: Math.max(1, Math.min(ARCHIVE_COLUMNS, archived.length)),
+    });
     setShowArchive(true);
   };
 
@@ -1051,6 +1087,35 @@ export function App() {
     setStatus('Note archived');
   };
 
+  const restoreWithFlight = (note, origin) => {
+    const source = origin.closest('.note')?.getBoundingClientRect();
+    const topbar = topbarRef.current?.getBoundingClientRect();
+    const id = `restore-${note.id}-${Date.now()}-${Math.random()}`;
+    if (source && topbar) {
+      const readableLines = note.content
+        .split('\n')
+        .map((line) => line.replace(/^#{1,6}\s+|^[-*+]\s+|^>\s?/, '').replace(/[*_`~]/g, '').trim())
+        .filter(Boolean);
+      setRestoreFlights((current) => [...current, {
+        id,
+        color: note.color,
+        title: readableLines[0] ?? 'Untitled note',
+        excerpt: readableLines.slice(1, 3).join(' · '),
+        seed: window.__STICKSTICK_RESTORE_SEED__ ?? id,
+        sourceX: source.left + source.width / 2,
+        sourceY: source.top + source.height / 2,
+        targetX: topbar.left + topbar.width / 2,
+        targetY: topbar.top + topbar.height / 2,
+        width: source.width,
+        height: source.height,
+        speed: archiveSpeed.multiplier,
+      }]);
+    }
+    restoreNote(note.id);
+    save();
+    setStatus('Note restored');
+  };
+
   const completeFlight = (id, animated = true, speed = 1) => {
     setFlights((current) => current.filter((flight) => flight.id !== id));
     if (animated) {
@@ -1059,9 +1124,13 @@ export function App() {
     }
   };
 
+  const completeRestoreFlight = (id) => {
+    setRestoreFlights((current) => current.filter((flight) => flight.id !== id));
+  };
+
   return (
     <main className="app" style={css}>
-      <header className="topbar">
+      <header ref={topbarRef} className="topbar">
         <div className="brand">
           <span className="brand-mark" aria-hidden="true"><Pin size={16} fill="currentColor" /></span>
           <span>stickstick</span>
@@ -1184,6 +1253,7 @@ export function App() {
 
       <section
         className={`board ${showArchive ? 'archive-board' : ''}`}
+        style={showArchive ? { '--archive-columns': archiveLayout.columns } : undefined}
         aria-label={`${workspaceName} canvas`}
         onClick={(event) => {
           if (event.target === event.currentTarget) setEditingNoteId(null);
@@ -1195,7 +1265,14 @@ export function App() {
       >
         {visibleNotes.map((note) => (
           showArchive
-            ? <ArchivedNote key={note.id} note={note} archiveIndex={canvas.notes.indexOf(note)} />
+            ? (
+              <ArchivedNote
+                key={note.id}
+                note={note}
+                archiveSlot={archiveLayout.slots[note.id] ?? canvas.notes.indexOf(note)}
+                onRestore={restoreWithFlight}
+              />
+            )
             : (
               <Note
                 key={note.id}
@@ -1220,10 +1297,19 @@ export function App() {
           onOpenArchive={openArchive}
           bump={binBump}
           speed={archiveSpeed.multiplier}
+          type="basket"
+          basketVariant="enamel"
         />
       )}
       <div className="archive-flight-layer" aria-hidden="true">
         {flights.map((flight) => <ArchiveFlight key={flight.id} flight={flight} onComplete={completeFlight} />)}
+        {restoreFlights.map((flight) => (
+          <RestoreFlight
+            key={flight.id}
+            flight={flight}
+            onComplete={completeRestoreFlight}
+          />
+        ))}
       </div>
       <p className="sr-only" aria-live="polite">{status}</p>
     </main>
