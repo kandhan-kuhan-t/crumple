@@ -21,10 +21,16 @@ function createRandom(seed) {
   };
 }
 
-export function createBurnSimulation({ width, height, seed, emberCount = 90 }) {
+export function createBurnSimulation({
+  width,
+  height,
+  seed,
+  emberCount = 90,
+  burnSteps = BURN_STEPS,
+}) {
   const random = createRandom(seed);
   const embers = Array.from({ length: emberCount }, (_, index) => ({
-    ignition: Math.floor((index / emberCount) * BURN_STEPS * 0.82 + random() * 10),
+    ignition: Math.floor((index / emberCount) * burnSteps * 0.82 + random() * 10),
     x: (random() - 0.5) * width,
     y: -height * 0.5 + random() * height * 0.18,
     vx: (random() - 0.5) * 42,
@@ -46,7 +52,7 @@ export function createBurnSimulation({ width, height, seed, emberCount = 90 }) {
     fixedDt: FIXED_DT,
     step() {
       if (state.complete) return state;
-      state.progress = Math.min(1, state.step / BURN_STEPS);
+      state.progress = Math.min(1, state.step / burnSteps);
       state.burnLine = -height * 0.5 + height * state.progress;
       for (const ember of embers) {
         if (!ember.active && state.step >= ember.ignition) ember.active = true;
@@ -57,7 +63,7 @@ export function createBurnSimulation({ width, height, seed, emberCount = 90 }) {
         ember.x += ember.vx * FIXED_DT;
         ember.y += ember.vy * FIXED_DT;
       }
-      if (state.step >= BURN_STEPS) state.complete = true;
+      if (state.step >= burnSteps) state.complete = true;
       state.step += 1;
       return state;
     },

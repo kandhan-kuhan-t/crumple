@@ -31,4 +31,22 @@ describe('archive paper physics', () => {
     expect(compactness.at(0)).toBeGreaterThan(compactness[61]);
     expect(simulation.state.indices.length).toBeGreaterThan(900);
   });
+
+  it('lets material families change deformation without changing the destination', () => {
+    const simulate = (material) => {
+      const simulation = createPaperSimulation({
+        width: 300,
+        height: 240,
+        seed: 'family',
+        destination: { x: 1120, y: 690 },
+        material,
+      });
+      while (simulation.state.phase === 'crumple') simulation.step();
+      return simulation;
+    };
+    const paper = simulate({ stiffness: 1, crumple: 1 });
+    const rigid = simulate({ stiffness: 1.42, crumple: 0.38 });
+    expect(rigid.state.compactness).toBeGreaterThan(paper.state.compactness);
+    expect([...rigid.state.positions]).not.toEqual([...paper.state.positions]);
+  });
 });

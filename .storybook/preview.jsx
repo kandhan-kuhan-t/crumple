@@ -1,5 +1,6 @@
 import React from 'react';
 import '../src/styles.css';
+import '../src/noteTreatments.css';
 import './preview.css';
 
 const themes = {

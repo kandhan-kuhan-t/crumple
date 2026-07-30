@@ -748,6 +748,47 @@ describe('sticky note editor', () => {
     expect(screen.getByRole('button', { name: 'Default' })).toHaveAttribute('aria-pressed', 'true');
   });
 
+  it('applies and persists a sticky-note treatment selected from theming', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const note = screen.getByRole('group', { name: /sticky note: project plan/i });
+
+    expect(note).toHaveClass('note-treatment-classic');
+    await user.click(screen.getByRole('button', { name: /choose accent color/i }));
+    const treatmentMenu = screen.getByRole('menuitem', { name: /note style classic/i });
+    treatmentMenu.focus();
+    await user.keyboard('{ArrowRight}');
+    const glassMenu = screen.getByRole('menuitem', { name: 'Glass' });
+    glassMenu.focus();
+    await user.keyboard('{ArrowRight}');
+    const liquidGlass = screen.getByRole('menuitem', { name: 'Liquid glass' });
+    await user.hover(liquidGlass);
+
+    expect(note).toHaveClass('note-treatment-liquid-glass');
+    expect(useBoard.getState().theme.noteTreatment).toBe('classic');
+    await user.click(liquidGlass);
+    expect(useBoard.getState().theme.noteTreatment).toBe('liquid-glass');
+    await waitFor(() => {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      expect(saved.theme.noteTreatment).toBe('liquid-glass');
+    });
+  });
+
+  it('lets treatment families translate every note color into their own surface palette', async () => {
+    useBoard.setState((state) => ({
+      theme: { ...state.theme, noteTreatment: 'candy-gummy' },
+    }));
+    const user = userEvent.setup();
+    render(<App />);
+    const note = screen.getByRole('group', { name: /sticky note: project plan/i });
+
+    expect(note).toHaveStyle({ '--note-surface': '#ff7cbd' });
+    await user.click(within(note).getByRole('button', { name: /change note color/i }));
+    await user.click(screen.getByRole('menuitem', { name: 'Blue' }));
+    expect(note).toHaveStyle({ '--note-surface': '#83cef5' });
+    expect(useBoard.getState().canvases[0].notes[0].color).toBe('sky');
+  });
+
   it('persists the selected archive animation speed', async () => {
     const user = userEvent.setup();
     render(<App />);

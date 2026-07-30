@@ -42,6 +42,7 @@ export function createRestoreSimulation({
   height,
   seed,
   destination,
+  material = { stiffness: 1, fold: 1 },
   columns = 15,
   rows = 15,
 }) {
@@ -80,11 +81,11 @@ export function createRestoreSimulation({
   for (let row = 0; row < rows; row += 1) {
     for (let column = 0; column < columns; column += 1) {
       const vertex = row * columns + column;
-      if (column + 1 < columns) addConstraint(constraints, vertex, vertex + 1, positions, 0.38);
-      if (row + 1 < rows) addConstraint(constraints, vertex, vertex + columns, positions, 0.38);
+      if (column + 1 < columns) addConstraint(constraints, vertex, vertex + 1, positions, Math.min(0.9, 0.38 * material.stiffness));
+      if (row + 1 < rows) addConstraint(constraints, vertex, vertex + columns, positions, Math.min(0.9, 0.38 * material.stiffness));
       if (column + 1 < columns && row + 1 < rows) {
-        addConstraint(constraints, vertex, vertex + columns + 1, positions, 0.22);
-        addConstraint(constraints, vertex + 1, vertex + columns, positions, 0.22);
+        addConstraint(constraints, vertex, vertex + columns + 1, positions, Math.min(0.7, 0.22 * material.stiffness));
+        addConstraint(constraints, vertex + 1, vertex + columns, positions, Math.min(0.7, 0.22 * material.stiffness));
       }
     }
   }
@@ -136,7 +137,7 @@ export function createRestoreSimulation({
         const dy = positions[bi + 1] - positions[ai + 1];
         const dz = positions[bi + 2] - positions[ai + 2];
         const distance = Math.hypot(dx, dy, dz) || 1;
-        const foldedRest = constraint.rest * (1 - progress * 0.46);
+        const foldedRest = constraint.rest * (1 - progress * 0.46 * material.fold);
         const correction = ((distance - foldedRest) / distance) * constraint.stiffness * 0.5;
         positions[ai] += dx * correction;
         positions[ai + 1] += dy * correction;
@@ -178,7 +179,7 @@ export function createRestoreSimulation({
       const stagedX = px
         + (cornerX - px) * cornerFold * cornerRegion
         + (dartX - px) * dartFold * (1 - cornerRegion * 0.25);
-      const finalPull = wingFold * (0.09 + wingFold * 0.13);
+      const finalPull = wingFold * (0.09 + wingFold * 0.13) * material.fold;
       positions[index] += vx + (stagedX - px) * 0.075 + (targets[index] - px) * finalPull;
       positions[index + 1] += vy + (targets[index + 1] - py) * (0.035 + eased * 0.12);
       const keel = (1 - distanceFromFold) * width * 0.085;

@@ -47,6 +47,20 @@ Two especially useful name-and-line combinations are:
 - **Here** — Put a thought somewhere before it disappears.
 - **Plonk** — Notes, wherever you put them.
 
+## v5.0 release
+
+v5.0 makes the physical archive, restore, and permanent-delete effects follow
+the selected sticky-note style and color. Effects resolve styles into six
+material families so paper, gummy, glass, textile, organic, and rigid styles
+deform and burn with distinct behavior. CRT Terminal keeps its dark default
+surface, Candy Gummy keeps its pink default, and alternate note colors carry
+through the live note and every transient effect. The release also expands the
+visual treatment catalog and documents the family contract.
+
+The release passed repository policy, 166 Vitest tests, the production build,
+the initial JavaScript performance budget, the static Storybook build, and 21
+managed-Chromium interaction and visual-regression tests.
+
 ## v2.2 release
 
 v2.2 adds persistent, note-level undo and redo with compact patch history for up
@@ -76,6 +90,10 @@ and visual-regression tests.
   Relaxed runs at 0.72×, Standard at 1×, and Swift at 1.7×.
   The preference is saved with the local board. Reduced-motion mode always
   skips the visual effect regardless of this speed setting.
+- **Style-aware effects:** archive, restore, and permanent deletion capture the
+  selected note style and rendered color. Material families preserve each
+  style's recognizable surface and use family-specific deformation and burn
+  behavior.
 - **Persist:** the board and each note's compact edit history save to browser `localStorage` under `stickstick-markdown-board`.
 
 Markdown rendering supports CommonMark plus GitHub-flavored tables, task lists, autolinks, and strikethrough. Raw HTML is ignored.

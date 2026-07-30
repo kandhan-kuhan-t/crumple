@@ -1,48 +1,9 @@
 import * as THREE from 'three';
 import { createPaperSimulation } from './archivePhysics';
-
-const PAPER_COLORS = {
-  sun: '#ffec99',
-  blush: '#ffc6c0',
-  sky: '#bce5fa',
-  mint: '#c8ebcd',
-  lilac: '#dbcafa',
-};
+import { drawAnimationTexture } from './animationTexture';
 
 function createPaperTexture(flight) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 768;
-  canvas.height = Math.max(512, Math.round(768 * flight.height / flight.width));
-  const context = canvas.getContext('2d');
-  context.fillStyle = PAPER_COLORS[flight.color] ?? PAPER_COLORS.sun;
-  context.fillRect(0, 0, canvas.width, canvas.height);
-  const wash = context.createLinearGradient(0, 0, canvas.width, canvas.height);
-  wash.addColorStop(0, '#ffffff42');
-  wash.addColorStop(0.48, '#ffffff00');
-  wash.addColorStop(1, '#00000016');
-  context.fillStyle = wash;
-  context.fillRect(0, 0, canvas.width, canvas.height);
-  context.fillStyle = '#24221d';
-  context.font = '700 46px system-ui, sans-serif';
-  context.fillText(flight.title.slice(0, 24), 48, 82, canvas.width - 96);
-  context.globalAlpha = 0.72;
-  context.font = '30px system-ui, sans-serif';
-  const words = flight.excerpt.split(/\s+/);
-  let line = '';
-  let y = 142;
-  for (const word of words) {
-    const candidate = `${line}${word} `;
-    if (context.measureText(candidate).width > canvas.width - 96) {
-      context.fillText(line, 48, y);
-      line = `${word} `;
-      y += 46;
-    } else {
-      line = candidate;
-    }
-  }
-  if (line) context.fillText(line, 48, y);
-  context.globalAlpha = 1;
-  const texture = new THREE.CanvasTexture(canvas);
+  const texture = new THREE.CanvasTexture(drawAnimationTexture(flight));
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
   return texture;
@@ -84,6 +45,7 @@ export function runArchiveWebGL({ canvas, flight, onPhase, onComplete, onFailure
     height: flight.height,
     seed: flight.seed,
     destination,
+    material: flight.treatment,
   });
   const geometry = new THREE.BufferGeometry();
   const positionAttribute = new THREE.BufferAttribute(simulation.state.positions, 3);
@@ -98,8 +60,10 @@ export function runArchiveWebGL({ canvas, flight, onPhase, onComplete, onFailure
     map: texture,
     color: 0xffffff,
     side: THREE.DoubleSide,
-    roughness: 0.88,
+    roughness: flight.treatment.roughness,
     metalness: 0,
+    transparent: flight.treatment.opacity < 1,
+    opacity: flight.treatment.opacity,
     flatShading: true,
   });
   const paper = new THREE.Mesh(geometry, material);
@@ -172,6 +136,8 @@ export function runArchiveWebGL({ canvas, flight, onPhase, onComplete, onFailure
     }
     renderer.render(scene, camera);
     canvas.dataset.archivePhase = phase;
+    canvas.dataset.animationTreatment = flight.treatment.id;
+    canvas.dataset.animationFamily = flight.treatment.family;
     canvas.dataset.archiveX = String(Math.round(paper.position.x + width / 2));
     canvas.dataset.archiveY = String(Math.round(height / 2 - paper.position.y));
     if (simulation.state.arrived) {

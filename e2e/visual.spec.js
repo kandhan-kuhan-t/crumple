@@ -54,6 +54,41 @@ test('rendered note baseline', async ({ page }) => {
   await page.screenshot({ path: screenshotPath('note-rendered-desktop.png'), fullPage: true });
 });
 
+test('sticky-note style can be selected from theming', async ({ page }) => {
+  const appearanceButton = page.getByRole('button', { name: 'Choose accent color' });
+  await appearanceButton.click();
+  const treatmentMenu = page.getByRole('menuitem', { name: /note style classic/i });
+  await treatmentMenu.focus();
+  await page.keyboard.press('ArrowRight');
+  const glassMenu = page.getByRole('menuitem', { name: 'Glass' });
+  await glassMenu.focus();
+  await page.keyboard.press('ArrowRight');
+  const liquidGlass = page.getByRole('menuitem', { name: 'Liquid glass' });
+  await expect(liquidGlass).toBeVisible();
+  await liquidGlass.hover();
+  const note = page.locator('.board .note');
+  await expect(note).toHaveClass(/note-treatment-liquid-glass/);
+  await expect.poll(async () => page.evaluate((key) => (
+    JSON.parse(window.localStorage.getItem(key)).theme.noteTreatment
+  ), STORAGE_KEY)).not.toBe('liquid-glass');
+  await expect(page).toHaveScreenshot('note-treatment-submenus.png');
+  await page.screenshot({
+    path: screenshotPath('note-treatment-submenus-desktop.png'),
+    fullPage: true,
+  });
+  await liquidGlass.click();
+
+  await expect(note).toHaveClass(/note-treatment-liquid-glass/);
+  await expect.poll(async () => page.evaluate((key) => (
+    JSON.parse(window.localStorage.getItem(key)).theme.noteTreatment
+  ), STORAGE_KEY)).toBe('liquid-glass');
+  await expect(note).toHaveScreenshot('note-treatment-liquid-glass.png');
+  await page.screenshot({
+    path: screenshotPath('note-treatment-liquid-glass-desktop.png'),
+    fullPage: true,
+  });
+});
+
 test('clicked paragraph becomes the only inline source editor', async ({ page }) => {
   await page.getByText(/Keep the canvas/).click();
 
@@ -148,6 +183,35 @@ test('rapidly archived notes keep independent uninterrupted flights', async ({ p
   await expect(page.getByRole('button', { name: 'Open archived notes' })).toBeVisible();
 });
 
+test('physical effects capture the selected sticky-note material family', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.getByRole('button', { name: 'Choose accent color' }).click();
+  const treatmentMenu = page.getByRole('menuitem', { name: /note style classic/i });
+  await treatmentMenu.focus();
+  await page.keyboard.press('ArrowRight');
+  const glassMenu = page.getByRole('menuitem', { name: 'Glass' });
+  await glassMenu.focus();
+  await page.keyboard.press('ArrowRight');
+  await page.getByRole('menuitem', { name: 'Liquid glass' }).click();
+
+  const note = page.getByRole('group', { name: /sticky note: product direction/i });
+  await expect(note).toHaveClass(/note-treatment-liquid-glass/);
+  await expect.poll(async () => page.evaluate((key) => (
+    JSON.parse(window.localStorage.getItem(key)).theme.noteTreatment
+  ), STORAGE_KEY)).toBe('liquid-glass');
+  await note.getByRole('button', { name: 'Archive note' }).click();
+  const archiveFlight = page.locator('.archive-physics-canvas');
+  await expect(archiveFlight).toHaveAttribute('data-animation-treatment', 'liquid-glass');
+  await expect(archiveFlight).toHaveAttribute('data-animation-family', 'glass');
+  await expect(archiveFlight).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Open archived notes' }).click();
+  await page.getByRole('button', { name: 'Restore' }).click();
+  const restoreFlight = page.locator('.restore-physics-canvas');
+  await expect(restoreFlight).toHaveAttribute('data-animation-treatment', 'liquid-glass');
+  await expect(restoreFlight).toHaveAttribute('data-animation-family', 'glass');
+});
+
 test('archived notes retain their stable slots when another note is restored', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.addInitScript(() => { window.__STICKSTICK_RESTORE_SEED__ = 'visual-restore-flight'; });
@@ -211,6 +275,10 @@ test('permanently deleted archived notes burn away and leave the canvas intact',
   await page.addInitScript(() => { window.__STICKSTICK_BURN_SEED__ = 'visual-burn'; });
   const archivedState = structuredClone(boardState);
   archivedState.canvases[0].notes[0].pinned = false;
+  archivedState.theme = {
+    ...archivedState.theme,
+    noteTreatment: 'candy-gummy',
+  };
   await page.addInitScript(
     ({ key, value }) => window.localStorage.setItem(key, JSON.stringify(value)),
     { key: STORAGE_KEY, value: archivedState },
@@ -221,6 +289,11 @@ test('permanently deleted archived notes burn away and leave the canvas intact',
 
   const burn = page.locator('.burn-physics-canvas');
   await expect(burn).toBeVisible();
+  await expect(burn).toHaveAttribute('data-animation-treatment', 'candy-gummy');
+  await expect(burn).toHaveAttribute('data-animation-family', 'elastic');
+  const ghost = page.locator('.burn-note-ghost');
+  await expect(ghost).toHaveClass(/note-treatment-candy-gummy/);
+  await expect(ghost).toHaveCSS('background-color', 'rgb(255, 124, 189)');
   await expect.poll(async () => Number(await burn.getAttribute('data-burn-progress')))
     .toBeGreaterThan(0.35);
   await expect(burn).toHaveAttribute('data-flame-count', '76');

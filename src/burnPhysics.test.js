@@ -23,4 +23,18 @@ describe('permanent-delete burn physics', () => {
     ))).toBe(true);
     expect(state.embers.some((ember) => ember.y > -80)).toBe(true);
   });
+
+  it('honors a material family burn duration and ember count', () => {
+    const simulation = createBurnSimulation({
+      width: 300,
+      height: 240,
+      seed: 'glass',
+      emberCount: 16,
+      burnSteps: 82,
+    });
+    while (!simulation.state.complete) simulation.step();
+    expect(simulation.state.embers).toHaveLength(16);
+    expect(simulation.state.step).toBe(83);
+    expect(simulation.state.progress).toBe(1);
+  });
 });

@@ -494,6 +494,11 @@ a:focus-visible {
 .color-swatch { width: 16px; height: 16px; border: 1px solid #777; border-radius: 4px; }
 .accent-swatch { width: 16px; height: 16px; border: 1px solid #00000030; border-radius: 50%; }
 
+.treatment-menu {
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+}
+
 .archive-board {
   display: grid;
   grid-template-columns: repeat(var(--archive-columns, 1), minmax(0, 300px));

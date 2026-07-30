@@ -35,6 +35,12 @@ import {
 } from './markdownEditing';
 import { useBoard } from './store';
 import { Dustbin } from './Dustbin';
+import {
+  NOTE_TREATMENT_GROUPS,
+  NOTE_TREATMENTS,
+  noteAnimationTreatment,
+  noteTreatment as resolveNoteTreatment,
+} from './noteTreatments';
 
 const COLORS = [
   { id: 'sun', label: 'Yellow' },
@@ -253,6 +259,8 @@ function ArchiveFlight({ flight, onComplete }) {
       ref={canvasRef}
       className="archive-physics-canvas"
       data-archive-flight={flight.id}
+      data-animation-treatment={flight.treatment.id}
+      data-animation-family={flight.treatment.family}
       aria-hidden="true"
     />
   );
@@ -293,6 +301,8 @@ function RestoreFlight({ flight, onComplete }) {
       ref={canvasRef}
       className="restore-physics-canvas"
       data-restore-flight={flight.id}
+      data-animation-treatment={flight.treatment.id}
+      data-animation-family={flight.treatment.family}
       aria-hidden="true"
     />
   );
@@ -333,8 +343,9 @@ function BurnFlight({ flight, onComplete }) {
     <div className="burn-effect" aria-hidden="true">
       <article
         ref={ghostRef}
-        className={`note archived-note burn-note-ghost note-${flight.note.color}${flight.note.treatment ? ` note-treatment-${flight.note.treatment}` : ''}`}
+        className={`note archived-note burn-note-ghost note-${flight.note.color} note-treatment-${flight.treatment.id} burn-family-${flight.treatment.family}`}
         style={{
+          '--note-surface': flight.treatment.surface,
           left: flight.sourceX - flight.width / 2,
           top: flight.sourceY - flight.height / 2,
           width: flight.width,
@@ -348,6 +359,8 @@ function BurnFlight({ flight, onComplete }) {
         ref={canvasRef}
         className="burn-physics-canvas"
         data-burn-flight={flight.id}
+        data-animation-treatment={flight.treatment.id}
+        data-animation-family={flight.treatment.family}
       />
     </div>
   );
@@ -674,7 +687,11 @@ export function MarkdownView({ source, onEdit }) {
   );
 }
 
-function Note({ note, editing, onArchive, onEdit, onFinish }) {
+function Note({ note, treatment, editing, onArchive, onEdit, onFinish }) {
+  const animationTreatment = noteAnimationTreatment(treatment, note.color);
+  const treatmentStyle = animationTreatment.surfaceOverride
+    ? { '--note-surface': animationTreatment.surface }
+    : {};
   const updateNote = useBoard((state) => state.updateNote);
   const updateNoteContent = useBoard((state) => state.updateNoteContent);
   const undoNote = useBoard((state) => state.undoNote);
@@ -1015,8 +1032,8 @@ function Note({ note, editing, onArchive, onEdit, onFinish }) {
   return (
     <article
       ref={noteRef}
-      className={`note note-${note.color} ${editing ? 'is-editing' : ''}`}
-      style={{ left: note.x, top: note.y }}
+      className={`note note-${note.color} note-treatment-${treatment} ${editing ? 'is-editing' : ''}`}
+      style={{ ...treatmentStyle, left: note.x, top: note.y }}
       tabIndex={editing ? -1 : 0}
       role="group"
       aria-label={`Sticky note: ${note.content.trim().split('\n')[0].replace(/^#+\s*/, '') || 'Untitled'}`}
@@ -1124,15 +1141,20 @@ function Note({ note, editing, onArchive, onEdit, onFinish }) {
 
 function ArchivedNote({
   note,
+  treatment,
   archiveSlot,
   onRestore,
   onDelete,
 }) {
   const position = archivePosition(archiveSlot);
+  const animationTreatment = noteAnimationTreatment(treatment, note.color);
+  const treatmentStyle = animationTreatment.surfaceOverride
+    ? { '--note-surface': animationTreatment.surface }
+    : {};
   return (
     <article
-      className={`note archived-note note-${note.color}`}
-      style={position}
+      className={`note archived-note note-${note.color} note-treatment-${treatment}`}
+      style={{ ...position, ...treatmentStyle }}
     >
       <header className="note-bar">
         <PinOff size={17} aria-label="Archived" />
@@ -1187,9 +1209,12 @@ export function App() {
   const binRef = useRef(null);
   const archiveCloseRef = useRef(null);
   const [showCanvasScrollCue, setShowCanvasScrollCue] = useState(false);
+  const [previewNoteTreatment, setPreviewNoteTreatment] = useState(null);
   const palette = THEMES[theme.mode];
   const accent = ACCENTS.find((item) => item.id === theme.accent) ?? ACCENTS[0];
   const archiveSpeed = ARCHIVE_SPEEDS.find((item) => item.id === theme.archiveSpeed) ?? ARCHIVE_SPEEDS[1];
+  const selectedNoteTreatment = resolveNoteTreatment(theme.noteTreatment);
+  const visibleNoteTreatment = resolveNoteTreatment(previewNoteTreatment ?? selectedNoteTreatment.id);
   const css = useMemo(
     () => ({
       '--canvas': palette.canvas,
@@ -1255,7 +1280,8 @@ export function App() {
   }, [closeArchive, showArchive]);
 
   const archiveWithFlight = (note, origin) => {
-    const source = origin.closest('.note')?.getBoundingClientRect();
+    const sourceNote = origin.closest('.note');
+    const source = sourceNote?.getBoundingClientRect();
     const bin = binRef.current?.getBoundingClientRect();
     const id = `${note.id}-${Date.now()}-${Math.random()}`;
     if (source && bin) {
@@ -1265,6 +1291,11 @@ export function App() {
         .filter(Boolean);
       setFlights((current) => [...current, {
         id,
+        // Capture computed CSS before removal so authored surfaces survive the flight.
+        treatment: {
+          ...noteAnimationTreatment(selectedNoteTreatment.id, note.color),
+          surface: getComputedStyle(sourceNote).backgroundColor,
+        },
         color: note.color,
         title: readableLines[0] ?? 'Untitled note',
         excerpt: readableLines.slice(1, 3).join(' · '),
@@ -1286,7 +1317,8 @@ export function App() {
   };
 
   const restoreWithFlight = (note, origin) => {
-    const source = origin.closest('.note')?.getBoundingClientRect();
+    const sourceNote = origin.closest('.note');
+    const source = sourceNote?.getBoundingClientRect();
     const topbar = topbarRef.current?.getBoundingClientRect();
     const id = `restore-${note.id}-${Date.now()}-${Math.random()}`;
     if (source && topbar) {
@@ -1296,6 +1328,10 @@ export function App() {
         .filter(Boolean);
       setRestoreFlights((current) => [...current, {
         id,
+        treatment: {
+          ...noteAnimationTreatment(selectedNoteTreatment.id, note.color),
+          surface: getComputedStyle(sourceNote).backgroundColor,
+        },
         color: note.color,
         title: readableLines[0] ?? 'Untitled note',
         excerpt: readableLines.slice(1, 3).join(' · '),
@@ -1316,12 +1352,17 @@ export function App() {
   };
 
   const deleteWithBurn = (note, origin) => {
-    const source = origin.closest('.note')?.getBoundingClientRect();
+    const sourceNote = origin.closest('.note');
+    const source = sourceNote?.getBoundingClientRect();
     const id = `burn-${note.id}-${Date.now()}-${Math.random()}`;
     if (source) {
       setBurns((current) => [...current, {
         id,
         note,
+        treatment: {
+          ...noteAnimationTreatment(selectedNoteTreatment.id, note.color),
+          surface: getComputedStyle(sourceNote).backgroundColor,
+        },
         seed: window.__STICKSTICK_BURN_SEED__ ?? id,
         sourceX: source.left + source.width / 2,
         sourceY: source.top + source.height / 2,
@@ -1400,7 +1441,11 @@ export function App() {
           <button className="new-note-button" type="button" onClick={() => createNote()}>
             <CirclePlus size={17} />New note
           </button>
-          <DropdownMenu.Root>
+          <DropdownMenu.Root
+            onOpenChange={(open) => {
+              if (!open) setPreviewNoteTreatment(null);
+            }}
+          >
             <DropdownMenu.Trigger asChild>
               <button className="icon-button palette-button" type="button" aria-label="Choose accent color">
                 <span className="palette-button-icon" aria-hidden="true">
@@ -1448,6 +1493,59 @@ export function App() {
                     </DropdownMenu.SubContent>
                   </DropdownMenu.Portal>
                 </DropdownMenu.Sub>
+                <DropdownMenu.Sub>
+                  <DropdownMenu.SubTrigger className="menu-item">
+                    Note style
+                    <span className="menu-value">{selectedNoteTreatment.label}</span>
+                    <ChevronRight size={14} />
+                  </DropdownMenu.SubTrigger>
+                  <DropdownMenu.Portal>
+                    <DropdownMenu.SubContent className="menu treatment-menu" sideOffset={6} alignOffset={-5}>
+                      <DropdownMenu.Item
+                        className="menu-item"
+                        onSelect={() => updateTheme({ noteTreatment: 'classic' })}
+                        onPointerMove={() => setPreviewNoteTreatment('classic')}
+                        onFocus={() => setPreviewNoteTreatment('classic')}
+                      >
+                        Classic
+                        {selectedNoteTreatment.id === 'classic' && <Check size={14} />}
+                      </DropdownMenu.Item>
+                      <DropdownMenu.Separator className="menu-divider" />
+                      {NOTE_TREATMENT_GROUPS.map((group) => {
+                        const treatments = NOTE_TREATMENTS.filter((item) => (
+                          item.group === group.id && item.id !== 'classic'
+                        ));
+                        return (
+                          <DropdownMenu.Sub key={group.id}>
+                            <DropdownMenu.SubTrigger className="menu-item">
+                              {group.label}
+                              {treatments.some((item) => item.id === selectedNoteTreatment.id) && (
+                                <span className="menu-value">{selectedNoteTreatment.label}</span>
+                              )}
+                              <ChevronRight size={14} />
+                            </DropdownMenu.SubTrigger>
+                            <DropdownMenu.Portal>
+                              <DropdownMenu.SubContent className="menu treatment-menu" sideOffset={6} alignOffset={-5}>
+                                {treatments.map((item) => (
+                                  <DropdownMenu.Item
+                                    key={item.id}
+                                    className="menu-item"
+                                    onSelect={() => updateTheme({ noteTreatment: item.id })}
+                                    onPointerMove={() => setPreviewNoteTreatment(item.id)}
+                                    onFocus={() => setPreviewNoteTreatment(item.id)}
+                                  >
+                                    {item.label}
+                                    {selectedNoteTreatment.id === item.id && <Check size={14} />}
+                                  </DropdownMenu.Item>
+                                ))}
+                              </DropdownMenu.SubContent>
+                            </DropdownMenu.Portal>
+                          </DropdownMenu.Sub>
+                        );
+                      })}
+                    </DropdownMenu.SubContent>
+                  </DropdownMenu.Portal>
+                </DropdownMenu.Sub>
               </DropdownMenu.Content>
             </DropdownMenu.Portal>
           </DropdownMenu.Root>
@@ -1488,6 +1586,7 @@ export function App() {
           <Note
             key={note.id}
             note={note}
+            treatment={visibleNoteTreatment.id}
             editing={editingNoteId === note.id}
             onArchive={archiveWithFlight}
             onEdit={() => beginEdit(note.id)}
@@ -1543,6 +1642,7 @@ export function App() {
                 <ArchivedNote
                   key={note.id}
                   note={note}
+                  treatment={visibleNoteTreatment.id}
                   archiveSlot={archiveLayout.slots[note.id] ?? canvas.notes.indexOf(note)}
                   onRestore={restoreWithFlight}
                   onDelete={deleteWithBurn}

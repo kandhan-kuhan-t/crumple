@@ -8,6 +8,7 @@ const uid = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.ran
 export const DEFAULT_THEME = {
   mode: 'light',
   accent: 'indigo',
+  noteTreatment: 'classic',
   effectsSound: false,
   archiveSpeed: 'standard',
 };

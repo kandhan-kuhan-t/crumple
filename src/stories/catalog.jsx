@@ -16,6 +16,8 @@ import {
   X,
 } from 'lucide-react';
 import { MarkdownView } from '../App';
+import { NOTE_TREATMENTS } from '../noteTreatments';
+export { NOTE_TREATMENTS } from '../noteTreatments';
 
 export const NOTE_COLORS = [
   { id: 'sun', label: 'Yellow', value: '#ffec99' },
@@ -222,6 +224,7 @@ export function AppearanceMenu() {
 export function NotePreview({
   color = 'sun',
   state = 'resting',
+  treatment = 'classic',
   content = sampleMarkdown,
 }) {
   const editing = state === 'editing';
@@ -229,8 +232,8 @@ export function NotePreview({
 
   return (
     <article
-      className={`note note-${color} ${editing ? 'is-editing' : ''} ${archived ? 'archived-note' : ''}`}
-      aria-label={`${color} note, ${state}`}
+      className={`note note-${color} note-treatment-${treatment} ${editing ? 'is-editing' : ''} ${archived ? 'archived-note' : ''}`}
+      aria-label={`${color} note, ${state}, ${treatment}`}
     >
       <header className="note-bar">
         {archived ? (

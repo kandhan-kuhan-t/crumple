@@ -69,13 +69,13 @@ export const CanvasNavigationHighlights = {
   parameters: {
     docs: {
       description: {
-        story: 'All highlight treatments retain the same button semantics, selection behavior, dimensions, and keyboard focus treatment. Pick the visual treatment without changing the interaction contract.',
+        story: 'All highlight styles retain the same button semantics, selection behavior, dimensions, and keyboard focus appearance. Pick the visual style without changing the interaction contract.',
       },
     },
   },
   render: () => (
     <section className="storybook-section">
-      <h2>Canvas navigation — highlight treatments</h2>
+      <h2>Canvas navigation — highlight styles</h2>
       <div className="storybook-variant-list">
         <div>
           <h3>Filled</h3>

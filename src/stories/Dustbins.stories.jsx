@@ -28,7 +28,7 @@ const meta = {
     layout: 'fullscreen',
     docs: {
       description: {
-        component: 'One accessible archive control in four whimsical, dimensional silhouettes. Every treatment keeps the same name, hit area, focus behavior, and accent-token palette.',
+        component: 'One accessible archive control in four whimsical, dimensional silhouettes. Every style keeps the same name, hit area, focus behavior, and accent-token palette.',
       },
     },
   },
@@ -93,7 +93,7 @@ export const BasketCollection = {
   parameters: {
     docs: {
       description: {
-        story: 'Ten solid-color basket treatments. Decoration is entirely presentational; each remains the same “Open archived notes” button.',
+        story: 'Ten solid-color basket styles. Decoration is entirely presentational; each remains the same “Open archived notes” button.',
       },
     },
   },
@@ -132,7 +132,7 @@ export const EnamelPopStates = {
   render: () => (
     <section className="storybook-section">
       <h2>Enamel Pop — full and empty</h2>
-      <p>The glossy solid-color treatment stays visible while colorful archived-note scraps peek out when full.</p>
+      <p>The glossy solid-color style stays visible while colorful archived-note scraps peek out when full.</p>
       <div className="dustbin-enamel-states">
         <article>
           <div className="dustbin-basket-plinth">

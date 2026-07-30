@@ -1,42 +1,9 @@
 import * as THREE from 'three';
 import { createRestoreSimulation } from './restorePhysics';
-
-const PAPER_COLORS = {
-  sun: '#ffec99',
-  blush: '#ffc6c0',
-  sky: '#bce5fa',
-  mint: '#c8ebcd',
-  lilac: '#dbcafa',
-};
+import { drawAnimationTexture } from './animationTexture';
 
 function createPaperTexture(flight) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 768;
-  canvas.height = Math.max(512, Math.round(768 * flight.height / flight.width));
-  const context = canvas.getContext('2d');
-  context.fillStyle = PAPER_COLORS[flight.color] ?? PAPER_COLORS.sun;
-  context.fillRect(0, 0, canvas.width, canvas.height);
-  context.strokeStyle = '#6b625032';
-  context.lineWidth = 3;
-  context.setLineDash([12, 10]);
-  context.beginPath();
-  context.moveTo(canvas.width / 2, 0);
-  context.lineTo(canvas.width / 2, canvas.height);
-  context.moveTo(0, 0);
-  context.lineTo(canvas.width / 2, canvas.height * 0.5);
-  context.lineTo(canvas.width, 0);
-  context.moveTo(0, 0);
-  context.lineTo(canvas.width / 2, canvas.height * 0.72);
-  context.lineTo(canvas.width, 0);
-  context.stroke();
-  context.setLineDash([]);
-  context.fillStyle = '#24221d';
-  context.font = '700 46px system-ui, sans-serif';
-  context.fillText(flight.title.slice(0, 24), 48, 82, canvas.width - 96);
-  context.globalAlpha = 0.72;
-  context.font = '30px system-ui, sans-serif';
-  context.fillText(flight.excerpt.slice(0, 80), 48, 142, canvas.width - 96);
-  const texture = new THREE.CanvasTexture(canvas);
+  const texture = new THREE.CanvasTexture(drawAnimationTexture(flight, { creases: true }));
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
   return texture;
@@ -139,6 +106,7 @@ export function runRestoreWebGL({ canvas, flight, onPhase, onComplete, onFailure
       x: flight.targetX - flight.sourceX,
       y: flight.sourceY - flight.targetY,
     },
+    material: flight.treatment,
   });
   const geometry = new THREE.BufferGeometry();
   const positionAttribute = new THREE.BufferAttribute(simulation.state.positions, 3);
@@ -152,6 +120,7 @@ export function runRestoreWebGL({ canvas, flight, onPhase, onComplete, onFailure
     map: texture,
     side: THREE.DoubleSide,
     transparent: true,
+    opacity: flight.treatment.opacity,
     toneMapped: false,
   });
   const paper = new THREE.Mesh(geometry, material);
@@ -235,6 +204,8 @@ export function runRestoreWebGL({ canvas, flight, onPhase, onComplete, onFailure
     }
     renderer.render(scene, camera);
     canvas.dataset.restorePhase = phase;
+    canvas.dataset.animationTreatment = flight.treatment.id;
+    canvas.dataset.animationFamily = flight.treatment.family;
     canvas.dataset.restoreX = String(Math.round(dart.group.position.x + width / 2));
     canvas.dataset.restoreY = String(Math.round(height / 2 - dart.group.position.y));
     if (simulation.state.arrived) finish();

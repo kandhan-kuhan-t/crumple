@@ -36,6 +36,7 @@ export function createPaperSimulation({
   height,
   seed,
   destination,
+  material = { stiffness: 1, crumple: 1 },
   columns = 14,
   rows = 14,
 }) {
@@ -66,11 +67,11 @@ export function createPaperSimulation({
   for (let row = 0; row < rows; row += 1) {
     for (let column = 0; column < columns; column += 1) {
       const vertex = row * columns + column;
-      if (column + 1 < columns) addConstraint(constraints, vertex, vertex + 1, positions, 0.96);
-      if (row + 1 < rows) addConstraint(constraints, vertex, vertex + columns, positions, 0.96);
+      if (column + 1 < columns) addConstraint(constraints, vertex, vertex + 1, positions, Math.min(1, 0.96 * material.stiffness));
+      if (row + 1 < rows) addConstraint(constraints, vertex, vertex + columns, positions, Math.min(1, 0.96 * material.stiffness));
       if (column + 1 < columns && row + 1 < rows) {
-        addConstraint(constraints, vertex, vertex + columns + 1, positions, 0.78, true);
-        addConstraint(constraints, vertex + 1, vertex + columns, positions, 0.78, true);
+        addConstraint(constraints, vertex, vertex + columns + 1, positions, Math.min(1, 0.78 * material.stiffness), true);
+        addConstraint(constraints, vertex + 1, vertex + columns, positions, Math.min(1, 0.78 * material.stiffness), true);
       }
       if (column + 2 < columns) addConstraint(constraints, vertex, vertex + 2, positions, 0.22, true);
       if (row + 2 < rows) addConstraint(constraints, vertex, vertex + columns * 2, positions, 0.22, true);
@@ -179,7 +180,11 @@ export function createPaperSimulation({
   function stepCrumple() {
     const progress = Math.min(1, state.step / CRUMPLE_STEPS);
     const eased = 1 - (1 - progress) ** 3;
-    const radius = Math.max(Math.min(width, height) * 0.12, Math.hypot(width, height) * 0.58 * (1 - eased * 0.86));
+    const compression = 0.52 + material.crumple * 0.34;
+    const radius = Math.max(
+      Math.min(width, height) * 0.12,
+      Math.hypot(width, height) * 0.58 * (1 - eased * compression),
+    );
 
     for (let vertex = 0; vertex < count; vertex += 1) {
       const index = vertex * 3;

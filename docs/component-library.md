@@ -33,12 +33,24 @@ Current stories live in `src/stories/` and cover:
 - sticky-note colors and interaction states;
 - empty canvas and assembled workspace examples.
 
-The paintbrush menu owns both color and optional effects preferences. Archive
-motion exposes three textual presets—**Relaxed**, **Standard**, and **Swift**—
-rather than a precision slider. The selected preset is shown in the parent menu
-and checked in its submenu. Their playback multipliers are 0.72×, 1×, and 3×
+The paintbrush menu owns color, sticky-note style, and optional effects
+preferences. Its **Note style** submenu exposes the same shared style catalog
+used by Storybook, grouped into the catalog's ten visual categories, with
+**Classic** directly available as the default and fallback. Hovering or
+keyboard-focusing a style previews it on the board without persistence;
+selection commits it, while closing the menu restores the saved choice. Archive motion
+exposes three textual presets—**Relaxed**, **Standard**, and **Swift**—rather
+than a precision slider. The selected preset is shown in the parent menu and
+checked in its submenu. Their playback multipliers are 0.72×, 1×, and 3×
 respectively. These are playback-rate choices over one fixed-step simulation,
 not separate visual variants.
+
+Every note style supports all five note colors through its own surface palette.
+Archive, restore, and permanent-delete effects capture that resolved surface and
+use the style's material family, so Candy Gummy and other styles do not revert
+to generic yellow paper while moving or disappearing. A style whose recognizable
+resting surface is not yellow, such as Candy Gummy or CRT Terminal, keeps that
+surface as its default color slot and derives the other four choices from it.
 
 The story catalog includes small story-only compositions where production
 components are currently private to `App.jsx`. These compositions must mirror

@@ -60,4 +60,21 @@ describe('restore paper-rocket physics', () => {
     expect(simulation.state.heading).toBeCloseTo(Math.atan2(-dx, dy), 6);
     expect(Math.abs(simulation.state.rotation.z - simulation.state.heading)).toBeLessThan(0.11);
   });
+
+  it('lets rigid families resist the paper fold', () => {
+    const foldedWidth = (material) => {
+      const simulation = createRestoreSimulation({
+        width: 300,
+        height: 240,
+        seed: 'material-fold',
+        destination: { x: 330, y: -410 },
+        material,
+      });
+      while (simulation.state.phase === 'fold') simulation.step();
+      const xs = [...simulation.state.positions].filter((_, index) => index % 3 === 0);
+      return Math.max(...xs) - Math.min(...xs);
+    };
+    expect(foldedWidth({ stiffness: 1.42, fold: 0.34 }))
+      .toBeGreaterThan(foldedWidth({ stiffness: 1, fold: 1 }));
+  });
 });

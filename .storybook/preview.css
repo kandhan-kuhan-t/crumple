@@ -26,6 +26,10 @@ body {
   margin: 0 auto;
 }
 
+.storybook-section--wide {
+  width: min(100%, 1440px);
+}
+
 .storybook-section > h2,
 .storybook-section > p {
   margin: 0;
@@ -89,6 +93,24 @@ body {
 .storybook-stage .note {
   left: 24px;
   top: 24px;
+}
+
+.storybook-note-treatment-grid {
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+.storybook-note-treatment-card {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+}
+
+.storybook-note-treatment-card figcaption {
+  color: color-mix(in srgb, var(--ink) 72%, transparent);
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: .01em;
+  text-align: center;
 }
 
 .storybook-menu-stage {

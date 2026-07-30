@@ -162,9 +162,9 @@ Radix, Lucide, and CSS stack, and document meaningful variants in Storybook.
 `package.json`, Git tags, and release notes must agree. Releases use:
 
 ```text
-release: v2.1
-package version: 2.1.0
-Git tag: v2.1
+release: v5.0
+package version: 5.0.0
+Git tag: v5.0
 ```
 
 Release notes should state user-observable changes, the exact quality gates run, and any browser checks that remain manual.

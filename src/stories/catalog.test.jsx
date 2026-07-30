@@ -2,9 +2,47 @@ import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { AppearanceMenu, CanvasTabs, ColorMenu } from './catalog';
+import {
+  AppearanceMenu,
+  CanvasTabs,
+  ColorMenu,
+  NOTE_TREATMENTS,
+  NotePreview,
+} from './catalog';
 
 describe('Storybook control examples', () => {
+  it('catalogs every style in the ten visual categories', () => {
+    expect(NOTE_TREATMENTS).toHaveLength(74);
+    expect(NOTE_TREATMENTS.filter(({ group }) => group === 'original')).toHaveLength(9);
+    for (const group of [
+      'competition',
+      'physical',
+      'playful',
+      'glass',
+    ]) {
+      expect(NOTE_TREATMENTS.filter((treatment) => treatment.group === group)).toHaveLength(10);
+    }
+    for (const group of [
+      'editorial',
+      'textile',
+      'botanical',
+      'retro-tech',
+      'architectural',
+    ]) {
+      expect(NOTE_TREATMENTS.filter((treatment) => treatment.group === group)).toHaveLength(5);
+    }
+  });
+
+  it.each(NOTE_TREATMENTS)('renders the $label sticky-note style without changing note semantics', ({ id }) => {
+    render(<NotePreview treatment={id} />);
+
+    const note = screen.getByRole('article', { name: new RegExp(`${id}$`) });
+    expect(note).toHaveClass(`note-treatment-${id}`);
+    expect(note).toHaveClass('note', 'note-sun');
+    expect(screen.getByRole('button', { name: 'Move note' })).toBeInTheDocument();
+    expect(screen.getByText('Product direction')).toBeInTheDocument();
+  });
+
   it('selects a canvas and adds a new canvas', async () => {
     const user = userEvent.setup();
     render(<CanvasTabs />);

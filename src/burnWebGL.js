@@ -41,6 +41,8 @@ export function runBurnWebGL({
     width: flight.width,
     height: flight.height,
     seed: flight.seed,
+    emberCount: flight.treatment.emberCount,
+    burnSteps: flight.treatment.burnSteps,
   });
   const emberPositions = new Float32Array(simulation.state.embers.length * 3);
   const emberGeometry = new THREE.BufferGeometry();
@@ -162,6 +164,8 @@ export function runBurnWebGL({
       * Math.min(1, (1 - simulation.state.progress) * 18);
     canvas.dataset.burnProgress = simulation.state.progress.toFixed(2);
     canvas.dataset.flameCount = String(flameCount);
+    canvas.dataset.animationTreatment = flight.treatment.id;
+    canvas.dataset.animationFamily = flight.treatment.family;
     renderer.render(scene, camera);
     if (simulation.state.complete) finish();
     else frameId = window.requestAnimationFrame(render);

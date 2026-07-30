@@ -101,6 +101,19 @@ changing solver timestep, constraint ordering, seeded shape, or destination.
 Missing/legacy values fall back to `standard`; reduced motion always overrides
 the configured speed and skips the effect.
 
+`theme.noteTreatment` persists the shared Storybook/production sticky-note
+style identifier. It is a board-wide presentation preference and never
+changes a note's canonical Markdown or storage shape. Missing or unknown values
+render as `classic`.
+
+Transient archive, restore, and permanent-delete descriptors capture the
+resolved style and note color when the action begins. Styles resolve to one of
+six deterministic material families—paper, soft, elastic, glass, organic, or
+rigid—which parameterize deformation, folding, surface rendering, and burn
+character while preserving the existing destination and immediate store
+transition. Each family translates all five note colors into surfaces that keep
+the selected style recognizable.
+
 Restoring follows the same immediate-store-transition and lazy-rendering
 contract. A separate deterministic connected-sheet simulation folds the visible
 archived note along a center crease into a narrow paper-rocket mesh, then solves
