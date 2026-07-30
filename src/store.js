@@ -11,7 +11,7 @@ export const starter = {
   name: 'Default',
   notes: [{
     id: 'welcome',
-    content: '# Welcome to Stickstick\n\nEverything is rendered until you click to edit the **raw Markdown**.\n\n- Click this note to edit\n- Drag the handle to move it\n- Press `Escape` or **Done** to finish',
+    content: '# Welcome to Stickstick\n\nYour note stays rendered while the block you click reveals its **raw Markdown**.\n\n- Click this list item to edit it\n- Press `Tab` or `Shift + Tab` to change its indentation\n- Press `Escape` to finish\n\nDrag the handle to move the note.',
     color: 'sun',
     x: 220,
     y: 150,

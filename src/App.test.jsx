@@ -81,73 +81,185 @@ describe('Markdown viewing', () => {
 describe('sticky note editor', () => {
   beforeEach(() => resetBoard());
 
-  it('shows rendered Markdown by default, then one click exposes the exact raw source and focuses it', async () => {
+  it('edits only the clicked block while the rest of the note stays rendered', async () => {
     const user = userEvent.setup();
     render(<App />);
     expect(screen.getByRole('heading', { name: 'Project plan' })).toBeInTheDocument();
 
     await user.click(screen.getByText(/bold/).closest('p'));
-    const editor = screen.getByRole('textbox', { name: /edit note in markdown/i });
-    expect(editor).toHaveValue(markdown);
+    const editor = screen.getByRole('textbox', { name: /edit markdown block/i });
+    expect(editor).toHaveValue('A **bold** idea with _emphasis_ and [a link](https://example.com).');
     await waitFor(() => expect(editor).toHaveFocus());
-    expect(screen.queryByRole('heading', { name: 'Project plan' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Project plan' })).toBeInTheDocument();
+    expect(screen.getByText('First').closest('li')).toBeInTheDocument();
+    expect(screen.getAllByRole('textbox')).toHaveLength(1);
   });
 
-  it('saves exact Markdown and renders the new meaning on Done', async () => {
+  it('updates exact Markdown and renders the changed block on Escape', async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByRole('heading', { name: 'Project plan' }));
-    const editor = screen.getByRole('textbox', { name: /edit note in markdown/i });
-    const next = '# Changed\n\n- exact\n- Markdown\n\n';
+    await user.click(screen.getByText(/bold/).closest('p'));
+    const editor = screen.getByRole('textbox', { name: /edit markdown block/i });
     await user.clear(editor);
-    await user.type(editor, next);
-    await user.click(screen.getByRole('button', { name: 'Done' }));
+    await user.type(editor, 'A **changed** block.');
+    await user.keyboard('{Escape}');
 
-    expect(screen.getByRole('heading', { name: 'Changed' })).toBeInTheDocument();
-    expect(screen.getByText('exact')).toHaveProperty('tagName', 'LI');
+    expect(screen.getByText('changed')).toHaveProperty('tagName', 'STRONG');
+    const next = markdown.replace(
+      'A **bold** idea with _emphasis_ and [a link](https://example.com).',
+      'A **changed** block.',
+    );
     expect(useBoard.getState().canvases[0].notes[0].content).toBe(next);
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY)).canvases[0].notes[0].content).toBe(next);
   });
 
-  it('treats Escape and Command+Enter as save-and-finish shortcuts', async () => {
+  it('uses Tab and Shift+Tab to indent and outdent a Markdown list item', async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByRole('heading', { name: 'Project plan' }));
-    const editor = screen.getByRole('textbox', { name: /edit note in markdown/i });
-    await user.clear(editor);
-    await user.type(editor, 'Saved with Escape');
-    await user.keyboard('{Escape}');
-    expect(screen.getByText('Saved with Escape')).toBeInTheDocument();
-    expect(screen.getByRole('group', { name: /sticky note: saved with escape/i })).toHaveFocus();
+    await user.click(screen.getByText('Second'));
+    const editor = screen.getByRole('textbox', { name: /edit markdown block/i });
+    expect(editor).toHaveValue('- Second');
 
-    await user.click(screen.getByText('Saved with Escape'));
-    await user.type(screen.getByRole('textbox'), '{Meta>}{Enter}{/Meta}');
-    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    await user.keyboard('{Tab}');
+    expect(editor).toHaveValue('  - Second');
+    expect(useBoard.getState().canvases[0].notes[0].content).toContain('- First\n  - Second');
+
+    await user.keyboard('{Shift>}{Tab}{/Shift}');
+    expect(editor).toHaveValue('- Second');
   });
 
-  it('saves when focus leaves the editor and lets only one note edit at a time', async () => {
+  it('does not trap Tab inside a non-list block', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByText(/bold/).closest('p'));
+    const editor = screen.getByRole('textbox', { name: /edit markdown block/i });
+    const before = editor.value;
+    await user.keyboard('{Tab}');
+    expect(editor).toHaveValue(before);
+    expect(editor).not.toHaveFocus();
+  });
+
+  it('moves through note blocks immediately with ArrowDown and ArrowUp', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByText(/bold/).closest('p'));
+    let editor = screen.getByRole('textbox', { name: /edit markdown block/i });
+    await user.type(editor, ' updated');
+    editor.setSelectionRange(12, 12);
+
+    await user.keyboard('{ArrowUp}');
+    editor = screen.getByRole('textbox', { name: /edit markdown block/i });
+    expect(editor).toHaveValue('# Project plan');
+    expect(editor.selectionStart).toBe(editor.value.length);
+
+    editor.setSelectionRange(4, 4);
+    await user.keyboard('{ArrowDown}');
+    editor = screen.getByRole('textbox', { name: /edit markdown block/i });
+    expect(editor).toHaveValue(
+      'A **bold** idea with _emphasis_ and [a link](https://example.com). updated',
+    );
+    expect(editor.selectionStart).toBe(0);
+
+    await user.keyboard('{ArrowDown}');
+    editor = screen.getByRole('textbox', { name: /edit markdown block/i });
+    expect(editor).toHaveValue('- First');
+    expect(editor.selectionStart).toBe(0);
+    expect(useBoard.getState().canvases[0].notes[0].content).toContain('example.com). updated');
+
+    await user.keyboard('{ArrowUp}');
+    editor = screen.getByRole('textbox', { name: /edit markdown block/i });
+    expect(editor).toHaveValue(
+      'A **bold** idea with _emphasis_ and [a link](https://example.com). updated',
+    );
+    expect(editor.selectionStart).toBe(editor.value.length);
+  });
+
+  it('continues list markers on Enter and exits an empty list item on the next Enter', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByText('First'));
+    const editor = screen.getByRole('textbox', { name: /edit markdown block/i });
+
+    await user.keyboard('{Enter}');
+    expect(editor).toHaveValue('- First\n- ');
+    await user.type(editor, 'Inserted');
+    await user.keyboard('{Enter}{Enter}');
+    expect(editor).toHaveValue('- First\n- Inserted\n');
+    await user.keyboard('{Escape}');
+
+    expect(screen.getByText('Inserted').closest('li')).toBeInTheDocument();
+  });
+
+  it('selects the deepest nested list item and whole multi-line Markdown constructs', async () => {
+    resetBoard([{
+      id: 'complex',
+      content: [
+        '# Complex',
+        '',
+        '- Parent',
+        '  - Child',
+        '- Tail',
+        '',
+        '> Quoted',
+        '> second line',
+        '',
+        '```js',
+        'const answer = 42;',
+        '```',
+        '',
+        '| Name | Value |',
+        '| --- | --- |',
+        '| answer | 42 |',
+      ].join('\n'),
+      color: 'lilac',
+      x: 40,
+      y: 100,
+      pinned: true,
+      updatedAt: 1,
+    }]);
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByText('Child'));
+    expect(screen.getByRole('textbox')).toHaveValue('  - Child');
+    await user.keyboard('{Escape}');
+
+    await user.click(screen.getByText(/Quoted/));
+    expect(screen.getByRole('textbox')).toHaveValue('> Quoted\n> second line');
+    await user.keyboard('{Escape}');
+
+    await user.click(screen.getByText('const answer = 42;'));
+    expect(screen.getByRole('textbox')).toHaveValue('```js\nconst answer = 42;\n```');
+    await user.keyboard('{Escape}');
+
+    await user.click(screen.getByRole('cell', { name: '42' }));
+    expect(screen.getByRole('textbox')).toHaveValue('| Name | Value |\n| --- | --- |\n| answer | 42 |');
+  });
+
+  it('saves on blur and lets only one note expose a block editor at a time', async () => {
     resetBoard([
-      { id: 'one', content: '# One', color: 'sun', x: 30, y: 90, pinned: true, updatedAt: 1 },
-      { id: 'two', content: '# Two', color: 'sky', x: 370, y: 90, pinned: true, updatedAt: 1 },
+      { id: 'one', content: '# One\n\nFirst body', color: 'sun', x: 30, y: 90, pinned: true, updatedAt: 1 },
+      { id: 'two', content: '# Two\n\nSecond body', color: 'sky', x: 370, y: 90, pinned: true, updatedAt: 1 },
     ]);
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(screen.getByRole('heading', { name: 'One' }));
-    await user.type(screen.getByRole('textbox'), '\n\nUpdated');
-    await user.click(screen.getByRole('heading', { name: 'Two' }));
+    await user.click(screen.getByText('First body'));
+    await user.type(screen.getByRole('textbox'), ' updated');
+    await user.click(screen.getByText('Second body'));
     expect(screen.getAllByRole('textbox')).toHaveLength(1);
-    expect(useBoard.getState().canvases[0].notes[0].content).toContain('Updated');
-    expect(screen.getByRole('textbox')).toHaveValue('# Two');
+    expect(useBoard.getState().canvases[0].notes[0].content).toContain('First body updated');
+    expect(screen.getByRole('textbox')).toHaveValue('Second body');
   });
 
-  it('supports Enter-to-edit from the note and does not drag from the textarea', async () => {
+  it('supports Enter-to-edit from the note and keeps text input separate from dragging', async () => {
     const user = userEvent.setup();
     render(<App />);
     const note = screen.getByRole('group', { name: /sticky note: project plan/i });
     note.focus();
     await user.keyboard('{Enter}');
     const editor = screen.getByRole('textbox');
+    expect(editor).toHaveValue('# Project plan');
     const before = useBoard.getState().canvases[0].notes[0];
     fireEvent.pointerDown(editor, { clientX: 100, clientY: 100, pointerId: 1 });
     fireEvent.pointerMove(editor, { clientX: 200, clientY: 200, pointerId: 1 });
@@ -173,11 +285,12 @@ describe('sticky note editor', () => {
     expect(screen.getByRole('textbox')).toHaveValue('');
   });
 
-  it('creates a new Markdown note and opens it immediately', async () => {
+  it('creates a new Markdown note and opens its first block immediately', async () => {
     const user = userEvent.setup();
     render(<App />);
     await user.click(screen.getByRole('button', { name: /new note/i }));
-    expect(screen.getByRole('textbox')).toHaveValue('# Untitled note\n\nStart writing…');
+    expect(screen.getByRole('textbox')).toHaveValue('# Untitled note');
+    expect(screen.getByText('Start writing…')).toBeInTheDocument();
     expect(useBoard.getState().canvases[0].notes).toHaveLength(2);
   });
 

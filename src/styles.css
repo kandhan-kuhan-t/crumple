@@ -141,8 +141,7 @@ a:focus-visible {
 
 .note.is-editing {
   z-index: 10;
-  border: 2px solid #2764d8;
-  box-shadow: 0 0 0 3px #ffffff, 0 18px 40px #00000030;
+  box-shadow: 0 3px 7px #0000002b, 0 18px 38px #00000024;
 }
 
 .note-sun { background: #ffec99; border-color: #d2ba55; }
@@ -233,48 +232,42 @@ a:focus-visible {
   color: #5b574d;
 }
 
-.editor-shell {
-  flex: 1;
-  min-height: 166px;
-  display: flex;
-  flex-direction: column;
-  padding: 10px;
-}
-
-.markdown-editor {
-  flex: 1;
-  min-height: 190px;
+.inline-block-editor {
+  display: block;
   width: 100%;
-  resize: vertical;
-  border: 1px solid #9a872f;
-  border-radius: 6px;
-  background: #fffdf5;
-  color: #24221d;
-  padding: 12px;
-  font-family: 'DM Mono', ui-monospace, monospace;
-  font-size: 13px;
-  line-height: 1.55;
+  min-height: 0;
+  resize: none;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  caret-color: auto;
+  box-shadow: none;
 }
 
-.editor-footer {
-  min-height: 38px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding-top: 8px;
-  color: #4f4b42;
-  font-size: 11px;
+.inline-block-editor:focus,
+.inline-block-editor:focus-visible {
+  outline: 0;
+  outline-offset: 0;
+  box-shadow: none;
 }
 
-.editor-footer button {
-  min-height: 32px;
-  border: 1px solid #242424;
-  border-radius: 7px;
-  background: #242424;
-  color: #fff;
-  padding: 5px 12px;
-  font-weight: 700;
+.active-markdown-block {
+  list-style: none;
+}
+
+.markdown-view li.active-markdown-block {
+  margin-left: -17px;
+}
+
+.markdown-view table.active-markdown-block {
+  display: block;
 }
 
 .menu {
@@ -300,6 +293,7 @@ a:focus-visible {
   background: #fff;
   font-size: 13px;
   outline: 0;
+  cursor: pointer;
 }
 
 .menu-item > svg:last-child { margin-left: auto; }

@@ -17,13 +17,14 @@ The printed Node version must be `v22.23.1`.
 
 ```bash
 npm install
+npx playwright install chromium
 npm run dev
 ```
 
 Before changing behavior, read:
 
-- [architecture.md](architecture.md) for binding decisions and non-goals;
-- [research/sticky-note-markdown-editing.md](research/sticky-note-markdown-editing.md) for product/library evidence;
+- [v2-architecture.md](v2-architecture.md) for active binding decisions and non-goals;
+- [research/block-markdown-editor-interactions.md](research/block-markdown-editor-interactions.md) for product/library evidence;
 - the existing tests for the executable interaction contract.
 
 For a focused change:
@@ -46,24 +47,46 @@ Run:
 npm run check
 ```
 
-Do not tag or release unless tests, the production build, and the bundle budget are all green.
+`npm run check` runs Vitest, the production build, the bundle budget, and the
+managed-Chromium Playwright suite. All four are mandatory. Do not tag, release,
+or hand off a change unless this exact command is green. `npm run check:full`
+is retained as an alias for the same gate.
+
+If Playwright reports that Chromium is missing, run:
+
+```bash
+npx playwright install chromium
+```
+
+Do not skip the browser suite. Intentional visual changes require:
+
+1. run `npm run test:visual:update`;
+2. inspect every changed image in `e2e/visual.spec.js-snapshots/` and
+   `docs/screenshots/`;
+3. confirm the change is expected rather than masking a regression;
+4. rerun `npm run check` without the update flag.
 
 Then manually verify in a real browser:
 
 1. Clear site data to start from the v1 Markdown store.
 2. Confirm the welcome note is rendered.
-3. Click ordinary content and confirm the exact raw Markdown appears and is focused.
-4. Change a heading and list, then finish with Done.
-5. Repeat with Escape, click-away, and `Command/Ctrl + Enter`.
-6. Reload and confirm the last exact source persisted.
-7. Confirm a link navigates without opening editing.
-8. Confirm dragging works only from the handle.
-9. Confirm arrow keys move a focused handle.
-10. Repeat creation/editing at a narrow mobile-sized viewport.
-11. Check long content, an empty note, archive, and restore.
-12. Check visible focus rings and that no note becomes unreachable offscreen.
+3. Click ordinary content and confirm only that source block appears and is focused.
+4. Confirm neighboring headings, paragraphs, and list items remain rendered and do not jump.
+5. Use Tab/Shift-Tab on a list item and Enter to continue its marker.
+6. Press Up and Down from the middle of a source slice and confirm the adjacent
+   block opens on the first press.
+7. Repeat finishing with Escape, click-away, and `Command/Ctrl + Enter`.
+8. Reload and confirm the last exact source persisted.
+9. Confirm a link navigates without opening editing.
+10. Confirm dragging works only from the handle.
+11. Confirm arrow keys move a focused handle.
+12. Repeat creation/editing at a narrow mobile-sized viewport.
+13. Check long content, an empty note, archive, and restore.
+14. Confirm editing adds no focus ring, font, foreground, or background change,
+    and that no note becomes unreachable offscreen.
 
-If browser automation is connected, encode these as automated browser tests instead of relying solely on the manual pass.
+Keep release-critical browser behavior encoded in Playwright. The manual pass is
+supplementary and cannot replace `npm run check`.
 
 ## Review checklist
 
@@ -77,7 +100,8 @@ Reject a change if it:
 - weakens raw-HTML/unsafe-URL tests;
 - changes save semantics without updating architecture, UI help, and tests together;
 - adds visual controls without a concrete benefit to the core note loop;
-- updates snapshots instead of asserting user-observable behavior.
+- updates snapshots without inspecting the visual diff and asserting the
+  associated user-observable behavior.
 
 ## Dependency workflow
 
@@ -101,11 +125,12 @@ Do not adopt a full editor or UI framework just to replace these narrow responsi
 
 ## Release versioning
 
-`package.json`, Git tags, and release notes must agree. v1 uses:
+`package.json`, Git tags, and release notes must agree. Releases use:
 
 ```text
-package version: 1.0.0
-Git tag: v1.0.0
+release: v2.1
+package version: 2.1.0
+Git tag: v2.1
 ```
 
 Release notes should state user-observable changes, the exact quality gates run, and any browser checks that remain manual.

@@ -1,0 +1,79 @@
+# Stickstick v2 block editor architecture
+
+Status: accepted on 2026-07-31.
+
+## Product invariant
+
+The note is one canonical Markdown string. At rest, the whole string is rendered.
+During editing, only the activated parser-derived source range is replaced by one
+auto-growing native textarea; every other block remains rendered.
+
+```text
+rendered note
+    │ click a non-interactive Markdown block
+    ▼
+rendered note + one raw source-slice editor
+    │ Escape / blur / Command-Ctrl+Enter
+    ▼
+rendered note + persisted Markdown string
+```
+
+## Source ranges
+
+`react-markdown` component nodes expose unist source positions. Headings and
+paragraphs use their AST block range. Lists activate the deepest clicked
+`listItem`; block quotes, fenced code, and tables activate the whole construct.
+The editor splices only those one-indexed source lines back into `note.content`.
+Rendered HTML never becomes data.
+
+While a slice is active, rendering uses the captured pre-edit source so changing
+Markdown delimiters cannot unmount the focused editor mid-keystroke. In-memory
+note content still updates on every input. Finishing reparses the latest canonical
+string.
+
+## Keyboard contract
+
+- `Tab` / `Shift+Tab` indent or outdent every physical line in an active list
+  item. Outside lists, Tab retains its native focus-navigation behavior.
+- `Enter` continues unordered, ordered, and task-list markers.
+- Enter on an empty list marker removes the marker and exits the list.
+- `Shift+Enter` remains a literal newline.
+- `Up` and `Down` move immediately to the previous or next editable block,
+  regardless of the caret position within the active source slice.
+- `Escape` and `Command/Ctrl+Enter` save and finish.
+- Structural commands are ignored during IME composition.
+
+## Visual contract
+
+The inline control inherits the block's width and relevant type scale, grows
+from its scroll height, and has no border, resize handle, internal scrollbar, or
+editor footer. It has no edit-only focus ring, font, foreground, or background;
+the caret is the editing affordance. The note card does not change border width
+when a block becomes editable.
+
+## Regression boundaries
+
+1. Exactly one block editor is mounted.
+2. Unaffected Markdown remains rendered while editing.
+3. Source outside the active range is byte-for-byte unchanged.
+4. The deepest nested list item owns a click.
+5. Links, checkboxes, buttons, and editor events do not bubble into activation.
+6. List indentation never traps Tab in non-list content.
+7. Raw HTML and unsafe URLs remain inert.
+8. Empty notes and newly created notes expose a one-line block editor.
+9. Moving and editing remain disjoint.
+
+## Required verification
+
+`npm run check` is the sole complete release gate. It combines source-level
+Vitest coverage, the production build, the JavaScript budget, and managed
+Chromium interaction/visual comparisons. Changes to the editing state machine,
+keyboard behavior, or visual geometry are incomplete until the Playwright suite
+and its reviewed baselines pass.
+
+Golden images may be regenerated only for an intentional UI change. Review the
+changed PNGs before accepting them, then rerun `npm run check` without snapshot
+update mode to prove the baselines are reproducible.
+
+The implementation research and primary sources are in
+[research/block-markdown-editor-interactions.md](research/block-markdown-editor-interactions.md).
