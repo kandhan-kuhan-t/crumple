@@ -16,12 +16,6 @@ function createPaperTexture(flight) {
   const context = canvas.getContext('2d');
   context.fillStyle = PAPER_COLORS[flight.color] ?? PAPER_COLORS.sun;
   context.fillRect(0, 0, canvas.width, canvas.height);
-  const wash = context.createLinearGradient(0, 0, canvas.width, canvas.height);
-  wash.addColorStop(0, '#ffffff52');
-  wash.addColorStop(0.5, '#ffffff00');
-  wash.addColorStop(1, '#00000018');
-  context.fillStyle = wash;
-  context.fillRect(0, 0, canvas.width, canvas.height);
   context.strokeStyle = '#6b625032';
   context.lineWidth = 3;
   context.setLineDash([12, 10]);
@@ -79,6 +73,7 @@ function createDartObject(width, height, material) {
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geometry.computeVertexNormals();
   const mesh = new THREE.Mesh(geometry, material);
+  mesh.renderOrder = 2;
   const creaseGeometry = new THREE.BufferGeometry().setFromPoints([
     new THREE.Vector3(...nose),
     new THREE.Vector3(0, -height * 0.48, width * 0.052),
@@ -92,17 +87,22 @@ function createDartObject(width, height, material) {
   const creaseMaterial = new THREE.LineBasicMaterial({
     color: 0x655e50,
     transparent: true,
-    opacity: 0.42,
+    opacity: 0,
   });
   const group = new THREE.Group();
   group.add(mesh, new THREE.LineSegments(creaseGeometry, creaseMaterial));
   group.visible = false;
   return {
     group,
+    setHandoff(progress) {
+      material.opacity = progress;
+      creaseMaterial.opacity = progress * 0.42;
+    },
     dispose() {
       geometry.dispose();
       creaseGeometry.dispose();
       creaseMaterial.dispose();
+      material.dispose();
     },
   };
 }
@@ -148,16 +148,18 @@ export function runRestoreWebGL({ canvas, flight, onPhase, onComplete, onFailure
   geometry.setIndex(new THREE.BufferAttribute(simulation.state.indices, 1));
   geometry.computeVertexNormals();
   const texture = createPaperTexture(flight);
-  const material = new THREE.MeshStandardMaterial({
+  const material = new THREE.MeshBasicMaterial({
     map: texture,
     side: THREE.DoubleSide,
-    roughness: 0.84,
-    flatShading: true,
+    transparent: true,
+    toneMapped: false,
   });
   const paper = new THREE.Mesh(geometry, material);
   paper.position.set(flight.sourceX - width / 2, height / 2 - flight.sourceY, 0);
   scene.add(paper);
-  const dart = createDartObject(flight.width, flight.height, material);
+  const dartMaterial = material.clone();
+  dartMaterial.opacity = 0;
+  const dart = createDartObject(flight.width, flight.height, dartMaterial);
   dart.group.position.copy(paper.position);
   scene.add(dart.group);
   scene.add(new THREE.HemisphereLight(0xffffff, 0x544b38, 2.1));
@@ -204,32 +206,37 @@ export function runRestoreWebGL({ canvas, flight, onPhase, onComplete, onFailure
     if (simulation.state.phase !== phase) {
       phase = simulation.state.phase;
       if (phase === 'flight') {
-        paper.visible = false;
         dart.group.visible = true;
       }
       onPhase(phase);
     }
     positionAttribute.needsUpdate = true;
     geometry.computeVertexNormals();
-    const visiblePaper = phase === 'flight' ? dart.group : paper;
-    visiblePaper.position.set(
+    paper.position.set(
       flight.sourceX - width / 2 + simulation.state.center.x,
       height / 2 - flight.sourceY + simulation.state.center.y,
       simulation.state.center.z,
     );
-    visiblePaper.rotation.set(
+    paper.rotation.set(
       simulation.state.rotation.x,
       simulation.state.rotation.y,
       simulation.state.rotation.z,
     );
+    dart.group.position.copy(paper.position);
+    dart.group.rotation.copy(paper.rotation);
     if (phase === 'flight') {
       const progress = Math.min(1, simulation.state.step / 64);
+      const handoff = Math.min(1, simulation.state.step / 9);
+      material.opacity = 1 - handoff;
+      dart.setHandoff(handoff);
+      paper.visible = handoff < 1;
+      paper.scale.setScalar(1 - handoff * 0.18);
       dart.group.scale.setScalar(Math.max(0.08, 0.82 - progress * 0.74));
     }
     renderer.render(scene, camera);
     canvas.dataset.restorePhase = phase;
-    canvas.dataset.restoreX = String(Math.round(visiblePaper.position.x + width / 2));
-    canvas.dataset.restoreY = String(Math.round(height / 2 - visiblePaper.position.y));
+    canvas.dataset.restoreX = String(Math.round(dart.group.position.x + width / 2));
+    canvas.dataset.restoreY = String(Math.round(height / 2 - dart.group.position.y));
     if (simulation.state.arrived) finish();
     else frameId = window.requestAnimationFrame(render);
   };
