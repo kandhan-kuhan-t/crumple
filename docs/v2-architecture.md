@@ -2,6 +2,10 @@
 
 Status: accepted on 2026-07-31.
 
+Implementation and review must follow the active
+[engineering quality contract](quality.md). This document owns product and
+state-machine decisions; the quality contract owns how changes are proved.
+
 ## Product invariant
 
 The note is one canonical Markdown string. At rest, the whole string is rendered.
@@ -82,11 +86,11 @@ when a block becomes editable.
 
 ## Required verification
 
-`npm run check` is the sole complete release gate. It combines source-level
-Vitest coverage, the production build, the JavaScript budget, and managed
-Chromium interaction/visual comparisons. Changes to the editing state machine,
-keyboard behavior, or visual geometry are incomplete until the Playwright suite
-and its reviewed baselines pass.
+`npm run check` is the sole complete release gate. It combines repository-policy
+enforcement, source-level Vitest coverage, the production build, the JavaScript
+budget, and managed Chromium interaction/visual comparisons. Changes to the
+editing state machine, keyboard behavior, or visual geometry are incomplete
+until the Playwright suite and its reviewed baselines pass.
 
 Golden images may be regenerated only for an intentional UI change. Review the
 changed PNGs before accepting them, then rerun `npm run check` without snapshot

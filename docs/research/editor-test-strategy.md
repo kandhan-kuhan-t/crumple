@@ -1,5 +1,9 @@
 # Sticky-note Markdown editor test strategy
 
+> Historical v1 strategy. The executable suite and
+> [engineering quality contract](../quality.md) define current proof
+> requirements; [v2 architecture](../v2-architecture.md) defines behavior.
+
 _Repository inspection date: 31 July 2026._
 
 ## Decision and scope

@@ -11,7 +11,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:visual:update": "playwright test --update-snapshots",
-    "check": "npm test && npm run build && npm run check:performance && npm run test:e2e",
+    "check:policy": "node scripts/check-repository.mjs",
+    "check": "npm run check:policy && npm test && npm run build && npm run check:performance && npm run test:e2e",
     "check:full": "npm run check",
     "check:performance": "npm run build && node scripts/check-bundle.mjs",
     "restart": "./scripts/rebuild-and-launch.sh"

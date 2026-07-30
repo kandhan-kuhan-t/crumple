@@ -1,5 +1,10 @@
 # Current sticky-note viewing/editing audit
 
+> Historical audit of a discarded implementation. Do not treat its file/line
+> observations as current. Current changes follow
+> [the active architecture](../v2-architecture.md) and
+> [engineering quality contract](../quality.md).
+
 Audit scope: the implementation present at the start of the 2026-07-31 repair pass, specifically `src/App.jsx`, `src/store.js`, `src/styles.css`, the component/store tests and snapshot, `package.json`, and the README. This is an implementation audit, not a claim that the current UI meets the target experience.
 
 ## Executive finding

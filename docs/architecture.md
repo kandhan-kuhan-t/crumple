@@ -1,7 +1,9 @@
 # Stickstick v1 architecture and decisions
 
 > This records the v1 whole-note editor. The active design is
-> [v2 block editor architecture](v2-architecture.md).
+> [v2 block editor architecture](v2-architecture.md). Do not implement from
+> this historical document; current work follows the
+> [engineering quality contract](quality.md).
 
 Status: accepted for v1 on 2026-07-31.
 

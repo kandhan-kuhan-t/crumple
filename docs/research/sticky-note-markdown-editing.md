@@ -1,5 +1,9 @@
 # Sticky-note Markdown viewing and editing
 
+> Research record for the earlier whole-note editor. Current changes follow
+> [v2 architecture](../v2-architecture.md) and the
+> [engineering quality contract](../quality.md).
+
 Researched on 2026-07-31. The question was deliberately narrow: for a React
 canvas whose primary loop is “read rendered Markdown, activate a note, edit its
 raw Markdown,” which product conventions and libraries are supported by current

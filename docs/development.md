@@ -1,5 +1,9 @@
 # Development and release workflow
 
+Follow the active [engineering quality contract](quality.md) for inspection,
+implementation, coverage, snapshot review, and handoff. This document describes
+the commands; the quality contract describes the standard of proof.
+
 ## Enter the project correctly
 
 The repository is pinned to Node 22.23.1. The shell may otherwise select an obsolete global Node, so always use nvm:
@@ -23,6 +27,7 @@ npm run dev
 
 Before changing behavior, read:
 
+- [quality.md](quality.md) for the mandatory working and review contract;
 - [v2-architecture.md](v2-architecture.md) for active binding decisions and non-goals;
 - [research/block-markdown-editor-interactions.md](research/block-markdown-editor-interactions.md) for product/library evidence;
 - the existing tests for the executable interaction contract.
@@ -47,10 +52,20 @@ Run:
 npm run check
 ```
 
-`npm run check` runs Vitest, the production build, the bundle budget, and the
-managed-Chromium Playwright suite. All four are mandatory. Do not tag, release,
+`npm run check` runs repository policy, Vitest, the production build, the bundle
+budget, and the managed-Chromium Playwright suite. All five are mandatory. Do not tag, release,
 or hand off a change unless this exact command is green. `npm run check:full`
 is retained as an alias for the same gate.
+
+The repository-policy stage checks the Node pins and release-gate composition,
+rejects focused or skipped tests, prevents known unsafe editor APIs and raw-HTML
+dependencies from entering production, and verifies that active documentation
+links to the quality contract. Run it alone for fast documentation/configuration
+feedback:
+
+```bash
+npm run check:policy
+```
 
 If Playwright reports that Chromium is missing, run:
 
@@ -104,6 +119,9 @@ Reject a change if it:
 - adds visual controls without a concrete benefit to the core note loop;
 - updates snapshots without inspecting the visual diff and asserting the
   associated user-observable behavior.
+- weakens `scripts/check-repository.mjs` merely to make a feature pass;
+- leaves focused/skipped tests, debugging output, stale comments, or unrelated
+  formatting churn in the final diff.
 
 ## Dependency workflow
 

@@ -44,7 +44,10 @@ Markdown rendering supports CommonMark plus GitHub-flavored tables, task lists, 
 - Vitest, Testing Library, and user-event for the release-critical interaction suite
 - Vite PWA for installability and offline assets
 
-The active architecture is documented in [docs/v2-architecture.md](docs/v2-architecture.md). The development and release workflow is in [docs/development.md](docs/development.md).
+The active architecture is documented in
+[docs/v2-architecture.md](docs/v2-architecture.md). The engineering standard is
+in [docs/quality.md](docs/quality.md), and the development and release workflow
+is in [docs/development.md](docs/development.md).
 
 ## Requirements
 
@@ -80,10 +83,11 @@ npm run check
 
 This runs:
 
-1. Vitest behavior and source-preservation tests;
-2. the production build;
-3. the JavaScript bundle budget;
-4. Playwright interaction and visual-regression tests in managed Chromium.
+1. repository policy checks for architectural and workflow regressions;
+2. Vitest behavior and source-preservation tests;
+3. the production build;
+4. the JavaScript bundle budget;
+5. Playwright interaction and visual-regression tests in managed Chromium.
 
 `npm run check` is the complete required release gate. Do not substitute
 `npm test`, `npm run build`, or a manual browser pass for it. `npm run
@@ -123,11 +127,13 @@ playwright.config.js         Deterministic local browser configuration
 docs/screenshots/            Reviewed 15-inch MacBook desktop captures
 src/store.test.js            Store and persistence contract
 docs/v2-architecture.md      Active block-editor decisions and regression rules
+docs/quality.md              Required engineering, testing, and handoff standard
 docs/architecture.md         Preserved v1 whole-note editor decisions
 docs/development.md          nvm workflow and release checklist
 AGENTS.md                    Required agent workflow and product invariants
 docs/research/               Baseline audit, product research, test strategy
 scripts/check-bundle.mjs     Initial JavaScript budget
+scripts/check-repository.mjs Enforced repository and architecture policy
 scripts/rebuild-and-launch.sh macOS local restart helper
 ```
 

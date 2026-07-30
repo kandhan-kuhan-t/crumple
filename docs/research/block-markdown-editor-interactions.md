@@ -1,5 +1,9 @@
 # Block-level Markdown editing: interaction and implementation notes
 
+> Research record, not an implementation checklist. Current changes follow
+> [the active architecture](../v2-architecture.md) and
+> [engineering quality contract](../quality.md).
+
 Researched on 2026-07-31. This note supersedes the whole-note `<textarea>`
 recommendation in `sticky-note-markdown-editing.md` for the v2 interaction.
 The narrow question is: how should a rendered Markdown note behave when only

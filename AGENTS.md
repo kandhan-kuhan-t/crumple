@@ -1,5 +1,21 @@
 # Stickstick repository instructions
 
+## Working standard
+
+- Read [`docs/quality.md`](docs/quality.md) before making any change. It defines
+  the required inspection, implementation, test, snapshot, review, and handoff
+  workflow.
+- Read the implementation and nearest tests before editing. Search all callers
+  before changing a function, state shape, storage shape, CSS hook, accessible
+  name, or build command.
+- Check `git status` first and preserve unrelated work already in the tree.
+- Keep the change narrowly tied to the requested outcome. Do not mix in
+  speculative refactors, dependency upgrades, or repository-wide formatting.
+- Add a regression test for every bug fix. Test user-visible behavior and exact
+  source/data preservation rather than private implementation details.
+- Never bypass a failing check with `.only`, `.skip`, weaker assertions,
+  broader mocks, a relaxed screenshot threshold, or unreviewed snapshot updates.
+
 ## Environment
 
 - Use Node.js `22.23.1` through the repository's `.nvmrc`.
@@ -26,13 +42,16 @@ npm run check
 
 This command is the complete release gate. It must pass all of the following:
 
-1. Vitest behavior and source-preservation tests.
-2. Production build.
-3. Initial JavaScript performance budget.
-4. Playwright interaction and visual-regression tests in managed Chromium.
+1. Repository policy checks.
+2. Vitest behavior and source-preservation tests.
+3. Production build.
+4. Initial JavaScript performance budget.
+5. Playwright interaction and visual-regression tests in managed Chromium.
 
 Do not report completion after running only Vitest or only a production build.
 If Chromium is missing, install it; do not skip the Playwright portion.
+Run the gate after the final edit, and report the exact blocker if any stage
+cannot pass.
 
 ## Visual snapshots
 
@@ -66,3 +85,8 @@ If Chromium is missing, install it; do not skip the Playwright portion.
 
 Read `docs/v2-architecture.md` before changing the editing state machine and
 `docs/development.md` before changing release or snapshot workflows.
+
+The policy gate automatically rejects focused/skipped tests, a mismatched Node
+pin, an incomplete release gate, raw-HTML editor APIs, and other known
+architectural regressions. Do not weaken the policy to land a feature; change a
+policy only alongside an explicit architecture decision and tests.
