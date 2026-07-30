@@ -25,6 +25,12 @@ npx playwright install chromium
 npm run dev
 ```
 
+For a returning session, first run `git status --short` and `git log -5
+--oneline`, then read the root [decision record](../decisions.md). It captures
+the durable product, architecture, storage, visual-system, and workflow choices
+that are easy to lose between sessions. Update it in the same commit whenever a
+major choice changes.
+
 Run the component catalog separately with:
 
 ```bash
@@ -165,6 +171,14 @@ Radix, Lucide, and CSS stack, and document meaningful variants in Storybook.
 release: v5.0
 package version: 5.0.0
 Git tag: v5.0
+```
+
+For v5.1 npm metadata, the corresponding release identifiers are:
+
+```text
+release: v5.1
+package version: 5.1.0
+Git tag when cut: v5.1
 ```
 
 Release notes should state user-observable changes, the exact quality gates run, and any browser checks that remain manual.

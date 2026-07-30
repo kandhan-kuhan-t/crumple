@@ -46,7 +46,8 @@ This command is the complete release gate. It must pass all of the following:
 2. Vitest behavior and source-preservation tests.
 3. Production build.
 4. Initial JavaScript performance budget.
-5. Playwright interaction and visual-regression tests in managed Chromium.
+5. Static Storybook catalog build.
+6. Playwright interaction and visual-regression tests in managed Chromium.
 
 Do not report completion after running only Vitest or only a production build.
 If Chromium is missing, install it; do not skip the Playwright portion.
@@ -87,6 +88,9 @@ Read `docs/v2-architecture.md` before changing the editing state machine and
 `docs/development.md` before changing release or snapshot workflows.
 Read `docs/component-library.md` before adding or changing a reusable visual
 pattern, component variant, Storybook story, or UI dependency.
+Record any major product, architecture, data, dependency, or workflow decision
+in [`decisions.md`](decisions.md). Include the decision, its reason, material
+alternatives, and follow-up notes in the same change that implements it.
 
 The policy gate automatically rejects focused/skipped tests, a mismatched Node
 pin, an incomplete release gate, raw-HTML editor APIs, and other known

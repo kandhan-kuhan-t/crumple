@@ -72,6 +72,19 @@ editor footer. It has no edit-only focus ring, font, foreground, or background;
 the caret is the editing affordance. The note card does not change border width
 when a block becomes editable.
 
+Presentation preferences belong to `canvas.theme`, not to global board state or
+individual notes. Mode, accent, background, font, note treatment, effects sound,
+and archive speed therefore travel with the selected canvas. Hydration folds a
+legacy root-level theme into every canvas before applying canvas-specific
+values. Unknown values fall back to `DEFAULT_THEME`; presentation never alters
+canonical Markdown.
+
+New notes request the nearest non-overlapping placement to the user's chosen
+point within the available board bounds. Existing pinned notes are obstacles;
+archived notes are not. When no collision-free candidate exists, placement uses
+the candidate with the least overlap. This is a convenience rule only and does
+not change the stored note geometry model.
+
 ## Archive-effect subsystem
 
 Archiving commits the store transition and accessible status immediately. When
@@ -112,8 +125,10 @@ resolved style and note color when the action begins. Styles resolve to one of
 six deterministic material families—paper, soft, elastic, glass, organic, or
 rigid—which parameterize deformation, folding, surface rendering, and burn
 character while preserving the existing destination and immediate store
-transition. Each family translates all five note colors into surfaces that keep
-the selected style recognizable.
+transition. Each family translates the five opaque note colors into surfaces
+that keep the selected style recognizable. Transparent is a sixth, deliberately
+restricted choice exposed only for glass-family treatments and translucent film
+treatments; unsupported styles never persist it through the UI.
 
 Restoring follows the same immediate-store-transition and lazy-rendering
 contract. A separate deterministic connected-sheet simulation folds the visible
@@ -146,6 +161,8 @@ in
 7. Raw HTML and unsafe URLs remain inert.
 8. Empty notes and newly created notes expose a one-line block editor.
 9. Moving and editing remain disjoint.
+10. Canvas presentation preferences remain isolated between canvases.
+11. New-note placement avoids pinned notes when open board space exists.
 
 ## Required verification
 

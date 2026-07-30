@@ -47,7 +47,22 @@ Two especially useful name-and-line combinations are:
 - **Here** — Put a thought somewhere before it disappears.
 - **Plonk** — Notes, wherever you put them.
 
-## v5.0 release
+## Current release: v5.1
+
+v5.1 makes presentation preferences canvas-specific and expands the board
+appearance controls. Each canvas now persists its own background, font, accent,
+note treatment, archive speed, sound preference, and light/dark mode. The board
+offers classic, cork, linen, grid-paper, and green-board backgrounds plus five
+font choices. Glass and translucent note styles can use a transparent surface,
+and new notes choose the nearest available position instead of covering an
+existing pinned note.
+
+The release is identified as `5.1.0` in both npm metadata files. Its interaction
+and visual coverage includes every new background, typography persistence,
+transparent-style eligibility, canvas theme isolation, and collision-aware note
+placement.
+
+## v5.0 release history
 
 v5.0 makes the physical archive, restore, and permanent-delete effects follow
 the selected sticky-note style and color. Effects resolve styles into six
@@ -114,7 +129,9 @@ The active architecture is documented in
 [docs/v2-architecture.md](docs/v2-architecture.md). The engineering standard is
 in [docs/quality.md](docs/quality.md), the component catalog standard is in
 [docs/component-library.md](docs/component-library.md), and the development and
-release workflow is in [docs/development.md](docs/development.md).
+release workflow is in [docs/development.md](docs/development.md). Major
+cross-session choices and their rejected alternatives are recorded in
+[decisions.md](decisions.md).
 
 ## Requirements
 
@@ -139,6 +156,24 @@ npm run dev
 ```
 
 Vite normally serves the app at `http://localhost:5173`.
+
+## Resume work in a later session
+
+Start by reading `AGENTS.md`, `docs/quality.md`, and `decisions.md`, then inspect
+the current tree before choosing work:
+
+```bash
+git status --short
+git log -5 --oneline
+source /Users/kk/.nvm/nvm.sh
+nvm use
+npm install
+```
+
+Use `npm run dev` for the app and `npm run storybook` for the component catalog.
+Before committing any change, run the complete `npm run check` gate. The
+repository intentionally has no separate task backlog at this point; Git status,
+the decision log, and the active architecture describe the durable handoff.
 
 On macOS, `npm run restart` builds the app, restarts the project-owned Vite process at `127.0.0.1:5173`, and opens it.
 
@@ -196,6 +231,11 @@ src/App.jsx                  Note state machine and board UI
 src/markdownEditing.js       Lossless source-range and list-key transforms
 src/store.js                 Markdown-native board state and persistence
 src/styles.css               Desktop visual system
+src/noteTreatments.js        Shared style catalog and animation material mapping
+src/noteTreatments.css       Sticky-note treatment implementations
+src/*Physics.js              Deterministic archive, restore, and burn solvers
+src/*WebGL.js                Lazy Three.js renderers and resource cleanup
+src/Dustbin.jsx              Archive entry point and physical bin variants
 src/App.test.jsx             View/edit/security/integration contract
 src/markdownEditing.test.js  Source-splice and structural keyboard contract
 e2e/visual.spec.js           Chromium behavior and visual-regression contract
@@ -207,6 +247,7 @@ docs/quality.md              Required engineering, testing, and handoff standard
 docs/component-library.md    Storybook and component-library standard
 docs/architecture.md         Preserved v1 whole-note editor decisions
 docs/development.md          nvm workflow and release checklist
+decisions.md                 Chronological major decision record
 AGENTS.md                    Required agent workflow and product invariants
 docs/research/               Baseline audit, product research, test strategy
 scripts/check-bundle.mjs     Initial JavaScript budget
