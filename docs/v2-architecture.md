@@ -109,6 +109,14 @@ uses the configured archive playback speed, while reduced motion, rendering
 failure, document hiding, and unmount preserve the completed restore and only
 skip or terminate its transient visual.
 
+Permanent deletion from the archive follows the same immediate-transition
+contract: the selected note is removed from the canonical board before a
+transient, `aria-hidden` burn canvas is shown. `burnPhysics.js` advances a
+deterministic fixed-step burn front and buoyant ember particles, while
+`burnWebGL.js` renders and disposes the paper, char edge, and embers. Reduced
+motion, WebGL failure, document hiding, and unmount skip or terminate only the
+effect; they never prevent or reverse deletion.
+
 The architecture decision, alternatives, and acceptance criteria are recorded
 in
 [research/physical-paper-crumple-animation.md](research/physical-paper-crumple-animation.md).

@@ -50,6 +50,24 @@ describe('Markdown note store', () => {
     expect(useBoard.getState().canvases[0].notes[0].updatedAt).toBe(1);
   });
 
+  it('permanently deletes only the selected note', () => {
+    useBoard.setState((state) => ({
+      canvases: state.canvases.map((canvas) => ({
+        ...canvas,
+        notes: [
+          ...canvas.notes,
+          { id: 'b', content: '# B', color: 'sky', x: 40, y: 100, pinned: false, updatedAt: 1 },
+        ],
+      })),
+    }));
+
+    useBoard.getState().deleteNote('b');
+
+    expect(useBoard.getState().canvases[0].notes).toEqual([
+      expect.objectContaining({ id: 'a', content: '# A' }),
+    ]);
+  });
+
   it('persists the exact board data without transient editor state', () => {
     const exact = '# Exact\n\nTrailing newline\n';
     useBoard.getState().updateNote('a', { content: exact });

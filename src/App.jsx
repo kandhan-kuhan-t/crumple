@@ -1,5 +1,6 @@
 import React, {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useLayoutEffect,
@@ -69,25 +70,135 @@ const ARCHIVE_SPEEDS = [
   { id: 'swift', label: 'Swift', multiplier: 3 },
 ];
 
-function playPaperCrunch() {
+function playPaperCrumple() {
   try {
     const AudioContext = window.AudioContext || window.webkitAudioContext;
     if (!AudioContext) return;
     const context = new AudioContext();
-    const oscillator = context.createOscillator();
+    const now = context.currentTime;
+    const duration = 0.24;
+    const buffer = context.createBuffer(
+      1,
+      Math.ceil(context.sampleRate * duration),
+      context.sampleRate,
+    );
+    const samples = buffer.getChannelData(0);
+    for (let index = 0; index < samples.length; index += 1) {
+      const time = index / context.sampleRate;
+      const burst = (
+        Math.exp(-170 * Math.max(0, time - 0.015))
+        + 0.75 * Math.exp(-220 * Math.abs(time - 0.075))
+        + 0.55 * Math.exp(-250 * Math.abs(time - 0.14))
+      );
+      samples[index] = (Math.random() * 2 - 1) * Math.min(1, burst) * (1 - time / duration);
+    }
+
+    const paper = context.createBufferSource();
+    const filter = context.createBiquadFilter();
     const gain = context.createGain();
-    oscillator.type = 'triangle';
-    oscillator.frequency.setValueAtTime(320, context.currentTime);
-    oscillator.frequency.exponentialRampToValueAtTime(105, context.currentTime + 0.12);
-    gain.gain.setValueAtTime(0.0001, context.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.09, context.currentTime + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.15);
-    oscillator.connect(gain).connect(context.destination);
-    oscillator.start();
-    oscillator.stop(context.currentTime + 0.16);
-    oscillator.addEventListener('ended', () => context.close());
+    paper.buffer = buffer;
+    filter.type = 'lowpass';
+    filter.Q.value = 0.9;
+    filter.frequency.setValueAtTime(4200, now);
+    filter.frequency.exponentialRampToValueAtTime(620, now + duration);
+    gain.gain.setValueAtTime(0.13, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    paper.connect(filter);
+    filter.connect(gain);
+    gain.connect(context.destination);
+    paper.start(now);
+    paper.addEventListener('ended', () => context.close());
   } catch {
     // Sound is optional enhancement; the archive action must never depend on it.
+  }
+}
+
+function playRestoreSendSwoosh() {
+  try {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return;
+    const context = new AudioContext();
+    const now = context.currentTime;
+    const duration = 0.48;
+    const noiseBuffer = context.createBuffer(
+      1,
+      Math.ceil(context.sampleRate * duration),
+      context.sampleRate,
+    );
+    const noise = noiseBuffer.getChannelData(0);
+    for (let index = 0; index < noise.length; index += 1) {
+      const envelope = Math.sin(Math.PI * index / noise.length);
+      noise[index] = (Math.random() * 2 - 1) * envelope;
+    }
+
+    const air = context.createBufferSource();
+    const filter = context.createBiquadFilter();
+    const airGain = context.createGain();
+    air.buffer = noiseBuffer;
+    filter.type = 'bandpass';
+    filter.Q.value = 0.7;
+    filter.frequency.setValueAtTime(650, now);
+    filter.frequency.exponentialRampToValueAtTime(3800, now + 0.32);
+    airGain.gain.setValueAtTime(0.0001, now);
+    airGain.gain.exponentialRampToValueAtTime(0.11, now + 0.06);
+    airGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    air.connect(filter);
+    filter.connect(airGain);
+    airGain.connect(context.destination);
+
+    const lift = context.createOscillator();
+    const liftGain = context.createGain();
+    lift.type = 'sine';
+    lift.frequency.setValueAtTime(360, now);
+    lift.frequency.exponentialRampToValueAtTime(1180, now + 0.3);
+    liftGain.gain.setValueAtTime(0.0001, now);
+    liftGain.gain.exponentialRampToValueAtTime(0.025, now + 0.08);
+    liftGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
+    lift.connect(liftGain);
+    liftGain.connect(context.destination);
+
+    air.start(now);
+    lift.start(now);
+    lift.stop(now + 0.42);
+    air.addEventListener('ended', () => context.close());
+  } catch {
+    // Sound is optional enhancement; the restore action must never depend on it.
+  }
+}
+
+function playBurnPoof() {
+  try {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return;
+    const context = new AudioContext();
+    const now = context.currentTime;
+    const duration = 0.18;
+    const buffer = context.createBuffer(
+      1,
+      Math.ceil(context.sampleRate * duration),
+      context.sampleRate,
+    );
+    const samples = buffer.getChannelData(0);
+    for (let index = 0; index < samples.length; index += 1) {
+      const time = index / context.sampleRate;
+      samples[index] = (Math.random() * 2 - 1) * Math.exp(-24 * time);
+    }
+    const poof = context.createBufferSource();
+    const filter = context.createBiquadFilter();
+    const gain = context.createGain();
+    poof.buffer = buffer;
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(900, now);
+    filter.frequency.exponentialRampToValueAtTime(180, now + duration);
+    gain.gain.setValueAtTime(0.12, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    poof.connect(filter);
+    filter.connect(gain);
+    gain.connect(context.destination);
+    poof.start(now);
+    poof.addEventListener('ended', () => context.close());
+  } catch {
+    // Sound is optional enhancement; permanent deletion must never depend on it.
   }
 }
 
@@ -184,6 +295,61 @@ function RestoreFlight({ flight, onComplete }) {
       data-restore-flight={flight.id}
       aria-hidden="true"
     />
+  );
+}
+
+function BurnFlight({ flight, onComplete }) {
+  const canvasRef = useRef(null);
+  const ghostRef = useRef(null);
+  const reducedMotion = useReducedMotionPreference();
+
+  useEffect(() => {
+    if (reducedMotion || navigator.userAgent.includes('jsdom')) {
+      onComplete(flight.id);
+      return undefined;
+    }
+    let disposed = false;
+    let cleanup = () => {};
+    import('./burnWebGL')
+      .then(({ runBurnWebGL }) => {
+        if (disposed || !canvasRef.current) return;
+        cleanup = runBurnWebGL({
+          canvas: canvasRef.current,
+          ghost: ghostRef.current,
+          flight,
+          onComplete: () => onComplete(flight.id),
+          onFailure: () => onComplete(flight.id),
+        });
+      })
+      .catch(() => onComplete(flight.id));
+    return () => {
+      disposed = true;
+      cleanup();
+    };
+  }, [flight, onComplete, reducedMotion]);
+
+  if (reducedMotion) return null;
+  return (
+    <div className="burn-effect" aria-hidden="true">
+      <article
+        ref={ghostRef}
+        className={`note archived-note burn-note-ghost note-${flight.note.color}${flight.note.treatment ? ` note-treatment-${flight.note.treatment}` : ''}`}
+        style={{
+          left: flight.sourceX - flight.width / 2,
+          top: flight.sourceY - flight.height / 2,
+          width: flight.width,
+          height: flight.height,
+        }}
+      >
+        <header className="note-bar"><PinOff size={17} /></header>
+        <MarkdownView source={flight.note.content} />
+      </article>
+      <canvas
+        ref={canvasRef}
+        className="burn-physics-canvas"
+        data-burn-flight={flight.id}
+      />
+    </div>
   );
 }
 
@@ -956,7 +1122,12 @@ function Note({ note, editing, onArchive, onEdit, onFinish }) {
   );
 }
 
-function ArchivedNote({ note, archiveSlot, onRestore }) {
+function ArchivedNote({
+  note,
+  archiveSlot,
+  onRestore,
+  onDelete,
+}) {
   const position = archivePosition(archiveSlot);
   return (
     <article
@@ -965,13 +1136,22 @@ function ArchivedNote({ note, archiveSlot, onRestore }) {
     >
       <header className="note-bar">
         <PinOff size={17} aria-label="Archived" />
-        <button
-          className="restore-note"
-          type="button"
-          onClick={(event) => onRestore(note, event.currentTarget)}
-        >
-          <Pin size={15} /> Restore
-        </button>
+        <div className="archived-note-actions">
+          <button
+            className="delete-note-permanently"
+            type="button"
+            onClick={(event) => onDelete(note, event.currentTarget)}
+          >
+            <X size={15} /> Delete permanently
+          </button>
+          <button
+            className="restore-note"
+            type="button"
+            onClick={(event) => onRestore(note, event.currentTarget)}
+          >
+            <Pin size={15} /> Restore
+          </button>
+        </div>
       </header>
       <MarkdownView source={note.content} />
     </article>
@@ -987,6 +1167,7 @@ export function App() {
     addNote,
     archiveNote,
     restoreNote,
+    deleteNote,
     selectCanvas,
     theme,
     updateTheme,
@@ -998,11 +1179,13 @@ export function App() {
   const [editingNoteId, setEditingNoteId] = useState(null);
   const [flights, setFlights] = useState([]);
   const [restoreFlights, setRestoreFlights] = useState([]);
+  const [burns, setBurns] = useState([]);
   const [binBump, setBinBump] = useState(false);
   const [status, setStatus] = useState('');
   const tabsRef = useRef(null);
   const topbarRef = useRef(null);
   const binRef = useRef(null);
+  const archiveCloseRef = useRef(null);
   const [showCanvasScrollCue, setShowCanvasScrollCue] = useState(false);
   const palette = THEMES[theme.mode];
   const accent = ACCENTS.find((item) => item.id === theme.accent) ?? ACCENTS[0];
@@ -1019,8 +1202,8 @@ export function App() {
     }),
     [accent, palette],
   );
-  const visibleNotes = canvas.notes.filter((note) => (showArchive ? !note.pinned : note.pinned));
-  const workspaceName = showArchive ? `${canvas.name} archive` : canvas.name;
+  const visibleNotes = canvas.notes.filter((note) => note.pinned);
+  const archivedNotes = canvas.notes.filter((note) => !note.pinned);
 
   const beginEdit = (id) => {
     save();
@@ -1056,6 +1239,21 @@ export function App() {
     setShowArchive(true);
   };
 
+  const closeArchive = useCallback(() => {
+    setShowArchive(false);
+    window.requestAnimationFrame(() => binRef.current?.focus());
+  }, []);
+
+  useEffect(() => {
+    if (!showArchive) return undefined;
+    archiveCloseRef.current?.focus();
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') closeArchive();
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [closeArchive, showArchive]);
+
   const archiveWithFlight = (note, origin) => {
     const source = origin.closest('.note')?.getBoundingClientRect();
     const bin = binRef.current?.getBoundingClientRect();
@@ -1080,7 +1278,7 @@ export function App() {
         speed: archiveSpeed.multiplier,
       }]);
     }
-    if (theme.effectsSound) playPaperCrunch();
+    if (theme.effectsSound) playPaperCrumple();
     archiveNote(note.id);
     save();
     setEditingNoteId(null);
@@ -1111,22 +1309,48 @@ export function App() {
         speed: archiveSpeed.multiplier,
       }]);
     }
+    if (theme.effectsSound) playRestoreSendSwoosh();
     restoreNote(note.id);
     save();
     setStatus('Note restored');
   };
 
-  const completeFlight = (id, animated = true, speed = 1) => {
+  const deleteWithBurn = (note, origin) => {
+    const source = origin.closest('.note')?.getBoundingClientRect();
+    const id = `burn-${note.id}-${Date.now()}-${Math.random()}`;
+    if (source) {
+      setBurns((current) => [...current, {
+        id,
+        note,
+        seed: window.__STICKSTICK_BURN_SEED__ ?? id,
+        sourceX: source.left + source.width / 2,
+        sourceY: source.top + source.height / 2,
+        width: source.width,
+        height: source.height,
+        speed: archiveSpeed.multiplier,
+      }]);
+    }
+    if (theme.effectsSound) playBurnPoof();
+    deleteNote(note.id);
+    save();
+    setStatus('Note permanently deleted');
+  };
+
+  const completeFlight = useCallback((id, animated = true, speed = 1) => {
     setFlights((current) => current.filter((flight) => flight.id !== id));
     if (animated) {
       setBinBump(true);
       window.setTimeout(() => setBinBump(false), 260 / speed);
     }
-  };
+  }, []);
 
-  const completeRestoreFlight = (id) => {
+  const completeRestoreFlight = useCallback((id) => {
     setRestoreFlights((current) => current.filter((flight) => flight.id !== id));
-  };
+  }, []);
+
+  const completeBurn = useCallback((id) => {
+    setBurns((current) => current.filter((burn) => burn.id !== id));
+  }, []);
 
   return (
     <main className="app" style={css}>
@@ -1145,9 +1369,9 @@ export function App() {
             {canvases.map((item) => (
               <button
                 key={item.id}
-                className={`canvas-tab ${item.id === selectedCanvas && !showArchive ? 'is-selected' : ''}`}
+                className={`canvas-tab ${item.id === selectedCanvas ? 'is-selected' : ''}`}
                 type="button"
-                aria-pressed={item.id === selectedCanvas && !showArchive}
+                aria-pressed={item.id === selectedCanvas}
                 onClick={() => {
                   save();
                   selectCanvas(item.id);
@@ -1173,11 +1397,9 @@ export function App() {
           {showCanvasScrollCue && <span className="canvas-scroll-cue" aria-hidden="true"><ChevronRight size={18} /></span>}
         </div>
         <div className="top-actions">
-          {!showArchive && (
-            <button className="new-note-button" type="button" onClick={() => createNote()}>
-              <CirclePlus size={17} />New note
-            </button>
-          )}
+          <button className="new-note-button" type="button" onClick={() => createNote()}>
+            <CirclePlus size={17} />New note
+          </button>
           <DropdownMenu.Root>
             <DropdownMenu.Trigger asChild>
               <button className="icon-button palette-button" type="button" aria-label="Choose accent color">
@@ -1252,9 +1474,8 @@ export function App() {
       </header>
 
       <section
-        className={`board ${showArchive ? 'archive-board' : ''}`}
-        style={showArchive ? { '--archive-columns': archiveLayout.columns } : undefined}
-        aria-label={`${workspaceName} canvas`}
+        className="board"
+        aria-label={`${canvas.name} canvas`}
         onClick={(event) => {
           if (event.target === event.currentTarget) setEditingNoteId(null);
         }}
@@ -1264,42 +1485,73 @@ export function App() {
         }}
       >
         {visibleNotes.map((note) => (
-          showArchive
-            ? (
-              <ArchivedNote
-                key={note.id}
-                note={note}
-                archiveSlot={archiveLayout.slots[note.id] ?? canvas.notes.indexOf(note)}
-                onRestore={restoreWithFlight}
-              />
-            )
-            : (
-              <Note
-                key={note.id}
-                note={note}
-                editing={editingNoteId === note.id}
-                onArchive={archiveWithFlight}
-                onEdit={() => beginEdit(note.id)}
-                onFinish={() => setEditingNoteId((current) => (current === note.id ? null : current))}
-              />
-            )
+          <Note
+            key={note.id}
+            note={note}
+            editing={editingNoteId === note.id}
+            onArchive={archiveWithFlight}
+            onEdit={() => beginEdit(note.id)}
+            onFinish={() => setEditingNoteId((current) => (current === note.id ? null : current))}
+          />
         ))}
-        {showArchive && !visibleNotes.length && <p className="empty-board">No archived notes.</p>}
-        {!showArchive && !visibleNotes.length && (
+        {!visibleNotes.length && (
           <button className="empty-board-action" type="button" onClick={() => createNote()}>
             <CirclePlus size={20} />Create your first note
           </button>
         )}
       </section>
-      {!showArchive && (
-        <Dustbin
-          binRef={binRef}
-          onOpenArchive={openArchive}
-          bump={binBump}
-          speed={archiveSpeed.multiplier}
-          type="basket"
-          basketVariant="enamel"
-        />
+      <Dustbin
+        binRef={binRef}
+        onOpenArchive={openArchive}
+        bump={binBump}
+        speed={archiveSpeed.multiplier}
+        type="basket"
+        basketVariant="enamel"
+      />
+      {showArchive && (
+        <div className="archive-modal-backdrop" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) closeArchive();
+        }}>
+          <section
+            className="archive-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="archive-modal-title"
+          >
+            <header className="archive-modal-header">
+              <div>
+                <h1 id="archive-modal-title">Archive</h1>
+                <p>{canvas.name} canvas</p>
+              </div>
+              <button
+                ref={archiveCloseRef}
+                className="icon-button archive-modal-close"
+                type="button"
+                aria-label="Close archive"
+                onClick={closeArchive}
+              >
+                <X size={20} />
+              </button>
+            </header>
+            <div
+              className="archive-board"
+              style={{ '--archive-columns': archiveLayout.columns }}
+              role="region"
+              aria-label={`${canvas.name} archive canvas`}
+            >
+              {archivedNotes.map((note) => (
+                <ArchivedNote
+                  key={note.id}
+                  note={note}
+                  archiveSlot={archiveLayout.slots[note.id] ?? canvas.notes.indexOf(note)}
+                  onRestore={restoreWithFlight}
+                  onDelete={deleteWithBurn}
+                />
+              ))}
+              {!archivedNotes.length && <p className="empty-board">No archived notes.</p>}
+            </div>
+          </section>
+        </div>
       )}
       <div className="archive-flight-layer" aria-hidden="true">
         {flights.map((flight) => <ArchiveFlight key={flight.id} flight={flight} onComplete={completeFlight} />)}
@@ -1309,6 +1561,9 @@ export function App() {
             flight={flight}
             onComplete={completeRestoreFlight}
           />
+        ))}
+        {burns.map((burn) => (
+          <BurnFlight key={burn.id} flight={burn} onComplete={completeBurn} />
         ))}
       </div>
       <p className="sr-only" aria-live="polite">{status}</p>

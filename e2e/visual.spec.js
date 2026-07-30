@@ -108,6 +108,46 @@ test('dustbin opens archived notes after archiving a note', async ({ page }) => 
   await expect(page.getByRole('textbox')).toHaveCount(0);
 });
 
+test('rapidly archived notes keep independent uninterrupted flights', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const twoNoteState = structuredClone(boardState);
+  twoNoteState.canvases[0].notes.push({
+    id: 'visual-note-two',
+    content: '# Follow-up direction\n\nArchive this while the first note is still moving.',
+    color: 'sky',
+    x: 420,
+    y: 170,
+    pinned: true,
+    updatedAt: 2,
+  });
+  await page.addInitScript(
+    ({ key, value }) => window.localStorage.setItem(key, JSON.stringify(value)),
+    { key: STORAGE_KEY, value: twoNoteState },
+  );
+  await page.reload();
+
+  const firstNote = page.getByRole('group', { name: /sticky note: product direction/i });
+  await firstNote.getByRole('button', { name: 'Archive note' }).click();
+  const firstFlight = page.locator('[data-archive-flight^="visual-note-"]');
+  await expect(firstFlight).toHaveAttribute('data-archive-phase', 'flight');
+  await firstFlight.evaluate((canvas) => {
+    window.__STICKSTICK_ARCHIVE_PHASES__ = [canvas.dataset.archivePhase];
+    const observer = new MutationObserver(() => {
+      window.__STICKSTICK_ARCHIVE_PHASES__.push(canvas.dataset.archivePhase);
+    });
+    observer.observe(canvas, { attributes: true, attributeFilter: ['data-archive-phase'] });
+  });
+
+  const secondNote = page.getByRole('group', { name: /sticky note: follow-up direction/i });
+  await secondNote.getByRole('button', { name: 'Archive note' }).click();
+  await expect(page.locator('.archive-physics-canvas')).toHaveCount(2);
+  await expect(page.locator('.archive-physics-canvas')).toHaveCount(0);
+
+  const phases = await page.evaluate(() => window.__STICKSTICK_ARCHIVE_PHASES__);
+  expect(phases).not.toContain('crumple');
+  await expect(page.getByRole('button', { name: 'Open archived notes' })).toBeVisible();
+});
+
 test('archived notes retain their stable slots when another note is restored', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.addInitScript(() => { window.__STICKSTICK_RESTORE_SEED__ = 'visual-restore-flight'; });
@@ -130,14 +170,18 @@ test('archived notes retain their stable slots when another note is restored', a
   );
   await page.reload();
   await page.getByRole('button', { name: 'Open archived notes' }).click();
+  await expect(page.getByRole('dialog', { name: 'Archive' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Default canvas' })).toBeVisible();
 
   const archive = page.getByRole('region', { name: 'Default archive canvas' });
   const firstNote = page.locator('.archived-note').filter({ hasText: 'Product direction' });
   const laterNote = page.locator('.archived-note').filter({ hasText: 'Later note' });
+  const archiveBox = await archive.boundingBox();
   const firstBox = await firstNote.boundingBox();
   const beforeRestore = await laterNote.boundingBox();
-  expect(firstBox.x).toBeLessThanOrEqual(8);
-  expect(1512 - beforeRestore.x - beforeRestore.width).toBeLessThanOrEqual(8);
+  expect(firstBox.x - archiveBox.x).toBeCloseTo(24, 0);
+  expect(archiveBox.x + archiveBox.width - beforeRestore.x - beforeRestore.width)
+    .toBeCloseTo(24, 0);
   await expect(archive).toHaveScreenshot('archive-board.png');
   await page.screenshot({ path: screenshotPath('archive-board-desktop.png'), fullPage: true });
 
@@ -160,6 +204,34 @@ test('archived notes retain their stable slots when another note is restored', a
   await expect(page.getByText('Note restored')).toBeAttached();
   await expect(laterNote).toBeVisible();
   expect(await laterNote.boundingBox()).toEqual(beforeRestore);
+});
+
+test('permanently deleted archived notes burn away and leave the canvas intact', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => { window.__STICKSTICK_BURN_SEED__ = 'visual-burn'; });
+  const archivedState = structuredClone(boardState);
+  archivedState.canvases[0].notes[0].pinned = false;
+  await page.addInitScript(
+    ({ key, value }) => window.localStorage.setItem(key, JSON.stringify(value)),
+    { key: STORAGE_KEY, value: archivedState },
+  );
+  await page.reload();
+  await page.getByRole('button', { name: 'Open archived notes' }).click();
+  await page.getByRole('button', { name: 'Delete permanently' }).click();
+
+  const burn = page.locator('.burn-physics-canvas');
+  await expect(burn).toBeVisible();
+  await expect.poll(async () => Number(await burn.getAttribute('data-burn-progress')))
+    .toBeGreaterThan(0.35);
+  await expect(burn).toHaveAttribute('data-flame-count', '76');
+  await page.screenshot({
+    path: screenshotPath('delete-note-fire-desktop.png'),
+    fullPage: true,
+  });
+  await expect(burn).toHaveCount(0);
+  await expect(page.getByText('Note permanently deleted')).toBeAttached();
+  await expect(page.getByRole('region', { name: 'Default canvas' })).toBeVisible();
+  await expect(page.getByText('No archived notes.')).toBeVisible();
 });
 
 test('reduced motion archives without leaving a flight overlay', async ({ page }) => {

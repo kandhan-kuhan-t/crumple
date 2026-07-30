@@ -1,5 +1,12 @@
 import React from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App, MarkdownView } from './App';
@@ -80,6 +87,7 @@ describe('Markdown viewing', () => {
 
 describe('sticky note editor', () => {
   beforeEach(() => resetBoard());
+  afterEach(() => vi.unstubAllGlobals());
 
   it('edits only the clicked block while the rest of the note stays rendered', async () => {
     const user = userEvent.setup();
@@ -482,6 +490,125 @@ describe('sticky note editor', () => {
     expect(document.querySelector('.restore-physics-canvas')).not.toBeInTheDocument();
   });
 
+  it('plays a filtered paper crumple when archiving with sound effects enabled', async () => {
+    useBoard.setState((state) => ({
+      theme: { ...state.theme, effectsSound: true },
+    }));
+    const paper = {
+      buffer: null,
+      connect: vi.fn(),
+      start: vi.fn(),
+      addEventListener: vi.fn(),
+    };
+    const filter = {
+      type: '',
+      Q: { value: 0 },
+      frequency: {
+        setValueAtTime: vi.fn(),
+        exponentialRampToValueAtTime: vi.fn(),
+      },
+      connect: vi.fn(),
+    };
+    const audioContext = {
+      currentTime: 0,
+      sampleRate: 48000,
+      destination: {},
+      createBuffer: vi.fn(() => ({ getChannelData: vi.fn(() => new Float32Array(11520)) })),
+      createBufferSource: vi.fn(() => paper),
+      createBiquadFilter: vi.fn(() => filter),
+      createGain: vi.fn(() => ({
+        gain: {
+          setValueAtTime: vi.fn(),
+          exponentialRampToValueAtTime: vi.fn(),
+        },
+        connect: vi.fn(),
+      })),
+      close: vi.fn(),
+    };
+    vi.stubGlobal('AudioContext', vi.fn(() => audioContext));
+
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: /archive note/i }));
+
+    expect(audioContext.createBufferSource).toHaveBeenCalledOnce();
+    expect(filter).toMatchObject({ type: 'lowpass' });
+    expect(filter.frequency.exponentialRampToValueAtTime).toHaveBeenCalledWith(620, 0.24);
+    expect(paper.start).toHaveBeenCalledOnce();
+    expect(useBoard.getState().canvases[0].notes[0].pinned).toBe(false);
+  });
+
+  it('plays a rising send swoosh when restoring with sound effects enabled', async () => {
+    resetBoard([{
+      id: 'archived',
+      content: '# Returning note',
+      color: 'sky',
+      x: 40,
+      y: 100,
+      pinned: false,
+      updatedAt: 1,
+    }]);
+    useBoard.setState((state) => ({
+      theme: { ...state.theme, effectsSound: true },
+    }));
+    const pitchRamps = [];
+    const oscillator = {
+      type: '',
+      frequency: {
+        setValueAtTime: vi.fn(),
+        exponentialRampToValueAtTime: vi.fn((frequency) => pitchRamps.push(frequency)),
+      },
+      connect: vi.fn(),
+      start: vi.fn(),
+      stop: vi.fn(),
+    };
+    const air = {
+      buffer: null,
+      connect: vi.fn(),
+      start: vi.fn(),
+      addEventListener: vi.fn(),
+    };
+    const filter = {
+      type: '',
+      Q: { value: 0 },
+      frequency: {
+        setValueAtTime: vi.fn(),
+        exponentialRampToValueAtTime: vi.fn(),
+      },
+      connect: vi.fn(),
+    };
+    const gain = () => ({
+      gain: {
+        setValueAtTime: vi.fn(),
+        exponentialRampToValueAtTime: vi.fn(),
+      },
+      connect: vi.fn(),
+    });
+    const audioContext = {
+      currentTime: 0,
+      sampleRate: 48000,
+      destination: {},
+      createBuffer: vi.fn(() => ({ getChannelData: vi.fn(() => new Float32Array(23040)) })),
+      createBufferSource: vi.fn(() => air),
+      createBiquadFilter: vi.fn(() => filter),
+      createOscillator: vi.fn(() => oscillator),
+      createGain: vi.fn(gain),
+      close: vi.fn(),
+    };
+    vi.stubGlobal('AudioContext', vi.fn(() => audioContext));
+
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: /open archived notes/i }));
+    await user.click(screen.getByRole('button', { name: /restore/i }));
+
+    expect(audioContext.createBufferSource).toHaveBeenCalledOnce();
+    expect(filter).toMatchObject({ type: 'bandpass' });
+    expect(pitchRamps).toEqual([1180]);
+    expect(air.start).toHaveBeenCalledOnce();
+    expect(useBoard.getState().canvases[0].notes[0].pinned).toBe(true);
+  });
+
   it('keeps archived notes in their stable archive slots when another note is restored', async () => {
     resetBoard([
       { id: 'first', content: '# First', color: 'sun', x: 40, y: 100, pinned: false, updatedAt: 1 },
@@ -514,6 +641,102 @@ describe('sticky note editor', () => {
     await user.click(dustbin);
     expect(screen.getByRole('region', { name: /default archive canvas/i })).toBeInTheDocument();
     expect(container.querySelector('.board-hint')).not.toBeInTheDocument();
+  });
+
+  it('opens the archive over the current canvas and closes it from the modal header', async () => {
+    resetBoard([
+      { id: 'current', content: '# Current canvas note', color: 'sun', x: 40, y: 100, pinned: true, updatedAt: 1 },
+      { id: 'archived', content: '# Archived note', color: 'sky', x: 420, y: 170, pinned: false, updatedAt: 1 },
+    ]);
+    const user = userEvent.setup();
+    render(<App />);
+
+    const canvas = screen.getByRole('region', { name: 'Default canvas' });
+    await user.click(screen.getByRole('button', { name: /open archived notes/i }));
+
+    expect(canvas).toBeInTheDocument();
+    expect(within(canvas).getByRole('heading', { name: 'Current canvas note' })).toBeVisible();
+    expect(screen.getByRole('dialog', { name: 'Archive' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Archived note' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Close archive' }));
+    expect(screen.queryByRole('dialog', { name: 'Archive' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /open archived notes/i })).toHaveFocus();
+  });
+
+  it('permanently deletes an archived note while preserving the current canvas', async () => {
+    resetBoard([
+      { id: 'current', content: '# Current note', color: 'sun', x: 40, y: 100, pinned: true, updatedAt: 1 },
+      { id: 'archived', content: '# Burn this note', color: 'blush', x: 420, y: 170, pinned: false, updatedAt: 1 },
+    ]);
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: /open archived notes/i }));
+    await user.click(screen.getByRole('button', { name: /delete permanently/i }));
+
+    expect(screen.queryByRole('heading', { name: 'Burn this note' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Current note' })).toBeInTheDocument();
+    expect(useBoard.getState().canvases[0].notes).toEqual([
+      expect.objectContaining({ id: 'current' }),
+    ]);
+    expect(screen.getByText('Note permanently deleted')).toBeInTheDocument();
+    expect(document.querySelector('.burn-physics-canvas')).not.toBeInTheDocument();
+  });
+
+  it('plays a filtered poof before permanently deleting when effects sound is enabled', async () => {
+    resetBoard([{
+      id: 'archived',
+      content: '# Burn this note',
+      color: 'blush',
+      x: 40,
+      y: 100,
+      pinned: false,
+      updatedAt: 1,
+    }]);
+    useBoard.setState((state) => ({
+      theme: { ...state.theme, effectsSound: true },
+    }));
+    const source = {
+      buffer: null,
+      connect: vi.fn(),
+      start: vi.fn(),
+      addEventListener: vi.fn(),
+    };
+    const filter = {
+      type: '',
+      frequency: {
+        setValueAtTime: vi.fn(),
+        exponentialRampToValueAtTime: vi.fn(),
+      },
+      connect: vi.fn(),
+    };
+    const audioContext = {
+      currentTime: 0,
+      sampleRate: 48000,
+      destination: {},
+      createBuffer: vi.fn(() => ({ getChannelData: vi.fn(() => new Float32Array(8640)) })),
+      createBufferSource: vi.fn(() => source),
+      createBiquadFilter: vi.fn(() => filter),
+      createGain: vi.fn(() => ({
+        gain: {
+          setValueAtTime: vi.fn(),
+          exponentialRampToValueAtTime: vi.fn(),
+        },
+        connect: vi.fn(),
+      })),
+      close: vi.fn(),
+    };
+    vi.stubGlobal('AudioContext', vi.fn(() => audioContext));
+
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: /open archived notes/i }));
+    await user.click(screen.getByRole('button', { name: /delete permanently/i }));
+
+    expect(filter).toMatchObject({ type: 'lowpass' });
+    expect(filter.frequency.exponentialRampToValueAtTime).toHaveBeenCalledWith(180, 0.18);
+    expect(source.start).toHaveBeenCalledOnce();
+    expect(useBoard.getState().canvases[0].notes).toHaveLength(0);
   });
 
   it('persists a chosen accent color and exposes canvases as selectable tabs', async () => {
