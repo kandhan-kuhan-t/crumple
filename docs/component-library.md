@@ -33,8 +33,9 @@ Current stories live in `src/stories/` and cover:
 - sticky-note colors and interaction states;
 - empty canvas and assembled workspace examples.
 
-The paintbrush menu owns color, sticky-note style, and optional effects
-preferences. Its **Note style** submenu exposes the same shared style catalog
+The paintbrush menu owns the selected canvas's background, color, sticky-note
+style, typography, and optional effects preferences. Its **Note style** submenu
+exposes the same shared style catalog
 used by Storybook, grouped into the catalog's ten visual categories, with
 **Classic** directly available as the default and fallback. Hovering or
 keyboard-focusing a style previews it on the board without persistence;

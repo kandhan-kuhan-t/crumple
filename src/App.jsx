@@ -33,12 +33,13 @@ import {
   removeBlockSource,
   replaceBlockSource,
 } from './markdownEditing';
-import { useBoard } from './store';
+import { DEFAULT_THEME, useBoard } from './store';
 import { Dustbin } from './Dustbin';
 import {
   NOTE_TREATMENT_GROUPS,
   NOTE_TREATMENTS,
   noteAnimationTreatment,
+  noteTreatmentSupportsTransparent,
   noteTreatment as resolveNoteTreatment,
 } from './noteTreatments';
 
@@ -48,6 +49,7 @@ const COLORS = [
   { id: 'sky', label: 'Blue' },
   { id: 'mint', label: 'Green' },
   { id: 'lilac', label: 'Purple' },
+  { id: 'transparent', label: 'Transparent' },
 ];
 
 const THEMES = {
@@ -74,6 +76,22 @@ const ARCHIVE_SPEEDS = [
   { id: 'relaxed', label: 'Relaxed', multiplier: 0.72 },
   { id: 'standard', label: 'Standard', multiplier: 1 },
   { id: 'swift', label: 'Swift', multiplier: 3 },
+];
+
+const BACKGROUNDS = [
+  { id: 'classic', label: 'Classic' },
+  { id: 'cork-board', label: 'Cork board' },
+  { id: 'linen-board', label: 'Linen board' },
+  { id: 'grid-paper', label: 'Grid paper' },
+  { id: 'green-board', label: 'Green board' },
+];
+
+const FONTS = [
+  { id: 'dm-sans', label: 'DM Sans', stack: "'DM Sans', ui-sans-serif, system-ui, sans-serif" },
+  { id: 'inter', label: 'Inter', stack: "Inter, ui-sans-serif, system-ui, sans-serif" },
+  { id: 'space-grotesk', label: 'Space Grotesk', stack: "'Space Grotesk', ui-sans-serif, system-ui, sans-serif" },
+  { id: 'playfair-display', label: 'Playfair Display', stack: "'Playfair Display', Georgia, serif" },
+  { id: 'lora', label: 'Lora', stack: "Lora, Georgia, serif" },
 ];
 
 function playPaperCrumple() {
@@ -370,12 +388,11 @@ function usePersist() {
   const save = useBoard((state) => state.save);
   const canvases = useBoard((state) => state.canvases);
   const selectedCanvas = useBoard((state) => state.selectedCanvas);
-  const theme = useBoard((state) => state.theme);
 
   useEffect(() => {
     const timeout = window.setTimeout(save, 160);
     return () => window.clearTimeout(timeout);
-  }, [canvases, selectedCanvas, theme, save]);
+  }, [canvases, selectedCanvas, save]);
 
   useEffect(() => {
     const flush = () => save();
@@ -1104,7 +1121,9 @@ function Note({ note, treatment, editing, onArchive, onEdit, onFinish }) {
             </DropdownMenu.Trigger>
             <DropdownMenu.Portal>
               <DropdownMenu.Content className="menu color-menu" sideOffset={6}>
-                {COLORS.map((color) => (
+                {COLORS.filter((color) => (
+                  color.id !== 'transparent' || noteTreatmentSupportsTransparent(treatment)
+                )).map((color) => (
                   <DropdownMenu.Item
                     key={color.id}
                     className="menu-item"
@@ -1191,11 +1210,11 @@ export function App() {
     restoreNote,
     deleteNote,
     selectCanvas,
-    theme,
     updateTheme,
     save,
   } = useBoard();
   const canvas = canvases.find((item) => item.id === selectedCanvas) ?? canvases[0];
+  const theme = { ...DEFAULT_THEME, ...canvas.theme };
   const [showArchive, setShowArchive] = useState(false);
   const [archiveLayout, setArchiveLayout] = useState({ slots: {}, columns: 1 });
   const [editingNoteId, setEditingNoteId] = useState(null);
@@ -1212,6 +1231,8 @@ export function App() {
   const [previewNoteTreatment, setPreviewNoteTreatment] = useState(null);
   const palette = THEMES[theme.mode];
   const accent = ACCENTS.find((item) => item.id === theme.accent) ?? ACCENTS[0];
+  const background = BACKGROUNDS.find((item) => item.id === theme.background) ?? BACKGROUNDS[0];
+  const font = FONTS.find((item) => item.id === theme.font) ?? FONTS[0];
   const archiveSpeed = ARCHIVE_SPEEDS.find((item) => item.id === theme.archiveSpeed) ?? ARCHIVE_SPEEDS[1];
   const selectedNoteTreatment = resolveNoteTreatment(theme.noteTreatment);
   const visibleNoteTreatment = resolveNoteTreatment(previewNoteTreatment ?? selectedNoteTreatment.id);
@@ -1224,8 +1245,9 @@ export function App() {
       '--accent-strong': accent.strong,
       '--accent-soft': accent.soft,
       '--accent-contrast': accent.contrast,
+      '--app-font': font.stack,
     }),
-    [accent, palette],
+    [accent, font, palette],
   );
   const visibleNotes = canvas.notes.filter((note) => note.pinned);
   const archivedNotes = canvas.notes.filter((note) => !note.pinned);
@@ -1237,7 +1259,17 @@ export function App() {
 
   const createNote = (point = { x: 160, y: 130 }) => {
     if (showArchive) return;
-    const id = addNote(point);
+    const renderedNotes = [...document.querySelectorAll('.board > .note')];
+    const occupiedNotes = visibleNotes.map((note, index) => ({
+      ...note,
+      width: renderedNotes[index]?.offsetWidth || 300,
+      height: renderedNotes[index]?.offsetHeight || 210,
+    }));
+    const id = addNote(
+      point,
+      { width: window.innerWidth, height: window.innerHeight },
+      occupiedNotes,
+    );
     setEditingNoteId(id);
   };
 
@@ -1395,7 +1427,10 @@ export function App() {
 
   return (
     <main className="app" style={css}>
-      <header ref={topbarRef} className="topbar">
+      <header
+        ref={topbarRef}
+        className={`topbar board-background-${background.id}`}
+      >
         <div className="brand">
           <span className="brand-mark" aria-hidden="true"><Pin size={16} fill="currentColor" /></span>
           <span>stickstick</span>
@@ -1495,6 +1530,49 @@ export function App() {
                 </DropdownMenu.Sub>
                 <DropdownMenu.Sub>
                   <DropdownMenu.SubTrigger className="menu-item">
+                    Background
+                    <span className="menu-value">{background.label}</span>
+                    <ChevronRight size={14} />
+                  </DropdownMenu.SubTrigger>
+                  <DropdownMenu.Portal>
+                    <DropdownMenu.SubContent className="menu" sideOffset={6} alignOffset={-5}>
+                      {BACKGROUNDS.map((item) => (
+                        <DropdownMenu.Item
+                          key={item.id}
+                          className="menu-item"
+                          onSelect={() => updateTheme({ background: item.id })}
+                        >
+                          <span className={`background-swatch background-swatch--${item.id}`} aria-hidden="true" />
+                          {item.label}
+                          {background.id === item.id && <Check size={14} />}
+                        </DropdownMenu.Item>
+                      ))}
+                    </DropdownMenu.SubContent>
+                  </DropdownMenu.Portal>
+                </DropdownMenu.Sub>
+                <DropdownMenu.Sub>
+                  <DropdownMenu.SubTrigger className="menu-item">
+                    Typography
+                    <span className="menu-value">{font.label}</span>
+                    <ChevronRight size={14} />
+                  </DropdownMenu.SubTrigger>
+                  <DropdownMenu.Portal>
+                    <DropdownMenu.SubContent className="menu" sideOffset={6} alignOffset={-5}>
+                      {FONTS.map((item) => (
+                        <DropdownMenu.Item
+                          key={item.id}
+                          className="menu-item"
+                          onSelect={() => updateTheme({ font: item.id })}
+                        >
+                          {item.label}
+                          {font.id === item.id && <Check size={14} />}
+                        </DropdownMenu.Item>
+                      ))}
+                    </DropdownMenu.SubContent>
+                  </DropdownMenu.Portal>
+                </DropdownMenu.Sub>
+                <DropdownMenu.Sub>
+                  <DropdownMenu.SubTrigger className="menu-item">
                     Note style
                     <span className="menu-value">{selectedNoteTreatment.label}</span>
                     <ChevronRight size={14} />
@@ -1572,7 +1650,7 @@ export function App() {
       </header>
 
       <section
-        className="board"
+        className={`board board-background-${background.id}`}
         aria-label={`${canvas.name} canvas`}
         onClick={(event) => {
           if (event.target === event.currentTarget) setEditingNoteId(null);

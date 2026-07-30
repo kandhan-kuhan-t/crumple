@@ -42,9 +42,8 @@ const resetBoard = (notes = [{
 }]) => {
   localStorage.clear();
   useBoard.setState({
-    canvases: [{ id: 'default', name: 'Default', notes }],
+    canvases: [{ id: 'default', name: 'Default', notes, theme: { ...DEFAULT_THEME } }],
     selectedCanvas: 'default',
-    theme: DEFAULT_THEME,
   });
 };
 
@@ -473,6 +472,13 @@ describe('sticky note editor', () => {
     expect(screen.getByRole('textbox')).toHaveValue('# Untitled note');
     expect(screen.getByText('Start writing…')).toBeInTheDocument();
     expect(useBoard.getState().canvases[0].notes).toHaveLength(2);
+    const [existing, created] = useBoard.getState().canvases[0].notes;
+    expect(
+      created.x + 300 + 24 <= existing.x
+      || existing.x + 300 + 24 <= created.x
+      || created.y + 210 + 24 <= existing.y
+      || existing.y + 210 + 24 <= created.y,
+    ).toBe(true);
   });
 
   it('archives and restores rendered Markdown without exposing an editor', async () => {
@@ -492,7 +498,10 @@ describe('sticky note editor', () => {
 
   it('plays a filtered paper crumple when archiving with sound effects enabled', async () => {
     useBoard.setState((state) => ({
-      theme: { ...state.theme, effectsSound: true },
+      canvases: state.canvases.map((canvas) => ({
+        ...canvas,
+        theme: { ...canvas.theme, effectsSound: true },
+      })),
     }));
     const paper = {
       buffer: null,
@@ -549,7 +558,10 @@ describe('sticky note editor', () => {
       updatedAt: 1,
     }]);
     useBoard.setState((state) => ({
-      theme: { ...state.theme, effectsSound: true },
+      canvases: state.canvases.map((canvas) => ({
+        ...canvas,
+        theme: { ...canvas.theme, effectsSound: true },
+      })),
     }));
     const pitchRamps = [];
     const oscillator = {
@@ -694,7 +706,10 @@ describe('sticky note editor', () => {
       updatedAt: 1,
     }]);
     useBoard.setState((state) => ({
-      theme: { ...state.theme, effectsSound: true },
+      canvases: state.canvases.map((canvas) => ({
+        ...canvas,
+        theme: { ...canvas.theme, effectsSound: true },
+      })),
     }));
     const source = {
       buffer: null,
@@ -744,8 +759,40 @@ describe('sticky note editor', () => {
     render(<App />);
     await user.click(screen.getByRole('button', { name: /choose accent color/i }));
     await user.click(screen.getByRole('menuitem', { name: /coral/i }));
-    expect(useBoard.getState().theme.accent).toBe('coral');
+    expect(useBoard.getState().canvases[0].theme.accent).toBe('coral');
     expect(screen.getByRole('button', { name: 'Default' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('applies and persists a board background selected from theming', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    expect(document.querySelector('.board')).toHaveClass('board-background-classic');
+    await user.click(screen.getByRole('button', { name: /choose accent color/i }));
+    const backgroundMenu = screen.getByRole('menuitem', { name: /background classic/i });
+    backgroundMenu.focus();
+    await user.keyboard('{ArrowRight}');
+    await user.click(screen.getByRole('menuitem', { name: 'Cork board' }));
+
+    expect(document.querySelector('.board')).toHaveClass('board-background-cork-board');
+    expect(document.querySelector('.topbar')).toHaveClass('board-background-cork-board');
+    expect(useBoard.getState().canvases[0].theme.background).toBe('cork-board');
+    await waitFor(() => {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      expect(saved.canvases[0].theme.background).toBe('cork-board');
+    });
+  });
+
+  it('falls back to the classic background for an unknown saved preference', () => {
+    useBoard.setState((state) => ({
+      canvases: state.canvases.map((canvas) => ({
+        ...canvas,
+        theme: { ...canvas.theme, background: 'unknown-background' },
+      })),
+    }));
+    render(<App />);
+
+    expect(document.querySelector('.board')).toHaveClass('board-background-classic');
   });
 
   it('applies and persists a sticky-note treatment selected from theming', async () => {
@@ -765,18 +812,21 @@ describe('sticky note editor', () => {
     await user.hover(liquidGlass);
 
     expect(note).toHaveClass('note-treatment-liquid-glass');
-    expect(useBoard.getState().theme.noteTreatment).toBe('classic');
+    expect(useBoard.getState().canvases[0].theme.noteTreatment).toBe('classic');
     await user.click(liquidGlass);
-    expect(useBoard.getState().theme.noteTreatment).toBe('liquid-glass');
+    expect(useBoard.getState().canvases[0].theme.noteTreatment).toBe('liquid-glass');
     await waitFor(() => {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      expect(saved.theme.noteTreatment).toBe('liquid-glass');
+      expect(saved.canvases[0].theme.noteTreatment).toBe('liquid-glass');
     });
   });
 
   it('lets treatment families translate every note color into their own surface palette', async () => {
     useBoard.setState((state) => ({
-      theme: { ...state.theme, noteTreatment: 'candy-gummy' },
+      canvases: state.canvases.map((canvas) => ({
+        ...canvas,
+        theme: { ...canvas.theme, noteTreatment: 'candy-gummy' },
+      })),
     }));
     const user = userEvent.setup();
     render(<App />);
@@ -789,6 +839,47 @@ describe('sticky note editor', () => {
     expect(useBoard.getState().canvases[0].notes[0].color).toBe('sky');
   });
 
+  it('keeps the yellow surface when Bubblegum styling is selected', () => {
+    useBoard.setState((state) => ({
+      canvases: state.canvases.map((canvas) => ({
+        ...canvas,
+        theme: { ...canvas.theme, noteTreatment: 'bubblegum' },
+      })),
+    }));
+    render(<App />);
+
+    const note = screen.getByRole('group', { name: /sticky note: project plan/i });
+    expect(note).toHaveClass('note-treatment-bubblegum');
+    expect(note).toHaveStyle({ '--note-surface': '#ffec99' });
+  });
+
+  it('keeps the yellow surface when Classic styling is selected', () => {
+    render(<App />);
+
+    const note = screen.getByRole('group', { name: /sticky note: project plan/i });
+    expect(note).toHaveClass('note-treatment-classic');
+    expect(note).toHaveStyle({ '--note-surface': '#ffec99' });
+  });
+
+  it('offers a transparent color for glass treatments', async () => {
+    useBoard.setState((state) => ({
+      canvases: state.canvases.map((canvas) => ({
+        ...canvas,
+        theme: { ...canvas.theme, noteTreatment: 'clear-glass' },
+      })),
+    }));
+    const user = userEvent.setup();
+    render(<App />);
+
+    const note = screen.getByRole('group', { name: /sticky note: project plan/i });
+    await user.click(within(note).getByRole('button', { name: /change note color/i }));
+    await user.click(screen.getByRole('menuitem', { name: 'Transparent' }));
+
+    expect(note).toHaveClass('note-transparent');
+    expect(note).toHaveStyle({ '--note-surface': '#ffffff00' });
+    expect(useBoard.getState().canvases[0].notes[0].color).toBe('transparent');
+  });
+
   it('persists the selected archive animation speed', async () => {
     const user = userEvent.setup();
     render(<App />);
@@ -797,6 +888,25 @@ describe('sticky note editor', () => {
     speedMenu.focus();
     await user.keyboard('{ArrowRight}');
     await user.click(screen.getByRole('menuitem', { name: 'Swift' }));
-    expect(useBoard.getState().theme.archiveSpeed).toBe('swift');
+    expect(useBoard.getState().canvases[0].theme.archiveSpeed).toBe('swift');
+  });
+
+  it('applies and persists a font selected from theming', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const note = screen.getByRole('group', { name: /sticky note: project plan/i });
+
+    await user.click(screen.getByRole('button', { name: /choose accent color/i }));
+    const typographyMenu = screen.getByRole('menuitem', { name: /typography dm sans/i });
+    typographyMenu.focus();
+    await user.keyboard('{ArrowRight}');
+    await user.click(screen.getByRole('menuitem', { name: 'Playfair Display' }));
+
+    expect(note.closest('main')).toHaveStyle({ '--app-font': "'Playfair Display', Georgia, serif" });
+    expect(useBoard.getState().canvases[0].theme.font).toBe('playfair-display');
+    await waitFor(() => {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      expect(saved.canvases[0].theme.font).toBe('playfair-display');
+    });
   });
 });

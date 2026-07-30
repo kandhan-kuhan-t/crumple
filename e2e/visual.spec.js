@@ -30,9 +30,9 @@ const boardState = {
       pinned: true,
       updatedAt: 1,
     }],
+    theme: { mode: 'light' },
   }],
   selectedCanvas: 'default',
-  theme: { mode: 'light' },
 };
 
 const screenshotPath = (name) => path.resolve('docs/screenshots', name);
@@ -54,6 +54,50 @@ test('rendered note baseline', async ({ page }) => {
   await page.screenshot({ path: screenshotPath('note-rendered-desktop.png'), fullPage: true });
 });
 
+test('new notes use the nearest open space instead of covering an existing note', async ({ page }) => {
+  const existing = page.getByRole('group', { name: /sticky note: product direction/i });
+  const existingBox = await existing.boundingBox();
+
+  await page.getByRole('button', { name: 'New note' }).click();
+
+  const created = page.getByRole('group', { name: /sticky note: untitled note/i });
+  await expect(created.getByRole('textbox', { name: 'Edit Markdown block' })).toBeFocused();
+  const createdBox = await created.boundingBox();
+  const gap = 24;
+  expect(
+    createdBox.x + createdBox.width + gap <= existingBox.x
+    || existingBox.x + existingBox.width + gap <= createdBox.x
+    || createdBox.y + createdBox.height + gap <= existingBox.y
+    || existingBox.y + existingBox.height + gap <= createdBox.y,
+  ).toBe(true);
+});
+
+for (const background of [
+  { id: 'cork-board', label: 'Cork board' },
+  { id: 'linen-board', label: 'Linen board' },
+  { id: 'grid-paper', label: 'Grid paper' },
+  { id: 'green-board', label: 'Green board' },
+]) {
+  test(`${background.label} background is configurable and persists`, async ({ page }) => {
+    await page.getByRole('button', { name: 'Choose accent color' }).click();
+    const backgroundMenu = page.getByRole('menuitem', { name: /Background Classic/ });
+    await backgroundMenu.focus();
+    await backgroundMenu.press('ArrowRight');
+    await page.getByRole('menuitem', { name: background.label, exact: true }).click();
+
+    const board = page.locator('.board');
+    await expect(board).toHaveClass(new RegExp(`board-background-${background.id}`));
+    await expect.poll(async () => page.evaluate((key) => (
+      JSON.parse(window.localStorage.getItem(key)).canvases[0].theme.background
+    ), STORAGE_KEY)).toBe(background.id);
+    await expect(page).toHaveScreenshot(`board-background-${background.id}.png`);
+    await page.screenshot({
+      path: screenshotPath(`board-background-${background.id}-desktop.png`),
+      fullPage: true,
+    });
+  });
+}
+
 test('sticky-note style can be selected from theming', async ({ page }) => {
   const appearanceButton = page.getByRole('button', { name: 'Choose accent color' });
   await appearanceButton.click();
@@ -69,7 +113,7 @@ test('sticky-note style can be selected from theming', async ({ page }) => {
   const note = page.locator('.board .note');
   await expect(note).toHaveClass(/note-treatment-liquid-glass/);
   await expect.poll(async () => page.evaluate((key) => (
-    JSON.parse(window.localStorage.getItem(key)).theme.noteTreatment
+    JSON.parse(window.localStorage.getItem(key)).canvases[0].theme.noteTreatment
   ), STORAGE_KEY)).not.toBe('liquid-glass');
   await expect(page).toHaveScreenshot('note-treatment-submenus.png');
   await page.screenshot({
@@ -80,7 +124,7 @@ test('sticky-note style can be selected from theming', async ({ page }) => {
 
   await expect(note).toHaveClass(/note-treatment-liquid-glass/);
   await expect.poll(async () => page.evaluate((key) => (
-    JSON.parse(window.localStorage.getItem(key)).theme.noteTreatment
+    JSON.parse(window.localStorage.getItem(key)).canvases[0].theme.noteTreatment
   ), STORAGE_KEY)).toBe('liquid-glass');
   await expect(note).toHaveScreenshot('note-treatment-liquid-glass.png');
   await page.screenshot({
@@ -197,7 +241,7 @@ test('physical effects capture the selected sticky-note material family', async 
   const note = page.getByRole('group', { name: /sticky note: product direction/i });
   await expect(note).toHaveClass(/note-treatment-liquid-glass/);
   await expect.poll(async () => page.evaluate((key) => (
-    JSON.parse(window.localStorage.getItem(key)).theme.noteTreatment
+    JSON.parse(window.localStorage.getItem(key)).canvases[0].theme.noteTreatment
   ), STORAGE_KEY)).toBe('liquid-glass');
   await note.getByRole('button', { name: 'Archive note' }).click();
   const archiveFlight = page.locator('.archive-physics-canvas');
@@ -275,8 +319,8 @@ test('permanently deleted archived notes burn away and leave the canvas intact',
   await page.addInitScript(() => { window.__STICKSTICK_BURN_SEED__ = 'visual-burn'; });
   const archivedState = structuredClone(boardState);
   archivedState.canvases[0].notes[0].pinned = false;
-  archivedState.theme = {
-    ...archivedState.theme,
+  archivedState.canvases[0].theme = {
+    ...archivedState.canvases[0].theme,
     noteTreatment: 'candy-gummy',
   };
   await page.addInitScript(
@@ -384,8 +428,25 @@ test('archive animation speed is configurable and persists', async ({ page }) =>
 
   await expect.poll(async () => page.evaluate((key) => {
     const saved = JSON.parse(window.localStorage.getItem(key));
-    return saved.theme.archiveSpeed;
+    return saved.canvases[0].theme.archiveSpeed;
   }, STORAGE_KEY)).toBe('relaxed');
+});
+
+test('typography is configurable and persists', async ({ page }) => {
+  await page.getByRole('button', { name: 'Choose accent color' }).click();
+  const typography = page.getByRole('menuitem', { name: /Typography DM Sans/ });
+  await typography.focus();
+  await typography.press('ArrowRight');
+  await page.getByRole('menuitem', { name: 'Playfair Display' }).click();
+
+  const note = page.getByRole('group', { name: /sticky note: product direction/i });
+  await expect(note).toHaveCSS('font-family', /Playfair Display/);
+  await expect.poll(async () => page.evaluate((key) => {
+    const saved = JSON.parse(window.localStorage.getItem(key));
+    return saved.canvases[0].theme.font;
+  }, STORAGE_KEY)).toBe('playfair-display');
+  await expect(note).toHaveScreenshot('note-playfair-display.png');
+  await page.screenshot({ path: screenshotPath('note-playfair-display-desktop.png'), fullPage: true });
 });
 
 test('dropdown items show a visible keyboard focus treatment', async ({ page }) => {

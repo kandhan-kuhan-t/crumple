@@ -14,9 +14,9 @@ const reset = () => {
       id: 'default',
       name: 'Default',
       notes: [{ id: 'a', content: '# A', color: 'sun', x: 20, y: 90, pinned: true, updatedAt: 1 }],
+      theme: { ...DEFAULT_THEME },
     }],
     selectedCanvas: 'default',
-    theme: DEFAULT_THEME,
   });
 };
 
@@ -38,6 +38,20 @@ describe('Markdown note store', () => {
     vi.spyOn(globalThis.crypto, 'randomUUID').mockReturnValue('new-note');
     expect(useBoard.getState().addNote({ x: 100, y: 120 })).toBe('new-note');
     expect(useBoard.getState().canvases[0].notes.at(-1).id).toBe('new-note');
+  });
+
+  it('places a new note in the nearest available space instead of overlapping a pinned note', () => {
+    vi.spyOn(globalThis.crypto, 'randomUUID').mockReturnValue('new-note');
+    useBoard.getState().addNote(
+      { x: 20, y: 90 },
+      { width: 1024, height: 768 },
+    );
+
+    expect(useBoard.getState().canvases[0].notes.at(-1)).toMatchObject({
+      id: 'new-note',
+      x: 20,
+      y: 324,
+    });
   });
 
   it('updates only the selected note and accepts empty Markdown', () => {
@@ -74,10 +88,46 @@ describe('Markdown note store', () => {
     useBoard.getState().save();
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     expect(saved.canvases[0].notes[0].content).toBe(exact);
-    expect(saved.theme.archiveSpeed).toBe('standard');
-    expect(saved.theme.noteTreatment).toBe('classic');
+    expect(saved.canvases[0].theme.archiveSpeed).toBe('standard');
+    expect(saved.canvases[0].theme.background).toBe('classic');
+    expect(saved.canvases[0].theme.font).toBe('dm-sans');
+    expect(saved.canvases[0].theme.noteTreatment).toBe('classic');
     expect(saved).not.toHaveProperty('editing');
     expect(saved).not.toHaveProperty('draft');
+  });
+
+  it('keeps theme choices isolated to the selected canvas', () => {
+    useBoard.setState((state) => ({
+      canvases: [
+        state.canvases[0],
+        { id: 'second', name: 'Second', notes: [], theme: { ...DEFAULT_THEME } },
+      ],
+    }));
+
+    useBoard.getState().updateTheme({
+      mode: 'dark',
+      accent: 'forest',
+      background: 'green-board',
+      font: 'lora',
+      noteTreatment: 'candy-gummy',
+      effectsSound: true,
+      archiveSpeed: 'swift',
+    });
+    useBoard.getState().selectCanvas('second');
+
+    expect(useBoard.getState().canvases[0].theme).toMatchObject({
+      background: 'green-board',
+      accent: 'forest',
+      mode: 'dark',
+      font: 'lora',
+      noteTreatment: 'candy-gummy',
+      effectsSound: true,
+      archiveSpeed: 'swift',
+    });
+    expect(useBoard.getState().canvases[1].theme).toMatchObject({
+      background: 'classic',
+      accent: 'indigo',
+    });
   });
 
   it('keeps compact per-note versions and walks backward and forward through them', () => {

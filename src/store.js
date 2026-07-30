@@ -8,6 +8,8 @@ const uid = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.ran
 export const DEFAULT_THEME = {
   mode: 'light',
   accent: 'indigo',
+  background: 'classic',
+  font: 'dm-sans',
   noteTreatment: 'classic',
   effectsSound: false,
   archiveSpeed: 'standard',
@@ -38,6 +40,82 @@ export const noteAt = (point, id = uid()) => ({
   updatedAt: Date.now(),
   history: { undo: [], redo: [] },
 });
+
+const NOTE_PLACEMENT = {
+  width: 300,
+  height: 210,
+  gap: 24,
+  stepX: 324,
+  stepY: 234,
+};
+
+const placementCandidates = (point, bounds) => {
+  const minX = 16;
+  const minY = 84;
+  const maxX = Math.max(minX, (bounds?.width ?? Infinity) - 320);
+  const maxY = Math.max(minY, (bounds?.height ?? Infinity) - 180);
+  const clamp = ({ x, y }) => ({
+    x: Math.min(maxX, Math.max(minX, x)),
+    y: Math.min(maxY, Math.max(minY, y)),
+  });
+  const candidates = [];
+  const seen = new Set();
+  const add = (candidate) => {
+    const clamped = clamp(candidate);
+    const key = `${clamped.x}:${clamped.y}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      candidates.push(clamped);
+    }
+  };
+
+  add(point);
+  for (let ring = 1; ring <= 12; ring += 1) {
+    for (let y = -ring; y <= ring; y += 1) {
+      for (let x = -ring; x <= ring; x += 1) {
+        if (Math.max(Math.abs(x), Math.abs(y)) !== ring) continue;
+        add({
+          x: point.x + x * NOTE_PLACEMENT.stepX,
+          y: point.y + y * NOTE_PLACEMENT.stepY,
+        });
+      }
+    }
+  }
+  return candidates.sort((a, b) => (
+    ((a.x - point.x) ** 2 + (a.y - point.y) ** 2)
+    - ((b.x - point.x) ** 2 + (b.y - point.y) ** 2)
+  ));
+};
+
+const overlapArea = (candidate, note) => {
+  const width = Math.min(
+    candidate.x + NOTE_PLACEMENT.width + NOTE_PLACEMENT.gap,
+    note.x + (note.width ?? NOTE_PLACEMENT.width) + NOTE_PLACEMENT.gap,
+  ) - Math.max(candidate.x, note.x);
+  const height = Math.min(
+    candidate.y + NOTE_PLACEMENT.height + NOTE_PLACEMENT.gap,
+    note.y + (note.height ?? NOTE_PLACEMENT.height) + NOTE_PLACEMENT.gap,
+  ) - Math.max(candidate.y, note.y);
+  return Math.max(0, width) * Math.max(0, height);
+};
+
+const availableNotePoint = (point, notes, bounds) => {
+  const candidates = placementCandidates(point, bounds);
+  let best = candidates[0];
+  let leastOverlap = Infinity;
+
+  for (const candidate of candidates) {
+    const overlap = notes
+      .filter((note) => note.pinned)
+      .reduce((total, note) => total + overlapArea(candidate, note), 0);
+    if (overlap === 0) return candidate;
+    if (overlap < leastOverlap) {
+      best = candidate;
+      leastOverlap = overlap;
+    }
+  }
+  return best;
+};
 
 const noteHistory = (note) => ({
   undo: Array.isArray(note.history?.undo) ? note.history.undo : [],
@@ -84,20 +162,33 @@ const hydrate = () => {
 };
 
 const hydrated = hydrate();
+const withCanvasThemes = (state) => {
+  const legacyTheme = { ...DEFAULT_THEME, ...state.theme };
+  return {
+    canvases: state.canvases.map((canvas) => ({
+      ...canvas,
+      theme: { ...legacyTheme, ...canvas.theme },
+    })),
+    selectedCanvas: state.selectedCanvas,
+  };
+};
+
 const initial = hydrated
-  ? { ...hydrated, theme: { ...DEFAULT_THEME, ...hydrated.theme } }
-  : { canvases: [starter], selectedCanvas: 'default', theme: DEFAULT_THEME };
+  ? withCanvasThemes(hydrated)
+  : withCanvasThemes({ canvases: [starter], selectedCanvas: 'default' });
 
 export const useBoard = create((set, get) => ({
   ...initial,
   save: () => {
-    const { canvases, selectedCanvas, theme } = get();
+    const { canvases, selectedCanvas } = get();
     if (typeof localStorage?.setItem === 'function') {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ canvases, selectedCanvas, theme }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ canvases, selectedCanvas }));
     }
   },
-  addNote: (point) => {
-    const note = noteAt(point);
+  addNote: (point, bounds, occupiedNotes) => {
+    const selectedNotes = get().canvases
+      .find((canvas) => canvas.id === get().selectedCanvas)?.notes ?? [];
+    const note = noteAt(availableNotePoint(point, occupiedNotes ?? selectedNotes, bounds));
     set((state) => ({
       canvases: state.canvases.map((canvas) => (
         canvas.id === state.selectedCanvas ? { ...canvas, notes: [...canvas.notes, note] } : canvas
@@ -221,9 +312,20 @@ export const useBoard = create((set, get) => ({
     )),
   })),
   addCanvas: (name) => {
-    const canvas = { id: uid(), name: name.trim() || 'Untitled canvas', notes: [] };
+    const canvas = {
+      id: uid(),
+      name: name.trim() || 'Untitled canvas',
+      notes: [],
+      theme: { ...DEFAULT_THEME },
+    };
     set((state) => ({ canvases: [...state.canvases, canvas], selectedCanvas: canvas.id }));
   },
   selectCanvas: (id) => set({ selectedCanvas: id }),
-  updateTheme: (patch) => set((state) => ({ theme: { ...state.theme, ...patch } })),
+  updateTheme: (patch) => set((state) => ({
+    canvases: state.canvases.map((canvas) => (
+      canvas.id === state.selectedCanvas
+        ? { ...canvas, theme: { ...DEFAULT_THEME, ...canvas.theme, ...patch } }
+        : canvas
+    )),
+  })),
 }));

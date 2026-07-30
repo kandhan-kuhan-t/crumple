@@ -29,14 +29,16 @@ const storyBoard = {
         history: { undo: [], redo: [] },
       },
     ],
+    theme: { ...DEFAULT_THEME, accent: 'indigo' },
   }],
   selectedCanvas: 'default',
-  theme: { ...DEFAULT_THEME, accent: 'indigo' },
 };
 
-function SeededWorkspace() {
+function SeededWorkspace({ background = 'classic' }) {
   useState(() => {
-    useBoard.setState(structuredClone(storyBoard));
+    const state = structuredClone(storyBoard);
+    state.canvases[0].theme.background = background;
+    useBoard.setState(state);
   });
   return <App />;
 }
@@ -57,4 +59,20 @@ export default meta;
 
 export const DefaultWorkspace = {
   render: () => <SeededWorkspace />,
+};
+
+export const CorkboardWorkspace = {
+  render: () => <SeededWorkspace background="cork-board" />,
+};
+
+export const LinenWorkspace = {
+  render: () => <SeededWorkspace background="linen-board" />,
+};
+
+export const GridPaperWorkspace = {
+  render: () => <SeededWorkspace background="grid-paper" />,
+};
+
+export const GreenBoardWorkspace = {
+  render: () => <SeededWorkspace background="green-board" />,
 };

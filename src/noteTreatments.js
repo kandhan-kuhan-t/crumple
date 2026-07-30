@@ -92,6 +92,13 @@ export const noteTreatment = (id) => (
   NOTE_TREATMENTS.find((treatment) => treatment.id === id) ?? NOTE_TREATMENTS[0]
 );
 
+const TRANSPARENT_TREATMENTS = new Set(['transparent-film', 'tracing-vellum']);
+
+export const noteTreatmentSupportsTransparent = (id) => {
+  const treatment = noteTreatment(id);
+  return treatment.group === 'glass' || TRANSPARENT_TREATMENTS.has(treatment.id);
+};
+
 const FAMILY_BY_GROUP = {
   original: 'paper',
   competition: 'paper',
@@ -195,6 +202,7 @@ const NOTE_SURFACES = {
   },
   glass: {
     sun: '#f8e9a899', blush: '#f8b9bd99', sky: '#a9dcf599', mint: '#b5e2c099', lilac: '#cebaf299',
+    transparent: '#ffffff00',
   },
   organic: {
     sun: '#d8bd72', blush: '#d49a82', sky: '#9ebec4', mint: '#a9c887', lilac: '#baa3c8',
@@ -206,6 +214,9 @@ const NOTE_SURFACES = {
 
 const TREATMENT_SURFACES = {
   // Preserve recognizable authored defaults; alternate colors stay family-coherent.
+  classic: NOTE_SURFACES.paper,
+  // Bubblegum's sheen is layered over the surface color, including its yellow variant.
+  bubblegum: NOTE_SURFACES.paper,
   'candy-gummy': NOTE_SURFACES.elastic,
   'crt-terminal': {
     sun: '#15202acf',
@@ -224,7 +235,9 @@ export const noteAnimationTreatment = (id, color = 'sun') => {
     id: treatment.id,
     label: treatment.label,
     ...ANIMATION_FAMILIES[family],
-    surface: surfaces[color] ?? surfaces.sun,
+    surface: color === 'transparent' && noteTreatmentSupportsTransparent(treatment.id)
+      ? '#ffffff00'
+      : surfaces[color] ?? surfaces.sun,
     surfaceOverride: color !== 'sun' || Boolean(TREATMENT_SURFACES[treatment.id]),
   };
 };

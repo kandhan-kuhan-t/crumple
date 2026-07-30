@@ -3,6 +3,7 @@ import {
   ANIMATION_FAMILIES,
   NOTE_TREATMENTS,
   noteAnimationTreatment,
+  noteTreatmentSupportsTransparent,
 } from './noteTreatments';
 
 describe('sticky-note animation treatments', () => {
@@ -38,6 +39,30 @@ describe('sticky-note animation treatments', () => {
     expect(noteAnimationTreatment('candy-gummy', 'sky').surface).toBe('#83cef5');
     expect(noteAnimationTreatment('candy-gummy', 'sun').surface)
       .not.toBe(noteAnimationTreatment('candy-gummy', 'sky').surface);
+  });
+
+  it('provides Bubblegum a surface color for yellow notes', () => {
+    expect(noteAnimationTreatment('bubblegum', 'sun')).toMatchObject({
+      surface: '#ffec99',
+      surfaceOverride: true,
+    });
+  });
+
+  it('provides Classic a surface color for yellow notes', () => {
+    expect(noteAnimationTreatment('classic', 'sun')).toMatchObject({
+      surface: '#ffec99',
+      surfaceOverride: true,
+    });
+  });
+
+  it('only enables transparent surfaces for glass and translucent materials', () => {
+    expect(noteTreatmentSupportsTransparent('clear-glass')).toBe(true);
+    expect(noteTreatmentSupportsTransparent('transparent-film')).toBe(true);
+    expect(noteTreatmentSupportsTransparent('bubblegum')).toBe(false);
+    expect(noteAnimationTreatment('clear-glass', 'transparent')).toMatchObject({
+      surface: '#ffffff00',
+      surfaceOverride: true,
+    });
   });
 
   it('keeps a treatment-specific current surface as its default color', () => {
