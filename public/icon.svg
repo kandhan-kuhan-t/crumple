@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title>Stickstick</title>
+  <rect width="512" height="512" rx="112" fill="#171717"/>
+  <g stroke="#26231e" stroke-width="12" stroke-linejoin="round">
+    <path fill="#bce8c5" d="M118 152h230v230H118z" transform="rotate(-12 233 267)"/>
+    <path fill="#ffb8b2" d="M174 112h230v230H174z" transform="rotate(9 289 227)"/>
+    <path fill="#ffe98f" d="M136 154h240v240H136z"/>
+  </g>
+  <path d="M264 182c-21 0-37 15-37 35 0 17 10 29 23 34v37l-21 39h70l-21-39v-37c13-5 23-17 23-34 0-20-16-35-37-35Z" fill="#26231e"/>
+  <path d="M244 214c0-10 9-17 20-17s20 7 20 17c0 9-7 15-20 15s-20-6-20-15Z" fill="#ffe98f"/>
+</svg>
