@@ -1,6 +1,6 @@
 {
   "name": "crumple",
-  "version": "5.1.0",
+  "version": "1.0.0",
   "description": "A local-first canvas of Markdown-native sticky notes.",
   "type": "module",
   "scripts": {
@@ -25,9 +25,11 @@
   "license": "ISC",
   "dependencies": {
     "@radix-ui/react-dropdown-menu": "^2.1.2",
+    "@react-aria/overlays": "^3.32.1",
+    "@react-aria/tooltip": "^3.10.1",
+    "@react-stately/tooltip": "^3.6.1",
     "lucide-react": "^0.441.0",
     "react": "^18.3.1",
-    "react-aria-components": "^1.20.0",
     "react-dom": "^18.3.1",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",

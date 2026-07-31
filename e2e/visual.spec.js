@@ -474,12 +474,16 @@ test('icon buttons reveal their action name on hover and focus', async ({ page }
   const exportControl = page.getByRole('button', { name: 'Export board backup' });
 
   await exportControl.hover();
-  await expect(page.getByRole('tooltip')).toHaveText('Export board backup');
-  await page.getByRole('tooltip').screenshot({ path: screenshotPath('export-board-tooltip-desktop.png') });
+  const exportTooltip = page.getByRole('tooltip', { name: 'Export board backup' });
+  await expect(exportTooltip).toBeVisible();
+  const [exportBox, tooltipBox] = await Promise.all([exportControl.boundingBox(), exportTooltip.boundingBox()]);
+  expect(tooltipBox.x + tooltipBox.width / 2).toBeCloseTo(exportBox.x + exportBox.width / 2, 0);
+  expect(tooltipBox.y).toBeGreaterThan(exportBox.y + exportBox.height);
+  await exportTooltip.screenshot({ path: screenshotPath('export-board-tooltip-desktop.png') });
 
-  await exportControl.blur();
+  await page.mouse.move(0, 0);
   await page.getByRole('button', { name: 'Choose board backup to import' }).focus();
-  await expect(page.getByRole('tooltip')).toHaveText('Choose board backup to import');
+  await expect(page.getByRole('tooltip', { name: 'Choose board backup to import' })).toBeVisible();
 });
 
 test('archive animation speed is configurable and persists', async ({ page }) => {

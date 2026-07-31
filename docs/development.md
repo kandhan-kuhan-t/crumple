@@ -173,12 +173,12 @@ package version: 5.0.0
 Git tag: v5.0
 ```
 
-For v5.1 npm metadata, the corresponding release identifiers are:
+For v1 npm metadata, the corresponding release identifiers are:
 
 ```text
-release: v5.1
-package version: 5.1.0
-Git tag when cut: v5.1
+release: v1
+package version: 1.0.0
+Git tag when cut: v1
 ```
 
 Release notes should state user-observable changes, the exact quality gates run, and any browser checks that remain manual.

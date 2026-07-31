@@ -47,9 +47,9 @@ Two especially useful name-and-line combinations are:
 - **Here** — Put a thought somewhere before it disappears.
 - **Plonk** — Notes, wherever you put them.
 
-## Current release: v5.1
+## Current release: v1
 
-v5.1 makes presentation preferences canvas-specific and expands the board
+v1 makes presentation preferences canvas-specific and expands the board
 appearance controls. Each canvas now persists its own background, font, accent,
 note treatment, archive speed, sound preference, and light/dark mode. The board
 offers classic, cork, linen, grid-paper, and green-board backgrounds plus five
@@ -57,7 +57,7 @@ font choices. Glass and translucent note styles can use a transparent surface,
 and new notes choose the nearest available position instead of covering an
 existing pinned note.
 
-The release is identified as `5.1.0` in both npm metadata files. Its interaction
+The release is identified as `1.0.0` in both npm metadata files. Its interaction
 and visual coverage includes every new background, typography persistence,
 transparent-style eligibility, canvas theme isolation, and collision-aware note
 placement.
