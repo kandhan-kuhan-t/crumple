@@ -68,12 +68,9 @@ a:focus-visible {
 .brand-mark {
   width: 30px;
   height: 30px;
-  display: grid;
-  place-items: center;
+  display: block;
   border-radius: 8px;
-  background: var(--accent-soft);
-  color: var(--accent-strong);
-  border: 1px solid color-mix(in srgb, var(--accent) 55%, #ffffff);
+  filter: drop-shadow(0 2px 2px color-mix(in srgb, var(--accent-strong) 24%, transparent));
 }
 
 .canvas-switcher { position: relative; min-width: 0; }
@@ -680,6 +677,23 @@ a:focus-visible {
   border-color: color-mix(in srgb, var(--ink) 14%, transparent);
   background: color-mix(in srgb, var(--chrome) 82%, var(--canvas));
 }
+.archive-modal-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.delete-all-archived {
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #c8655d;
+  border-radius: 8px;
+  background: #fff2f0;
+  padding: 5px 9px;
+  color: #9b3028;
+  font-size: 12px;
+  font-weight: 700;
+}
+.delete-all-archived:hover { background: #fde3df; border-color: #a9473f; }
+.archive-delete-confirmation { display: flex; align-items: center; gap: 7px; color: #7d322d; font-size: 12px; font-weight: 700; }
+.archive-delete-confirmation .secondary-button { min-height: 34px; padding: 5px 9px; font-size: 12px; }
 
 .archived-note { position: relative; width: 100%; }
 .archived-note-actions { display: flex; align-items: center; gap: 4px; }

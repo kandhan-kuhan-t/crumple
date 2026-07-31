@@ -311,6 +311,14 @@ export const useBoard = create((set, get) => ({
         : canvas
     )),
   })),
+  deleteArchivedNotes: () => set((state) => ({
+    canvases: state.canvases.map((canvas) => (
+      canvas.id === state.selectedCanvas
+        ? { ...canvas, notes: canvas.notes.filter((note) => note.pinned) }
+        : canvas
+    )),
+  })),
+  replaceBoard: ({ canvases, selectedCanvas }) => set({ canvases, selectedCanvas }),
   addCanvas: (name) => {
     const canvas = {
       id: uid(),

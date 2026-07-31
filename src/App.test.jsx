@@ -695,6 +695,27 @@ describe('sticky note editor', () => {
     expect(document.querySelector('.burn-physics-canvas')).not.toBeInTheDocument();
   });
 
+  it('confirms before deleting all archived notes on the current canvas', async () => {
+    resetBoard([
+      { id: 'current', content: '# Current note', color: 'sun', x: 40, y: 100, pinned: true, updatedAt: 1 },
+      { id: 'archived-a', content: '# Archived A', color: 'blush', x: 420, y: 170, pinned: false, updatedAt: 1 },
+      { id: 'archived-b', content: '# Archived B', color: 'sky', x: 760, y: 170, pinned: false, updatedAt: 1 },
+    ]);
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: /open archived notes/i }));
+    await user.click(screen.getByRole('button', { name: 'Delete all' }));
+
+    expect(screen.getByRole('group', { name: 'Confirm delete all archived notes' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Archived A' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Delete all' }));
+
+    expect(screen.queryByRole('heading', { name: 'Archived A' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Archived B' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Current note' })).toBeInTheDocument();
+    expect(screen.getByText('2 archived notes permanently deleted')).toBeInTheDocument();
+  });
+
   it('plays a filtered poof before permanently deleting when effects sound is enabled', async () => {
     resetBoard([{
       id: 'archived',
@@ -781,6 +802,30 @@ describe('sticky note editor', () => {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
       expect(saved.canvases[0].theme.background).toBe('cork-board');
     });
+  });
+
+  it('imports a complete board backup, including archived notes and their theme', async () => {
+    const user = userEvent.setup();
+    const imported = {
+      selectedCanvas: 'imported',
+      canvases: [{
+        id: 'imported', name: 'Imported',
+        theme: { ...DEFAULT_THEME, accent: 'plum', background: 'green-board' },
+        notes: [{ id: 'archive', content: '# Imported archive', color: 'sky', x: 444, y: 222, pinned: false, updatedAt: 1 }],
+      }],
+    };
+    const { createBoardArchive } = await import('./boardTransfer');
+    const archive = createBoardArchive(imported);
+    const file = new File([archive], 'stickstick-backup.zip', { type: 'application/zip' });
+    Object.defineProperty(file, 'arrayBuffer', { value: async () => archive.buffer });
+    render(<App />);
+
+    await user.upload(screen.getByLabelText('Import board backup'), file);
+
+    await waitFor(() => expect(screen.getByText('Board imported')).toBeInTheDocument());
+    expect(useBoard.getState().canvases).toEqual(imported.canvases);
+    expect(useBoard.getState().selectedCanvas).toBe('imported');
+    expect(document.querySelector('.board')).toHaveClass('board-background-green-board');
   });
 
   it('falls back to the classic background for an unknown saved preference', () => {

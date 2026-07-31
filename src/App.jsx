@@ -13,6 +13,7 @@ import {
   Check,
   ChevronRight,
   CirclePlus,
+  Download,
   GripHorizontal,
   Moon,
   Paintbrush,
@@ -21,6 +22,8 @@ import {
   PinOff,
   Redo2,
   Sun,
+  Trash2,
+  Upload,
   Undo2,
   X,
 } from 'lucide-react';
@@ -34,6 +37,7 @@ import {
   replaceBlockSource,
 } from './markdownEditing';
 import { DEFAULT_THEME, useBoard } from './store';
+import { createBoardArchive, readBoardArchive } from './boardTransfer';
 import { Dustbin } from './Dustbin';
 import {
   NOTE_TREATMENT_GROUPS,
@@ -1209,6 +1213,8 @@ export function App() {
     archiveNote,
     restoreNote,
     deleteNote,
+    deleteArchivedNotes,
+    replaceBoard,
     selectCanvas,
     updateTheme,
     save,
@@ -1217,6 +1223,7 @@ export function App() {
   const theme = { ...DEFAULT_THEME, ...canvas.theme };
   const [showArchive, setShowArchive] = useState(false);
   const [archiveLayout, setArchiveLayout] = useState({ slots: {}, columns: 1 });
+  const [confirmArchiveDelete, setConfirmArchiveDelete] = useState(false);
   const [editingNoteId, setEditingNoteId] = useState(null);
   const [flights, setFlights] = useState([]);
   const [restoreFlights, setRestoreFlights] = useState([]);
@@ -1227,6 +1234,7 @@ export function App() {
   const topbarRef = useRef(null);
   const binRef = useRef(null);
   const archiveCloseRef = useRef(null);
+  const importInputRef = useRef(null);
   const [showCanvasScrollCue, setShowCanvasScrollCue] = useState(false);
   const [previewNoteTreatment, setPreviewNoteTreatment] = useState(null);
   const palette = THEMES[theme.mode];
@@ -1298,6 +1306,7 @@ export function App() {
 
   const closeArchive = useCallback(() => {
     setShowArchive(false);
+    setConfirmArchiveDelete(false);
     window.requestAnimationFrame(() => binRef.current?.focus());
   }, []);
 
@@ -1409,6 +1418,40 @@ export function App() {
     setStatus('Note permanently deleted');
   };
 
+  const deleteAllArchived = () => {
+    if (!archivedNotes.length) return;
+    deleteArchivedNotes();
+    save();
+    setConfirmArchiveDelete(false);
+    setStatus(`${archivedNotes.length} archived ${archivedNotes.length === 1 ? 'note' : 'notes'} permanently deleted`);
+  };
+
+  const exportBoard = () => {
+    const archive = createBoardArchive({ canvases, selectedCanvas });
+    const url = URL.createObjectURL(new Blob([archive], { type: 'application/zip' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `stickstick-backup-${new Date().toISOString().slice(0, 10)}.zip`;
+    link.click();
+    URL.revokeObjectURL(url);
+    setStatus('Board exported');
+  };
+
+  const importBoard = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    try {
+      replaceBoard(readBoardArchive(await file.arrayBuffer()));
+      save();
+      setShowArchive(false);
+      setEditingNoteId(null);
+      setStatus('Board imported');
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'Could not import this backup.');
+    }
+  };
+
   const completeFlight = useCallback((id, animated = true, speed = 1) => {
     setFlights((current) => current.filter((flight) => flight.id !== id));
     if (animated) {
@@ -1432,7 +1475,7 @@ export function App() {
         className={`topbar board-background-${background.id}`}
       >
         <div className="brand">
-          <span className="brand-mark" aria-hidden="true"><Pin size={16} fill="currentColor" /></span>
+          <img className="brand-mark" src="/icon.svg" alt="" />
           <span>stickstick</span>
         </div>
         <div className="canvas-switcher">
@@ -1476,6 +1519,13 @@ export function App() {
           <button className="new-note-button" type="button" onClick={() => createNote()}>
             <CirclePlus size={17} />New note
           </button>
+          <button className="icon-button" type="button" aria-label="Export board backup" onClick={exportBoard}>
+            <Download size={18} />
+          </button>
+          <button className="icon-button" type="button" aria-label="Choose board backup to import" onClick={() => importInputRef.current?.click()}>
+            <Upload size={18} />
+          </button>
+          <input ref={importInputRef} className="sr-only" type="file" aria-label="Import board backup" accept="application/zip,.zip" onChange={importBoard} />
           <DropdownMenu.Root
             onOpenChange={(open) => {
               if (!open) setPreviewNoteTreatment(null);
@@ -1700,15 +1750,33 @@ export function App() {
                 <h1 id="archive-modal-title">Archive</h1>
                 <p>{canvas.name} canvas</p>
               </div>
-              <button
-                ref={archiveCloseRef}
-                className="icon-button archive-modal-close"
-                type="button"
-                aria-label="Close archive"
-                onClick={closeArchive}
-              >
-                <X size={20} />
-              </button>
+              <div className="archive-modal-actions">
+                {archivedNotes.length > 0 && !confirmArchiveDelete && (
+                  <button
+                    className="delete-all-archived"
+                    type="button"
+                    onClick={() => setConfirmArchiveDelete(true)}
+                  >
+                    <Trash2 size={16} /> Delete all
+                  </button>
+                )}
+                {confirmArchiveDelete && (
+                  <div className="archive-delete-confirmation" role="group" aria-label="Confirm delete all archived notes">
+                    <span>Delete all archived notes?</span>
+                    <button type="button" className="secondary-button" onClick={() => setConfirmArchiveDelete(false)}>Cancel</button>
+                    <button type="button" className="delete-all-archived" onClick={deleteAllArchived}>Delete all</button>
+                  </div>
+                )}
+                <button
+                  ref={archiveCloseRef}
+                  className="icon-button archive-modal-close"
+                  type="button"
+                  aria-label="Close archive"
+                  onClick={closeArchive}
+                >
+                  <X size={20} />
+                </button>
+              </div>
             </header>
             <div
               className="archive-board"

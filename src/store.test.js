@@ -82,6 +82,30 @@ describe('Markdown note store', () => {
     ]);
   });
 
+  it('permanently deletes every archived note from only the selected canvas', () => {
+    useBoard.setState((state) => ({
+      canvases: [
+        {
+          ...state.canvases[0],
+          notes: [
+            ...state.canvases[0].notes,
+            { id: 'archived-a', content: '# A', color: 'sky', x: 40, y: 100, pinned: false, updatedAt: 1 },
+            { id: 'archived-b', content: '# B', color: 'mint', x: 60, y: 120, pinned: false, updatedAt: 1 },
+          ],
+        },
+        {
+          id: 'second', name: 'Second', theme: { ...DEFAULT_THEME },
+          notes: [{ id: 'other-archive', content: '# Other', color: 'sun', x: 20, y: 90, pinned: false, updatedAt: 1 }],
+        },
+      ],
+    }));
+
+    useBoard.getState().deleteArchivedNotes();
+
+    expect(useBoard.getState().canvases[0].notes).toEqual([expect.objectContaining({ id: 'a' })]);
+    expect(useBoard.getState().canvases[1].notes).toEqual([expect.objectContaining({ id: 'other-archive' })]);
+  });
+
   it('persists the exact board data without transient editor state', () => {
     const exact = '# Exact\n\nTrailing newline\n';
     useBoard.getState().updateNote('a', { content: exact });

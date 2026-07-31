@@ -351,6 +351,39 @@ test('permanently deleted archived notes burn away and leave the canvas intact',
   await expect(page.getByText('No archived notes.')).toBeVisible();
 });
 
+test('delete all requires confirmation and clears only the active archive', async ({ page }) => {
+  const archivedState = structuredClone(boardState);
+  archivedState.canvases[0].notes = [
+    { ...archivedState.canvases[0].notes[0], pinned: false },
+    {
+      id: 'archive-two',
+      content: '# Later note',
+      color: 'sky',
+      x: 416,
+      y: 188,
+      pinned: false,
+      updatedAt: 1,
+    },
+  ];
+  await page.addInitScript(
+    ({ key, value }) => window.localStorage.setItem(key, JSON.stringify(value)),
+    { key: STORAGE_KEY, value: archivedState },
+  );
+  await page.reload();
+  await page.getByRole('button', { name: 'Open archived notes' }).click();
+  await page.getByRole('button', { name: 'Delete all' }).click();
+
+  await expect(page.getByRole('group', { name: 'Confirm delete all archived notes' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Product direction' })).toBeVisible();
+  await page.getByRole('button', { name: 'Delete all' }).click();
+
+  await expect(page.getByText('2 archived notes permanently deleted')).toBeVisible();
+  await expect(page.getByText('No archived notes.')).toBeVisible();
+  await expect.poll(async () => page.evaluate((key) => (
+    JSON.parse(window.localStorage.getItem(key)).canvases[0].notes
+  ), STORAGE_KEY)).toEqual([]);
+});
+
 test('reduced motion archives without leaving a flight overlay', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const note = page.getByRole('group', { name: /sticky note: product direction/i });
