@@ -39,6 +39,7 @@ import {
 import { DEFAULT_THEME, useBoard } from './store';
 import { createBoardArchive, readBoardArchive } from './boardTransfer';
 import { Dustbin } from './Dustbin';
+import { Button } from './Button';
 import {
   NOTE_TREATMENT_GROUPS,
   NOTE_TREATMENTS,
@@ -1257,8 +1258,12 @@ export function App() {
     }),
     [accent, font, palette],
   );
-  const visibleNotes = canvas.notes.filter((note) => note.pinned);
-  const archivedNotes = canvas.notes.filter((note) => !note.pinned);
+  const notesInArchiveFlight = new Set(flights.map((flight) => flight.noteId));
+  const notesInRestoreFlight = new Set(restoreFlights.map((flight) => flight.noteId));
+  // The store changes immediately so the action is durable, but the moving note
+  // is withheld from its destination until the transient effect has finished.
+  const visibleNotes = canvas.notes.filter((note) => note.pinned && !notesInRestoreFlight.has(note.id));
+  const archivedNotes = canvas.notes.filter((note) => !note.pinned && !notesInArchiveFlight.has(note.id));
 
   const beginEdit = (id) => {
     save();
@@ -1332,6 +1337,7 @@ export function App() {
         .filter(Boolean);
       setFlights((current) => [...current, {
         id,
+        noteId: note.id,
         // Capture computed CSS before removal so authored surfaces survive the flight.
         treatment: {
           ...noteAnimationTreatment(selectedNoteTreatment.id, note.color),
@@ -1340,7 +1346,7 @@ export function App() {
         color: note.color,
         title: readableLines[0] ?? 'Untitled note',
         excerpt: readableLines.slice(1, 3).join(' · '),
-        seed: window.__STICKSTICK_ARCHIVE_SEED__ ?? id,
+        seed: window.__CRUMPLE_ARCHIVE_SEED__ ?? id,
         sourceX: source.left + source.width / 2,
         sourceY: source.top + source.height / 2,
         binX: bin.left + bin.width / 2,
@@ -1369,6 +1375,7 @@ export function App() {
         .filter(Boolean);
       setRestoreFlights((current) => [...current, {
         id,
+        noteId: note.id,
         treatment: {
           ...noteAnimationTreatment(selectedNoteTreatment.id, note.color),
           surface: getComputedStyle(sourceNote).backgroundColor,
@@ -1376,7 +1383,7 @@ export function App() {
         color: note.color,
         title: readableLines[0] ?? 'Untitled note',
         excerpt: readableLines.slice(1, 3).join(' · '),
-        seed: window.__STICKSTICK_RESTORE_SEED__ ?? id,
+        seed: window.__CRUMPLE_RESTORE_SEED__ ?? id,
         sourceX: source.left + source.width / 2,
         sourceY: source.top + source.height / 2,
         targetX: topbar.left + topbar.width / 2,
@@ -1404,7 +1411,7 @@ export function App() {
           ...noteAnimationTreatment(selectedNoteTreatment.id, note.color),
           surface: getComputedStyle(sourceNote).backgroundColor,
         },
-        seed: window.__STICKSTICK_BURN_SEED__ ?? id,
+        seed: window.__CRUMPLE_BURN_SEED__ ?? id,
         sourceX: source.left + source.width / 2,
         sourceY: source.top + source.height / 2,
         width: source.width,
@@ -1431,7 +1438,7 @@ export function App() {
     const url = URL.createObjectURL(new Blob([archive], { type: 'application/zip' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = `stickstick-backup-${new Date().toISOString().slice(0, 10)}.zip`;
+    link.download = `crumple-backup-${new Date().toISOString().slice(0, 10)}.zip`;
     link.click();
     URL.revokeObjectURL(url);
     setStatus('Board exported');
@@ -1469,14 +1476,14 @@ export function App() {
   }, []);
 
   return (
-    <main className="app" style={css}>
+    <main className={`app app--${theme.mode}`} style={css}>
       <header
         ref={topbarRef}
         className={`topbar board-background-${background.id}`}
       >
         <div className="brand">
-          <img className="brand-mark" src="/icon.svg" alt="" />
-          <span>stickstick</span>
+          <img className="brand-mark" src="/pinned-note-logo.png" alt="" />
+          <span>crumple</span>
         </div>
         <div className="canvas-switcher">
           <nav
@@ -1516,15 +1523,19 @@ export function App() {
           {showCanvasScrollCue && <span className="canvas-scroll-cue" aria-hidden="true"><ChevronRight size={18} /></span>}
         </div>
         <div className="top-actions">
-          <button className="new-note-button" type="button" onClick={() => createNote()}>
+          <Button variant="primary" onClick={() => createNote()}>
             <CirclePlus size={17} />New note
-          </button>
-          <button className="icon-button" type="button" aria-label="Export board backup" onClick={exportBoard}>
-            <Download size={18} />
-          </button>
-          <button className="icon-button" type="button" aria-label="Choose board backup to import" onClick={() => importInputRef.current?.click()}>
-            <Upload size={18} />
-          </button>
+          </Button>
+          <Button variant="icon" aria-label="Export board backup" onClick={exportBoard}>
+            <span className="transfer-icon transfer-icon--export" aria-hidden="true">
+              <Download size={20} strokeWidth={2.1} />
+            </span>
+          </Button>
+          <Button variant="icon" aria-label="Choose board backup to import" onClick={() => importInputRef.current?.click()}>
+            <span className="transfer-icon transfer-icon--import" aria-hidden="true">
+              <Upload size={20} strokeWidth={2.1} />
+            </span>
+          </Button>
           <input ref={importInputRef} className="sr-only" type="file" aria-label="Import board backup" accept="application/zip,.zip" onChange={importBoard} />
           <DropdownMenu.Root
             onOpenChange={(open) => {
@@ -1532,11 +1543,11 @@ export function App() {
             }}
           >
             <DropdownMenu.Trigger asChild>
-              <button className="icon-button palette-button" type="button" aria-label="Choose accent color">
+              <Button variant="icon" className="palette-button" aria-label="Choose accent color">
                 <span className="palette-button-icon" aria-hidden="true">
                   <Paintbrush size={18} strokeWidth={2.2} />
                 </span>
-              </button>
+              </Button>
             </DropdownMenu.Trigger>
             <DropdownMenu.Portal>
               <DropdownMenu.Content className="menu" sideOffset={8} align="end">
@@ -1677,9 +1688,9 @@ export function App() {
               </DropdownMenu.Content>
             </DropdownMenu.Portal>
           </DropdownMenu.Root>
-          <button
-            className={`icon-button theme-button theme-button--${theme.mode === 'light' ? 'dark' : 'light'}`}
-            type="button"
+          <Button
+            variant="icon"
+            className={`theme-button theme-button--${theme.mode === 'light' ? 'dark' : 'light'}`}
             aria-label={`Use ${theme.mode === 'light' ? 'dark' : 'light'} mode`}
             onClick={() => updateTheme({ mode: theme.mode === 'light' ? 'dark' : 'light' })}
           >
@@ -1695,7 +1706,7 @@ export function App() {
                 <Paintbrush className="theme-button-brush" size={10} strokeWidth={2.4} />
               </span>
             )}
-          </button>
+          </Button>
         </div>
       </header>
 

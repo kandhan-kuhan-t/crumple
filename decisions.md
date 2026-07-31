@@ -1,4 +1,4 @@
-# Stickstick decision record
+# Crumple decision record
 
 Status: active. Last reconstructed and reviewed on 2026-07-31.
 
@@ -25,6 +25,19 @@ use this file as a task backlog or copy minor implementation details into it.
 - **Notes:** The supported runtime is a Safari-installed PWA on a 15-inch
   MacBook. Product positioning and naming directions remain exploratory.
 - **Evidence:** `17090ee`, [README.md](README.md).
+
+## 2026-08-01 — Rename the product to Crumple without losing local boards
+
+- **Decision:** Use Crumple in the product UI, PWA metadata, package metadata,
+  exported backup names, and documentation. Read the prior Stickstick local
+  storage key and backup format for backward compatibility; write only the new
+  Crumple names.
+- **Why:** The public product name must be consistent, while a local-first app
+  must not strand data held only in a user's browser or existing backup files.
+- **Alternatives considered:** Renaming internal identifiers without a user
+  visible rebrand, or changing formats without legacy readers.
+- **Notes:** The repository directory retains its existing filesystem name to
+  avoid breaking developer paths.
 
 ## 2026-07-31 — Store one canonical Markdown string per note
 
@@ -94,14 +107,17 @@ use this file as a task backlog or copy minor implementation details into it.
 ## 2026-07-31 — Commit archive state before optional physical effects
 
 - **Decision:** Archive, restore, and permanent delete update canonical state and
-  accessibility status immediately. Lazy, `aria-hidden` Three.js effects may
-  follow but can never own or reverse the action.
+  accessibility status immediately. Archive and restore temporarily withhold the
+  moving note from its destination render list until the lazy, `aria-hidden`
+  Three.js effect completes; the effect can never own or reverse the action.
 - **Why:** Data correctness and accessibility must not depend on WebGL, motion
   preference, animation completion, page visibility, or audio availability.
 - **Alternatives considered:** Delaying store mutation until animation end,
   CSS-only approximations, and a continuously loaded 3D runtime.
-- **Notes:** Reduced motion skips effects. Three.js stays outside the initial
-  chunk. Solvers are deterministic and renderers own GPU cleanup.
+- **Notes:** This prevents a destination note from appearing behind its flight
+  animation. Reduced motion skips effects and shows the completed state
+  immediately. Three.js stays outside the initial chunk. Solvers are
+  deterministic and renderers own GPU cleanup.
 - **Evidence:** `5bf2f16`, `6534336`, `d0d0727`.
 
 ## 2026-07-31 — Reuse one fixed-step simulation across speed presets
@@ -139,6 +155,7 @@ use this file as a task backlog or copy minor implementation details into it.
 - **Notes:** Hydration merges legacy root-level values into canvas themes.
   Unknown values fall back to the default theme.
 - **Evidence:** `dda1de6`.
+
 
 ## 2026-07-31 — Place new notes in the nearest available space
 

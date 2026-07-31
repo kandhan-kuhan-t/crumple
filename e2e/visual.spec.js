@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import path from 'node:path';
 
-const STORAGE_KEY = 'stickstick-markdown-board';
+const STORAGE_KEY = 'crumple-markdown-board';
 const noteContent = [
   '# Product direction',
   '',
@@ -52,6 +52,14 @@ test('rendered note baseline', async ({ page }) => {
 
   await expect(note).toHaveScreenshot('note-rendered.png');
   await page.screenshot({ path: screenshotPath('note-rendered-desktop.png'), fullPage: true });
+});
+
+test('top bar uses the pinned-note logo mark', async ({ page }) => {
+  const logo = page.locator('.brand-mark');
+
+  await expect(logo).toHaveAttribute('src', '/pinned-note-logo.png');
+  await expect(logo).toHaveScreenshot('brand-logo.png');
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/icon-192.png');
 });
 
 test('new notes use the nearest open space instead of covering an existing note', async ({ page }) => {
@@ -164,7 +172,7 @@ test('Tab indents only the active list item', async ({ page }) => {
 
 test('dustbin opens archived notes after archiving a note', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.addInitScript(() => { window.__STICKSTICK_ARCHIVE_SEED__ = 'visual-archive-flight'; });
+  await page.addInitScript(() => { window.__CRUMPLE_ARCHIVE_SEED__ = 'visual-archive-flight'; });
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Product direction' })).toBeVisible();
   const note = page.getByRole('group', { name: /sticky note: product direction/i });
@@ -179,11 +187,11 @@ test('dustbin opens archived notes after archiving a note', async ({ page }) => 
     const y = Number(await flight.getAttribute('data-archive-y'));
     return Math.hypot(x - sourceX, y - sourceY);
   }).toBeGreaterThan(120);
+  await page.getByRole('button', { name: 'Open archived notes' }).click();
+  await expect(page.getByRole('dialog', { name: 'Archive' }).getByText('Product direction')).toHaveCount(0);
   await expect(flight).toHaveCount(0);
   await expect(page.getByText('Note archived')).toBeAttached();
-  await expect(page.getByRole('button', { name: 'Open archived notes' })).toHaveScreenshot('dustbin.png');
-  await page.getByRole('button', { name: 'Open archived notes' }).click();
-  await expect(page.getByRole('heading', { name: 'Product direction' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Archive' }).getByText('Product direction')).toBeVisible();
   await expect(page.getByRole('textbox')).toHaveCount(0);
 });
 
@@ -210,9 +218,9 @@ test('rapidly archived notes keep independent uninterrupted flights', async ({ p
   const firstFlight = page.locator('[data-archive-flight^="visual-note-"]');
   await expect(firstFlight).toHaveAttribute('data-archive-phase', 'flight');
   await firstFlight.evaluate((canvas) => {
-    window.__STICKSTICK_ARCHIVE_PHASES__ = [canvas.dataset.archivePhase];
+    window.__CRUMPLE_ARCHIVE_PHASES__ = [canvas.dataset.archivePhase];
     const observer = new MutationObserver(() => {
-      window.__STICKSTICK_ARCHIVE_PHASES__.push(canvas.dataset.archivePhase);
+      window.__CRUMPLE_ARCHIVE_PHASES__.push(canvas.dataset.archivePhase);
     });
     observer.observe(canvas, { attributes: true, attributeFilter: ['data-archive-phase'] });
   });
@@ -222,7 +230,7 @@ test('rapidly archived notes keep independent uninterrupted flights', async ({ p
   await expect(page.locator('.archive-physics-canvas')).toHaveCount(2);
   await expect(page.locator('.archive-physics-canvas')).toHaveCount(0);
 
-  const phases = await page.evaluate(() => window.__STICKSTICK_ARCHIVE_PHASES__);
+  const phases = await page.evaluate(() => window.__CRUMPLE_ARCHIVE_PHASES__);
   expect(phases).not.toContain('crumple');
   await expect(page.getByRole('button', { name: 'Open archived notes' })).toBeVisible();
 });
@@ -258,7 +266,7 @@ test('physical effects capture the selected sticky-note material family', async 
 
 test('archived notes retain their stable slots when another note is restored', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.addInitScript(() => { window.__STICKSTICK_RESTORE_SEED__ = 'visual-restore-flight'; });
+  await page.addInitScript(() => { window.__CRUMPLE_RESTORE_SEED__ = 'visual-restore-flight'; });
   const archivedState = structuredClone(boardState);
   archivedState.canvases[0].notes = [
     { ...archivedState.canvases[0].notes[0], pinned: false, x: 64, y: 112 },
@@ -296,6 +304,7 @@ test('archived notes retain their stable slots when another note is restored', a
   await firstNote.getByRole('button', { name: 'Restore' }).click();
   const restoreFlight = page.locator('.restore-physics-canvas');
   await expect(restoreFlight).toHaveAttribute('data-restore-phase', 'fold');
+  await expect(page.getByRole('region', { name: 'Default canvas' }).getByText('Product direction')).toHaveCount(0);
   const sourceX = Number(await restoreFlight.getAttribute('data-restore-x'));
   const sourceY = Number(await restoreFlight.getAttribute('data-restore-y'));
   await expect(restoreFlight).toHaveAttribute('data-restore-phase', 'flight');
@@ -310,13 +319,14 @@ test('archived notes retain their stable slots when another note is restored', a
   }).toBeGreaterThan(120);
   await expect(restoreFlight).toHaveCount(0);
   await expect(page.getByText('Note restored')).toBeAttached();
+  await expect(page.getByRole('region', { name: 'Default canvas' }).getByText('Product direction')).toBeVisible();
   await expect(laterNote).toBeVisible();
   expect(await laterNote.boundingBox()).toEqual(beforeRestore);
 });
 
 test('permanently deleted archived notes burn away and leave the canvas intact', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.addInitScript(() => { window.__STICKSTICK_BURN_SEED__ = 'visual-burn'; });
+  await page.addInitScript(() => { window.__CRUMPLE_BURN_SEED__ = 'visual-burn'; });
   const archivedState = structuredClone(boardState);
   archivedState.canvases[0].notes[0].pinned = false;
   archivedState.canvases[0].theme = {
@@ -450,6 +460,26 @@ test('theme control presents physical day and night emblems while toggling modes
   const lightControl = page.getByRole('button', { name: 'Use light mode' });
   await expect(lightControl).toBeVisible();
   await expect(lightControl).toHaveScreenshot('theme-control-light.png');
+  await expect(page.getByRole('button', { name: 'Export board backup' })).toHaveScreenshot('board-export-control-dark.png');
+  await expect(page.getByRole('button', { name: 'Choose board backup to import' })).toHaveScreenshot('board-import-control-dark.png');
+  await page.screenshot({ path: screenshotPath('toolbar-controls-dark-desktop.png'), fullPage: true });
+});
+
+test('board transfer controls use direct download and upload symbols', async ({ page }) => {
+  await expect(page.getByRole('button', { name: 'Export board backup' })).toHaveScreenshot('board-export-control.png');
+  await expect(page.getByRole('button', { name: 'Choose board backup to import' })).toHaveScreenshot('board-import-control.png');
+});
+
+test('icon buttons reveal their action name on hover and focus', async ({ page }) => {
+  const exportControl = page.getByRole('button', { name: 'Export board backup' });
+
+  await exportControl.hover();
+  await expect(page.getByRole('tooltip')).toHaveText('Export board backup');
+  await page.getByRole('tooltip').screenshot({ path: screenshotPath('export-board-tooltip-desktop.png') });
+
+  await exportControl.blur();
+  await page.getByRole('button', { name: 'Choose board backup to import' }).focus();
+  await expect(page.getByRole('tooltip')).toHaveText('Choose board backup to import');
 });
 
 test('archive animation speed is configurable and persists', async ({ page }) => {

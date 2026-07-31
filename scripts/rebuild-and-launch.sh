@@ -2,8 +2,8 @@
 set -euo pipefail
 
 project_dir="$(cd "$(dirname "$0")/.." && pwd)"
-pid_file="$project_dir/.stickstick-vite.pid"
-log_file="$project_dir/.stickstick-vite.log"
+pid_file="$project_dir/.crumple-vite.pid"
+log_file="$project_dir/.crumple-vite.log"
 cd "$project_dir"
 
 if [[ -s "$HOME/.nvm/nvm.sh" ]]; then

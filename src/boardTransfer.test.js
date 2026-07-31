@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createBoardArchive, readBoardArchive } from './boardTransfer';
+import { boardBackup, createBoardArchive, parseBoardBackup, readBoardArchive } from './boardTransfer';
 
 const board = {
   selectedCanvas: 'ideas',
@@ -19,11 +19,15 @@ describe('board backup archive', () => {
     expect(restored).toEqual(board);
   });
 
-  it('rejects a corrupted or non-Stickstick ZIP before it can replace board data', () => {
+  it('rejects a corrupted or non-Crumple ZIP before it can replace board data', () => {
     const corrupted = createBoardArchive(board);
     const view = new DataView(corrupted.buffer);
     const nameLength = view.getUint16(26, true);
     corrupted[30 + nameLength + 3] ^= 1;
     expect(() => readBoardArchive(corrupted)).toThrow(/ZIP|corrupted|backup/i);
+  });
+
+  it('accepts a pre-rebrand backup payload', () => {
+    expect(parseBoardBackup({ ...boardBackup(board), format: 'stickstick-board' })).toEqual(board);
   });
 });

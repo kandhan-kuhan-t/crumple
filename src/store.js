@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
-export const STORAGE_KEY = 'stickstick-markdown-board';
+export const STORAGE_KEY = 'crumple-markdown-board';
+export const LEGACY_STORAGE_KEY = 'stickstick-markdown-board';
 export const HISTORY_LIMIT = 20_000;
 
 const uid = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
@@ -20,7 +21,7 @@ export const starter = {
   name: 'Default',
   notes: [{
     id: 'welcome',
-    content: '# Welcome to Stickstick\n\nYour note stays rendered while the block you click reveals its **raw Markdown**.\n\n- Click this list item to edit it\n- Press `Tab` or `Shift + Tab` to change its indentation\n- Press `Escape` to finish\n\nDrag the handle to move the note.',
+    content: '# Welcome to Crumple\n\nYour note stays rendered while the block you click reveals its **raw Markdown**.\n\n- Click this list item to edit it\n- Press `Tab` or `Shift + Tab` to change its indentation\n- Press `Escape` to finish\n\nDrag the handle to move the note.',
     color: 'sun',
     x: 220,
     y: 150,
@@ -152,16 +153,17 @@ const applyPatch = (content, patch, reverse = false) => {
   return `${content.slice(0, patch.start)}${inserted}${content.slice(patch.start + removed.length)}`;
 };
 
-const hydrate = () => {
+export const storedBoard = () => {
   try {
-    const saved = typeof localStorage?.getItem === 'function' ? localStorage.getItem(STORAGE_KEY) : null;
+    if (typeof localStorage?.getItem !== 'function') return null;
+    const saved = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY);
     return saved ? JSON.parse(saved) : null;
   } catch {
     return null;
   }
 };
 
-const hydrated = hydrate();
+const hydrated = storedBoard();
 const withCanvasThemes = (state) => {
   const legacyTheme = { ...DEFAULT_THEME, ...state.theme };
   return {

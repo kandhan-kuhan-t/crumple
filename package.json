@@ -1,5 +1,5 @@
 {
-  "name": "stickstick-web",
+  "name": "crumple",
   "version": "5.1.0",
   "description": "A local-first canvas of Markdown-native sticky notes.",
   "type": "module",
@@ -17,6 +17,7 @@
     "check": "npm run check:policy && npm test && npm run build && npm run check:performance && npm run build-storybook && npm run test:e2e",
     "check:full": "npm run check",
     "check:performance": "npm run build && node scripts/check-bundle.mjs",
+    "report:build": "npm run build && node scripts/report-build.mjs",
     "restart": "./scripts/rebuild-and-launch.sh"
   },
   "keywords": [],
@@ -26,6 +27,7 @@
     "@radix-ui/react-dropdown-menu": "^2.1.2",
     "lucide-react": "^0.441.0",
     "react": "^18.3.1",
+    "react-aria-components": "^1.20.0",
     "react-dom": "^18.3.1",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",

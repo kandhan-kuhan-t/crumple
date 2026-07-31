@@ -8,6 +8,7 @@ import {
   PrimaryButton,
   SecondaryButton,
   ThemeButton,
+  TransferButton,
 } from './catalog';
 
 const meta = {
@@ -43,6 +44,19 @@ export const ThemeControls = {
       <div className="storybook-row">
         <ThemeButton mode="dark" />
         <ThemeButton mode="light" />
+      </div>
+    </section>
+  ),
+};
+
+export const BoardTransferControls = {
+  render: () => (
+    <section className="storybook-section">
+      <h2>Board transfer controls</h2>
+      <p>Direct download and upload symbols make the backup direction clear while retaining the shared icon-button treatment.</p>
+      <div className="storybook-row">
+        <TransferButton direction="export" />
+        <TransferButton direction="import" />
       </div>
     </section>
   ),

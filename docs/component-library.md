@@ -1,6 +1,6 @@
 # Component library and Storybook
 
-Status: active. This document defines Stickstick's current component-library
+Status: active. This document defines Crumple's current component-library
 standard and review workflow.
 
 All work described here also follows the
@@ -8,7 +8,7 @@ All work described here also follows the
 
 ## Standard
 
-Stickstick uses the libraries and visual language already present in the app:
+Crumple uses the libraries and visual language already present in the app:
 
 - React owns component composition and state;
 - Radix Dropdown Menu owns accessible popup-menu behavior;

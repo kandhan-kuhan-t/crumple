@@ -1,8 +1,11 @@
 node_modules/
 dist/
+.crumple-vite.log
+.crumple-vite.pid
 .stickstick-vite.log
 .stickstick-vite.pid
 .DS_Store
+.idea/
 coverage/
 playwright-report/
 test-results/

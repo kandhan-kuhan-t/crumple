@@ -47,13 +47,7 @@ a:focus-visible {
   align-items: center;
   padding: 0 24px;
   border-bottom: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
-  background-color: color-mix(in srgb, var(--chrome) 88%, transparent);
-  background-image: linear-gradient(
-    color-mix(in srgb, var(--chrome) 78%, transparent),
-    color-mix(in srgb, var(--chrome) 78%, transparent)
-  );
-  backdrop-filter: blur(18px) saturate(1.18);
-  -webkit-backdrop-filter: blur(18px) saturate(1.18);
+  background: color-mix(in srgb, var(--canvas) 84%, var(--chrome));
   box-shadow: 0 3px 14px color-mix(in srgb, var(--ink) 9%, transparent);
 }
 
@@ -66,11 +60,11 @@ a:focus-visible {
 }
 
 .brand-mark {
-  width: 30px;
-  height: 30px;
+  width: 42px;
+  height: 42px;
   display: block;
-  border-radius: 8px;
-  filter: drop-shadow(0 2px 2px color-mix(in srgb, var(--accent-strong) 24%, transparent));
+  object-fit: contain;
+  filter: drop-shadow(0 2px 2px color-mix(in srgb, var(--ink) 20%, transparent));
 }
 
 .canvas-switcher { position: relative; min-width: 0; }
@@ -142,24 +136,64 @@ a:focus-visible {
 }
 .top-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
+.action-tooltip {
+  z-index: 30;
+  max-width: 240px;
+  padding: 6px 9px;
+  border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--chrome) 94%, var(--ink));
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--ink) 22%, transparent);
+}
+
+.action-tooltip[data-entering],
+.action-tooltip[data-exiting] {
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+.action-tooltip[data-entering],
+.action-tooltip[data-exiting] { opacity: 0; }
+.action-tooltip[data-placement='top'][data-entering],
+.action-tooltip[data-placement='top'][data-exiting] { transform: translateY(3px); }
+.action-tooltip[data-placement='bottom'][data-entering],
+.action-tooltip[data-placement='bottom'][data-exiting] { transform: translateY(-3px); }
+
+.button,
 .icon-button,
 .new-note-button {
   min-height: 38px;
-  border: 1px solid transparent;
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
   border-radius: 9px;
-  background: transparent;
+  background: color-mix(in srgb, var(--chrome) 46%, transparent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
   padding: 7px 10px;
   font-weight: 600;
+  box-shadow: inset 0 1px rgb(255 255 255 / 72%), inset 0 -1px color-mix(in srgb, var(--ink) 12%, transparent), 0 2px 3px color-mix(in srgb, var(--ink) 13%, transparent);
+  backdrop-filter: blur(10px) saturate(120%);
 }
 
+.button--icon:hover,
+.button--icon[aria-pressed='true'],
 .icon-button:hover,
 .icon-button[aria-pressed='true'] {
   background: var(--accent-soft);
   border-color: color-mix(in srgb, var(--accent) 35%, #c8c6c0);
+  box-shadow: inset 0 1px rgb(255 255 255 / 62%), inset 0 -1px color-mix(in srgb, var(--ink) 10%, transparent), 0 2px 4px color-mix(in srgb, var(--ink) 14%, transparent);
+}
+
+.button--icon:not(.theme-button) > svg,
+.button--icon:not(.theme-button) .transfer-icon > svg,
+.icon-button:not(.theme-button) > svg,
+.icon-button:not(.theme-button) .transfer-icon > svg {
+  stroke-width: 2.55;
+  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 58%)) drop-shadow(0 1px 1px color-mix(in srgb, var(--ink) 22%, transparent));
 }
 
 .palette-button,
@@ -168,6 +202,34 @@ a:focus-visible {
   min-width: 40px;
   padding: 0;
 }
+
+.transfer-icon {
+  position: relative;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 70%));
+}
+
+.transfer-icon--export { color: #e85d4a; }
+.transfer-icon--import { color: #5a78be; }
+
+/* The light emboss used on toolbar glyphs turns hazy against dark chrome. */
+.app--dark .button--icon:not(.theme-button) > svg,
+.app--dark .button--icon:not(.theme-button) .transfer-icon > svg,
+.app--dark .transfer-icon,
+.storybook-canvas[data-theme='dark'] .button--icon:not(.theme-button) > svg,
+.storybook-canvas[data-theme='dark'] .button--icon:not(.theme-button) .transfer-icon > svg,
+.storybook-canvas[data-theme='dark'] .transfer-icon {
+  filter: none;
+}
+
+.app--dark .transfer-icon--export,
+.storybook-canvas[data-theme='dark'] .transfer-icon--export { color: #ff927e; }
+
+.app--dark .transfer-icon--import,
+.storybook-canvas[data-theme='dark'] .transfer-icon--import { color: #9dbdff; }
 
 .palette-button-icon,
 .theme-button-icon {
@@ -197,15 +259,15 @@ a:focus-visible {
 }
 
 .theme-button {
-  border-color: color-mix(in srgb, var(--ink) 12%, transparent);
-  background: color-mix(in srgb, var(--chrome) 78%, var(--canvas));
-  box-shadow: inset 0 1px rgb(255 255 255 / 46%), inset 0 -1px color-mix(in srgb, var(--ink) 13%, transparent), 0 2px 3px color-mix(in srgb, var(--ink) 14%, transparent);
+  border-color: color-mix(in srgb, var(--ink) 18%, transparent);
+  background: color-mix(in srgb, var(--chrome) 88%, var(--canvas));
+  box-shadow: inset 0 1px rgb(255 255 255 / 56%), inset 0 -1px color-mix(in srgb, var(--ink) 10%, transparent), 0 1px 2px color-mix(in srgb, var(--ink) 11%, transparent);
   transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease;
 }
 
 .theme-button:hover {
   transform: translateY(-1px);
-  background: color-mix(in srgb, var(--chrome) 62%, var(--accent-soft));
+  background: color-mix(in srgb, var(--chrome) 74%, var(--accent-soft));
   box-shadow: inset 0 1px rgb(255 255 255 / 58%), inset 0 -1px color-mix(in srgb, var(--ink) 14%, transparent), 0 3px 5px color-mix(in srgb, var(--ink) 17%, transparent);
 }
 
@@ -215,18 +277,18 @@ a:focus-visible {
 }
 
 .theme-button--dark {
-  background: linear-gradient(145deg, #374264, #202942);
-  border-color: #536385;
+  background: linear-gradient(145deg, #53658d, #364563);
+  border-color: #64779e;
 }
 
-.theme-button--dark:hover { background: linear-gradient(145deg, #46547b, #283352); }
+.theme-button--dark:hover { background: linear-gradient(145deg, #6074a0, #405272); }
 
 .theme-button--light {
-  background: linear-gradient(145deg, #fff8d8, #f2c55c);
-  border-color: #d69a35;
+  background: linear-gradient(145deg, #fffdf1, #f8df9f);
+  border-color: #d9b36c;
 }
 
-.theme-button--light:hover { background: linear-gradient(145deg, #fffbe7, #f6ce70); }
+.theme-button--light:hover { background: linear-gradient(145deg, #fffef7, #fbe7b1); }
 
 .theme-button-moon {
   color: #d8e5ff;
@@ -260,6 +322,17 @@ a:focus-visible {
   transform: rotate(-20deg);
 }
 
+.app--dark .theme-button-sun,
+.storybook-canvas[data-theme='dark'] .theme-button-sun {
+  filter: drop-shadow(0 1px 0 rgb(99 52 12 / 65%));
+}
+
+.app--dark .theme-button-brush,
+.storybook-canvas[data-theme='dark'] .theme-button-brush {
+  filter: drop-shadow(0 1px 0 rgb(115 45 40 / 65%));
+}
+
+.button--primary,
 .new-note-button {
   border-color: color-mix(in srgb, var(--accent-strong) 70%, transparent);
   background: var(--accent);
@@ -267,6 +340,7 @@ a:focus-visible {
   padding-inline: 13px;
   transform: translateY(-1px);
   box-shadow: inset 0 1px color-mix(in srgb, #ffffff 34%, transparent), inset 0 -1px color-mix(in srgb, var(--accent-strong) 36%, transparent), 0 2px 0 color-mix(in srgb, var(--accent-strong) 72%, transparent), 0 4px 7px color-mix(in srgb, var(--accent-strong) 24%, transparent);
+  backdrop-filter: none;
 }
 
 .new-note-button:hover {
@@ -320,7 +394,7 @@ a:focus-visible {
 }
 
 .topbar.board-background-cork-board {
-  background-color: color-mix(in srgb, #b97842 78%, transparent);
+  background: #cb9565;
 }
 
 .board-background-linen-board {
@@ -332,7 +406,7 @@ a:focus-visible {
 }
 
 .topbar.board-background-linen-board {
-  background-color: color-mix(in srgb, #e2d7c2 78%, transparent);
+  background: #eee7d8;
 }
 
 .board-background-grid-paper {
@@ -346,7 +420,7 @@ a:focus-visible {
 }
 
 .topbar.board-background-grid-paper {
-  background-color: color-mix(in srgb, var(--canvas) 78%, transparent);
+  background: color-mix(in srgb, var(--canvas) 82%, #ffffff);
 }
 
 .board-background-green-board {
@@ -365,7 +439,7 @@ a:focus-visible {
 }
 
 .topbar.board-background-green-board {
-  background-color: rgb(36 76 59 / 78%);
+  background: #3d6b56;
   box-shadow: 0 3px 14px rgb(8 24 17 / 24%);
 }
 

@@ -1,4 +1,4 @@
-# Stickstick v2 block editor architecture
+# Crumple v2 block editor architecture
 
 Status: accepted on 2026-07-31.
 
@@ -74,7 +74,9 @@ when a block becomes editable.
 
 Presentation preferences belong to `canvas.theme`, not to global board state or
 individual notes. Mode, accent, background, font, note treatment, effects sound,
-and archive speed therefore travel with the selected canvas. Hydration folds a
+and archive speed therefore travel with the selected canvas. Each board background
+also supplies one fixed, solid, lighter top-navigation shade rather than a
+separately configurable navigation material. Hydration folds a
 legacy root-level theme into every canvas before applying canvas-specific
 values. Unknown values fall back to `DEFAULT_THEME`; presentation never alters
 canonical Markdown.
@@ -88,7 +90,8 @@ not change the stored note geometry model.
 ## Archive-effect subsystem
 
 Archiving commits the store transition and accessible status immediately. When
-motion is allowed and source/destination geometry is available, a transient
+motion is allowed and source/destination geometry is available, the moving note
+is temporarily withheld from its destination render list while a transient
 `aria-hidden` canvas lazy-loads the archive-effect chunk:
 
 ```text
@@ -131,7 +134,8 @@ restricted choice exposed only for glass-family treatments and translucent film
 treatments; unsupported styles never persist it through the UI.
 
 Restoring follows the same immediate-store-transition and lazy-rendering
-contract. A separate deterministic connected-sheet simulation folds the visible
+contract: its note remains absent from both the archive and board until the
+transient flight completes. A separate deterministic connected-sheet simulation folds the visible
 archived note along a center crease into a narrow paper-rocket mesh, then solves
 a seeded rigid flight to the measured center of the top navigation. The restore
 uses the configured archive playback speed, while reduced motion, rendering

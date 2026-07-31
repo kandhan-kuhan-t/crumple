@@ -6,8 +6,8 @@ export default defineConfig({
   plugins: [react(), VitePWA({
     registerType: 'autoUpdate',
     manifest: {
-      name: 'Stickstick — desktop notes',
-      short_name: 'Stickstick',
+      name: 'Crumple — desktop notes',
+      short_name: 'Crumple',
       display: 'standalone',
       start_url: '/',
       background_color: '#f5f2ea',

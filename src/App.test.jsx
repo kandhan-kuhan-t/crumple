@@ -816,7 +816,7 @@ describe('sticky note editor', () => {
     };
     const { createBoardArchive } = await import('./boardTransfer');
     const archive = createBoardArchive(imported);
-    const file = new File([archive], 'stickstick-backup.zip', { type: 'application/zip' });
+    const file = new File([archive], 'crumple-backup.zip', { type: 'application/zip' });
     Object.defineProperty(file, 'arrayBuffer', { value: async () => archive.buffer });
     render(<App />);
 

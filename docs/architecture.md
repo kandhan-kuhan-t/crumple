@@ -1,4 +1,4 @@
-# Stickstick v1 architecture and decisions
+# Crumple v1 architecture and decisions
 
 > This records the v1 whole-note editor. The active design is
 > [v2 block editor architecture](v2-architecture.md). Do not implement from
@@ -78,7 +78,8 @@ Editing uses a strong border and focus ring. Sticky colors remain readable, cons
 
 ### Clean data break
 
-The v1 storage key is `stickstick-markdown-board`.
+The v1 storage key was `stickstick-markdown-board`; Crumple reads it when no
+`crumple-markdown-board` data exists so existing local boards remain available.
 
 The user explicitly chose no backward compatibility because the prototype had no real user data. There is no HTML converter, legacy schema branch, backup key, or migration test. Any migration advice in the baseline audit/test-strategy research is superseded by this decision.
 

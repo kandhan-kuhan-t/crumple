@@ -2,8 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   DEFAULT_THEME,
   HISTORY_LIMIT,
+  LEGACY_STORAGE_KEY,
   STORAGE_KEY,
   noteAt,
+  storedBoard,
   useBoard,
 } from './store';
 
@@ -118,6 +120,13 @@ describe('Markdown note store', () => {
     expect(saved.canvases[0].theme.noteTreatment).toBe('classic');
     expect(saved).not.toHaveProperty('editing');
     expect(saved).not.toHaveProperty('draft');
+  });
+
+  it('loads a pre-rebrand board when no Crumple board has been saved', () => {
+    const board = { canvases: [{ id: 'legacy', name: 'Legacy', notes: [], theme: { ...DEFAULT_THEME } }], selectedCanvas: 'legacy' };
+    localStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify(board));
+
+    expect(storedBoard()).toEqual(board);
   });
 
   it('keeps theme choices isolated to the selected canvas', () => {

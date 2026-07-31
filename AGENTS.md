@@ -1,4 +1,4 @@
-# Stickstick repository instructions
+# Crumple repository instructions
 
 ## Working standard
 

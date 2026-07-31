@@ -4,18 +4,21 @@ import {
   Check,
   ChevronRight,
   CirclePlus,
+  Download,
   GripHorizontal,
   Moon,
   Palette,
   Paintbrush,
   Pin,
   PinOff,
+  Upload,
   Redo2,
   Sun,
   Undo2,
   X,
 } from 'lucide-react';
 import { MarkdownView } from '../App';
+import { Button } from '../Button';
 import { NOTE_TREATMENTS } from '../noteTreatments';
 export { NOTE_TREATMENTS } from '../noteTreatments';
 
@@ -48,10 +51,10 @@ export const sampleMarkdown = [
 
 export function PrimaryButton({ children = 'New note' }) {
   return (
-    <button className="new-note-button" type="button">
+    <Button variant="primary">
       <CirclePlus size={17} />
       {children}
-    </button>
+    </Button>
   );
 }
 
@@ -74,15 +77,31 @@ export function DestructiveButton({ children = 'Archive note' }) {
 
 export function IconButton({ label = 'Pin note', pressed = false, disabled = false }) {
   return (
-    <button
-      className="icon-button"
-      type="button"
+    <Button
+      variant="icon"
       aria-label={label}
       aria-pressed={pressed}
       disabled={disabled}
     >
       <Pin size={17} />
-    </button>
+    </Button>
+  );
+}
+
+export function TransferButton({ direction = 'export' }) {
+  const isExport = direction === 'export';
+
+  return (
+    <Button
+      variant="icon"
+      aria-label={isExport ? 'Export board backup' : 'Choose board backup to import'}
+    >
+      <span className={`transfer-icon transfer-icon--${direction}`} aria-hidden="true">
+        {isExport
+          ? <Download size={20} strokeWidth={2.1} />
+          : <Upload size={20} strokeWidth={2.1} />}
+      </span>
+    </Button>
   );
 }
 
@@ -90,7 +109,7 @@ export function ThemeButton({ mode = 'dark' }) {
   const isDark = mode === 'dark';
 
   return (
-    <button className={`icon-button theme-button theme-button--${mode}`} type="button" aria-label={`Use ${isDark ? 'dark' : 'light'} mode`}>
+    <Button variant="icon" className={`theme-button theme-button--${mode}`} aria-label={`Use ${isDark ? 'dark' : 'light'} mode`}>
       {isDark ? (
         <span className="theme-button-icon" aria-hidden="true">
           <Moon className="theme-button-moon" size={19} strokeWidth={2.2} />
@@ -103,7 +122,7 @@ export function ThemeButton({ mode = 'dark' }) {
           <Paintbrush className="theme-button-brush" size={10} strokeWidth={2.4} />
         </span>
       )}
-    </button>
+    </Button>
   );
 }
 

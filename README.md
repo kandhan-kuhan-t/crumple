@@ -1,6 +1,6 @@
-# Stickstick
+# Crumple
 
-Stickstick is a local-first canvas for Markdown-native sticky notes. Its core product contract is intentionally narrow:
+Crumple is a local-first canvas for Markdown-native sticky notes. Its core product contract is intentionally narrow:
 
 > Notes stay rendered. Click a Markdown block and only that block reveals its exact source in a seamless inline editor.
 
@@ -109,7 +109,7 @@ and visual-regression tests.
   selected note style and rendered color. Material families preserve each
   style's recognizable surface and use family-specific deformation and burn
   behavior.
-- **Persist:** the board and each note's compact edit history save to browser `localStorage` under `stickstick-markdown-board`.
+- **Persist:** the board and each note's compact edit history save to browser `localStorage` under `crumple-markdown-board`. Existing `stickstick-markdown-board` data is read automatically until Crumple has saved its own board.
 
 Markdown rendering supports CommonMark plus GitHub-flavored tables, task lists, autolinks, and strikethrough. Raw HTML is ignored.
 
