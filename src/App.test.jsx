@@ -10,7 +10,7 @@ import {
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App, MarkdownView } from './App';
-import { crumpleFilterIds } from './archivedNoteCrumple.jsx';
+import { crumpleFilterId } from './archivedNoteCrumple.jsx';
 import { DEFAULT_THEME, STORAGE_KEY, useBoard } from './store';
 
 const markdown = [
@@ -668,8 +668,8 @@ describe('sticky note editor', () => {
     expect(archived).toHaveClass('archived-note');
     const body = archived.querySelector('.archived-note-body');
     expect(body.querySelector('.archived-note-crush')).toBeInTheDocument();
-    expect(body.querySelector('.archived-note-shade')).toBeInTheDocument();
-    expect(crumpleFilterIds('crumpled').warp).toBe('archived-crumple-warp-crumpled');
+    expect(body.querySelector('.archived-note-shade')).not.toBeInTheDocument();
+    expect(crumpleFilterId('crumpled')).toBe('archived-crumple-warp-crumpled');
   });
 
   it('opens the archive over the current canvas and closes it from the modal header', async () => {
