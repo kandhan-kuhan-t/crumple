@@ -777,17 +777,20 @@ a:focus-visible {
 .archived-note {
   position: relative;
   width: 100%;
-  rotate: var(--archive-crumple-rotate, -1deg);
-  scale: var(--archive-crumple-scale, 0.99);
+  rotate: var(--archive-crumple-rotate, -2.5deg);
+  scale: var(--archive-crumple-scale, 0.96);
+  skew: var(--archive-crumple-skew, -1deg);
   clip-path: var(
     --archive-crumple-clip,
-    polygon(1.2% 1.8%, 98.6% 1.1%, 98.2% 98.4%, 1.4% 98.7%)
+    polygon(2.8% 3.6%, 97.1% 1.4%, 96.4% 96.8%, 1.8% 97.2%)
   );
-  border-radius: 7px 10px 8px 9px / 9px 7px 10px 8px;
+  border-radius: 11px 16px 9px 14px / 13px 8px 15px 10px;
   overflow: hidden;
   filter:
-    drop-shadow(0 2px 3px #00000024)
-    drop-shadow(0 8px 16px #0000001f);
+    brightness(0.97)
+    contrast(1.04)
+    drop-shadow(0 3px 5px #00000030)
+    drop-shadow(0 10px 20px #00000028);
 }
 
 .archived-note-crumple {
@@ -799,32 +802,40 @@ a:focus-visible {
   background:
     linear-gradient(
       var(--archive-crumple-crease-a, 30deg),
-      transparent 40%,
-      #0000001a 42% 45%,
-      transparent 47%
+      transparent 34%,
+      #00000030 37% 43%,
+      transparent 46%
     ),
     linear-gradient(
       var(--archive-crumple-crease-b, 138deg),
-      transparent 48%,
-      #ffffff42 50% 53%,
-      transparent 55%
+      transparent 42%,
+      #ffffff66 45% 51%,
+      transparent 54%
     ),
     linear-gradient(
       var(--archive-crumple-crease-c, 74deg),
-      transparent 62%,
-      #00000012 64% 66%,
-      transparent 68%
+      transparent 56%,
+      #00000024 58% 63%,
+      transparent 66%
     ),
-    radial-gradient(ellipse 44% 30% at 74% 24%, #00000012, transparent 72%),
-    radial-gradient(ellipse 36% 34% at 18% 80%, #ffffff2e, transparent 70%),
-    radial-gradient(ellipse 22% 18% at 46% 52%, #0000000a, transparent 74%);
+    linear-gradient(
+      var(--archive-crumple-crease-d, -12deg),
+      transparent 68%,
+      #0000001c 70% 74%,
+      transparent 77%
+    ),
+    radial-gradient(ellipse 48% 34% at 76% 22%, #00000022, transparent 68%),
+    radial-gradient(ellipse 42% 38% at 14% 78%, #ffffff42, transparent 64%),
+    radial-gradient(ellipse 28% 24% at 44% 50%, #00000016, transparent 70%),
+    radial-gradient(ellipse 20% 18% at 82% 68%, #00000014, transparent 72%);
   mix-blend-mode: multiply;
-  opacity: 0.78;
+  opacity: 0.94;
   box-shadow:
-    inset 5px 4px 10px #00000014,
-    inset -4px -6px 12px #00000010,
-    inset 14px -3px 8px #ffffff30,
-    inset -10px 8px 9px #0000000c;
+    inset 8px 6px 16px #00000024,
+    inset -7px -10px 18px #0000001c,
+    inset 18px -5px 12px #ffffff38,
+    inset -14px 12px 14px #00000014,
+    inset 0 0 28px #00000012;
 }
 
 .archived-note-actions { display: flex; align-items: center; gap: 4px; }
