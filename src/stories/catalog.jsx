@@ -270,6 +270,12 @@ export function NotePreview({
   ) : (
     <MarkdownView source={content} onEdit={() => {}} />
   );
+  const archivedBody = archived && !editing ? (
+    <div className="archived-note-body" style={crumpleStyle}>
+      {body}
+      <span className="archived-note-creases" aria-hidden="true" />
+    </div>
+  ) : body;
   const noteBody = (
     <>
       <header className="note-bar">
@@ -297,18 +303,16 @@ export function NotePreview({
           )}
         </div>
       </header>
-      {body}
+      {archivedBody}
     </>
   );
 
   return (
     <article
       className={`note note-${color} note-treatment-${treatment} ${editing ? 'is-editing' : ''} ${archived ? 'archived-note' : ''}`}
-      style={crumpleStyle}
       aria-label={`${color} note, ${state}, ${treatment}`}
     >
       {noteBody}
-      {archived && <span className="archived-note-creases" aria-hidden="true" />}
     </article>
   );
 }

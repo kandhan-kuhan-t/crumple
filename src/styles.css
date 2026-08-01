@@ -777,23 +777,35 @@ a:focus-visible {
 .archived-note {
   position: relative;
   width: 100%;
-  rotate: var(--archive-crumple-rotate, -0.6deg);
-  box-shadow:
-    0 2px 5px #00000024,
-    0 14px 30px #0000001c,
-    inset 0 0 0 1px #00000012;
 }
 
-.note.archived-note > .archived-note-creases {
+.archived-note-body {
+  position: relative;
+  flex: 1;
+  min-height: 166px;
+  display: flex;
+  flex-direction: column;
+  rotate: var(--archive-crumple-rotate, -0.6deg);
+  overflow: hidden;
+  border-radius: 0 0 7px 7px;
+}
+
+.note.archived-note .archived-note-body > .markdown-view {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+}
+
+.note.archived-note .archived-note-body > .archived-note-creases {
   position: absolute;
   inset: 0;
   z-index: 4;
   pointer-events: none;
-  border-radius: inherit;
 }
 
-.note.archived-note > .archived-note-creases::before,
-.note.archived-note > .archived-note-creases::after {
+.note.archived-note .archived-note-body > .archived-note-creases::before,
+.note.archived-note .archived-note-body > .archived-note-creases::after {
   position: absolute;
   inset: 0;
   border-radius: inherit;
@@ -801,7 +813,7 @@ a:focus-visible {
   content: '';
 }
 
-.note.archived-note > .archived-note-creases::before {
+.note.archived-note .archived-note-body > .archived-note-creases::before {
   background:
     linear-gradient(
       var(--archive-crumple-crease-a, 32deg),
@@ -843,7 +855,7 @@ a:focus-visible {
     inset 0 0 24px #00000010;
 }
 
-.note.archived-note > .archived-note-creases::after {
+.note.archived-note .archived-note-body > .archived-note-creases::after {
   opacity: 0.55;
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.45'/%3E%3C/svg%3E");
