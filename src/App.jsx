@@ -1120,7 +1120,7 @@ function Note({ note, treatment, editing, onArchive, onEdit, onFinish }) {
           </button>
           <DropdownMenu.Root>
             <DropdownMenu.Trigger asChild>
-              <button type="button" aria-label="Change note color" disabled={editing}>
+              <button type="button" className="gamepad-button--palette" aria-label="Change note color" disabled={editing}>
                 <Palette size={17} />
               </button>
             </DropdownMenu.Trigger>
@@ -1144,6 +1144,7 @@ function Note({ note, treatment, editing, onArchive, onEdit, onFinish }) {
           </DropdownMenu.Root>
           <button
             type="button"
+            className="gamepad-button--danger"
             aria-label="Archive note"
             disabled={editing}
             onClick={(event) => onArchive(note, event.currentTarget)}
@@ -1186,16 +1187,18 @@ function ArchivedNote({
           <button
             className="delete-note-permanently"
             type="button"
+            aria-label="Delete permanently"
             onClick={(event) => onDelete(note, event.currentTarget)}
           >
-            <X size={15} /> Delete permanently
+            <X size={15} />
           </button>
           <button
             className="restore-note"
             type="button"
+            aria-label="Restore"
             onClick={(event) => onRestore(note, event.currentTarget)}
           >
-            <Pin size={15} /> Restore
+            <Pin size={15} />
           </button>
         </div>
       </header>

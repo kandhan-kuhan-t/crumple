@@ -179,21 +179,142 @@ a:focus-visible {
   backdrop-filter: blur(10px) saturate(120%);
 }
 
-.button--icon:hover,
-.button--icon[aria-pressed='true'],
-.icon-button:hover,
-.icon-button[aria-pressed='true'] {
-  background: var(--accent-soft);
-  border-color: color-mix(in srgb, var(--accent) 35%, #c8c6c0);
-  box-shadow: inset 0 1px rgb(255 255 255 / 62%), inset 0 -1px color-mix(in srgb, var(--ink) 10%, transparent), 0 2px 4px color-mix(in srgb, var(--ink) 14%, transparent);
+/* Gamepad-style physical icon buttons */
+.button--icon,
+.icon-button,
+.note-actions button,
+.delete-note-permanently,
+.restore-note {
+  --gamepad-face: #d9d7d1;
+  --gamepad-face-dark: #b9b7b1;
+  --gamepad-rim: #a09e98;
+  --gamepad-icon: #2f2f2f;
+  --gamepad-lift: 2px;
+  --gamepad-size: 40px;
+
+  width: var(--gamepad-size);
+  min-width: var(--gamepad-size);
+  height: var(--gamepad-size);
+  min-height: var(--gamepad-size);
+  padding: 0;
+  border: 2px solid var(--gamepad-rim);
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse 92% 72% at 50% 24%, color-mix(in srgb, #ffffff 62%, var(--gamepad-face)) 0%, var(--gamepad-face) 44%, var(--gamepad-face-dark) 100%);
+  color: var(--gamepad-icon);
+  box-shadow:
+    inset 0 2px 4px rgb(255 255 255 / 74%),
+    inset 0 -4px 6px rgb(0 0 0 / 16%),
+    0 var(--gamepad-lift) 0 var(--gamepad-rim),
+    0 calc(var(--gamepad-lift) + 3px) 7px rgb(0 0 0 / 20%);
+  transform: translateY(calc(var(--gamepad-lift) * -1));
+  backdrop-filter: none;
+  transition: transform 100ms ease, box-shadow 100ms ease, filter 100ms ease;
 }
 
-.button--icon:not(.theme-button) > svg,
-.button--icon:not(.theme-button) .transfer-icon > svg,
-.icon-button:not(.theme-button) > svg,
-.icon-button:not(.theme-button) .transfer-icon > svg {
-  stroke-width: 2.55;
-  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 58%)) drop-shadow(0 1px 1px color-mix(in srgb, var(--ink) 22%, transparent));
+.note-actions button,
+.delete-note-permanently,
+.restore-note {
+  --gamepad-size: 32px;
+  --gamepad-lift: 1px;
+  border-width: 1.5px;
+  box-shadow:
+    inset 0 1px 3px rgb(255 255 255 / 74%),
+    inset 0 -3px 5px rgb(0 0 0 / 15%),
+    0 var(--gamepad-lift) 0 var(--gamepad-rim),
+    0 calc(var(--gamepad-lift) + 2px) 5px rgb(0 0 0 / 18%);
+}
+
+.button--icon:hover:not(:disabled),
+.icon-button:hover:not(:disabled),
+.note-actions button:hover:not(:disabled),
+.delete-note-permanently:hover:not(:disabled),
+.restore-note:hover:not(:disabled) {
+  filter: brightness(1.04);
+  transform: translateY(calc(var(--gamepad-lift) * -1 - 1px));
+  box-shadow:
+    inset 0 2px 4px rgb(255 255 255 / 78%),
+    inset 0 -4px 6px rgb(0 0 0 / 14%),
+    0 calc(var(--gamepad-lift) + 1px) 0 var(--gamepad-rim),
+    0 calc(var(--gamepad-lift) + 4px) 9px rgb(0 0 0 / 22%);
+}
+
+.button--icon:active:not(:disabled),
+.icon-button:active:not(:disabled),
+.note-actions button:active:not(:disabled),
+.delete-note-permanently:active:not(:disabled),
+.restore-note:active:not(:disabled),
+.button--icon[aria-pressed='true']:not(:disabled),
+.icon-button[aria-pressed='true']:not(:disabled) {
+  transform: translateY(1px);
+  filter: none;
+  box-shadow:
+    inset 0 2px 5px rgb(0 0 0 / 22%),
+    inset 0 -1px 2px rgb(255 255 255 / 34%),
+    0 1px 0 var(--gamepad-rim),
+    0 2px 3px rgb(0 0 0 / 14%);
+}
+
+.button--icon:disabled,
+.icon-button:disabled,
+.note-actions button:disabled {
+  opacity: .48;
+  cursor: not-allowed;
+  transform: translateY(0);
+  filter: saturate(.72);
+}
+
+.button--icon > svg,
+.button--icon .transfer-icon > svg,
+.icon-button > svg,
+.icon-button .transfer-icon > svg,
+.note-actions button > svg,
+.delete-note-permanently > svg,
+.restore-note > svg {
+  stroke-width: 2.45;
+  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 42%)) drop-shadow(0 1px 1px rgb(0 0 0 / 28%));
+}
+
+.button--icon:has(.transfer-icon--export) {
+  --gamepad-face: #f26a58;
+  --gamepad-face-dark: #cf4738;
+  --gamepad-rim: #a83224;
+  --gamepad-icon: #fff8f6;
+}
+
+.button--icon:has(.transfer-icon--import) {
+  --gamepad-face: #6f93d8;
+  --gamepad-face-dark: #4d71b8;
+  --gamepad-rim: #3d5d9c;
+  --gamepad-icon: #f3f7ff;
+}
+
+.button--icon.palette-button,
+.icon-button.palette-button,
+.note-actions .gamepad-button--palette {
+  --gamepad-face: #9a6be8;
+  --gamepad-face-dark: #7448c8;
+  --gamepad-rim: #5a34a4;
+  --gamepad-icon: #faf5ff;
+}
+
+.note-actions .gamepad-button--danger,
+.delete-note-permanently {
+  --gamepad-face: #ef6a62;
+  --gamepad-face-dark: #c94840;
+  --gamepad-rim: #a3322c;
+  --gamepad-icon: #fff6f5;
+}
+
+.restore-note,
+.note-actions .gamepad-button--restore {
+  --gamepad-face: #4fbf78;
+  --gamepad-face-dark: #2f9f58;
+  --gamepad-rim: #248048;
+  --gamepad-icon: #f2fff7;
 }
 
 .palette-button,
@@ -209,27 +330,18 @@ a:focus-visible {
   width: 24px;
   height: 24px;
   place-items: center;
-  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 70%));
+  color: currentColor;
 }
 
-.transfer-icon--export { color: #e85d4a; }
-.transfer-icon--import { color: #5a78be; }
-
-/* The light emboss used on toolbar glyphs turns hazy against dark chrome. */
 .app--dark .button--icon:not(.theme-button) > svg,
 .app--dark .button--icon:not(.theme-button) .transfer-icon > svg,
-.app--dark .transfer-icon,
+.app--dark .icon-button:not(.theme-button) > svg,
+.app--dark .note-actions button > svg,
 .storybook-canvas[data-theme='dark'] .button--icon:not(.theme-button) > svg,
 .storybook-canvas[data-theme='dark'] .button--icon:not(.theme-button) .transfer-icon > svg,
-.storybook-canvas[data-theme='dark'] .transfer-icon {
-  filter: none;
+.storybook-canvas[data-theme='dark'] .icon-button:not(.theme-button) > svg {
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 42%));
 }
-
-.app--dark .transfer-icon--export,
-.storybook-canvas[data-theme='dark'] .transfer-icon--export { color: #ff927e; }
-
-.app--dark .transfer-icon--import,
-.storybook-canvas[data-theme='dark'] .transfer-icon--import { color: #9dbdff; }
 
 .palette-button-icon,
 .theme-button-icon {
@@ -241,8 +353,8 @@ a:focus-visible {
 }
 
 .palette-button-icon {
-  color: #7a4bda;
-  filter: drop-shadow(0 1px 0 #fff) drop-shadow(0 2px 1px color-mix(in srgb, #4d2b93 36%, transparent));
+  color: currentColor;
+  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 42%)) drop-shadow(0 1px 1px rgb(0 0 0 / 28%));
 }
 
 .palette-button-icon::after {
@@ -258,37 +370,19 @@ a:focus-visible {
   transform: rotate(-20deg);
 }
 
-.theme-button {
-  border-color: color-mix(in srgb, var(--ink) 18%, transparent);
-  background: color-mix(in srgb, var(--chrome) 88%, var(--canvas));
-  box-shadow: inset 0 1px rgb(255 255 255 / 56%), inset 0 -1px color-mix(in srgb, var(--ink) 10%, transparent), 0 1px 2px color-mix(in srgb, var(--ink) 11%, transparent);
-  transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease;
-}
-
-.theme-button:hover {
-  transform: translateY(-1px);
-  background: color-mix(in srgb, var(--chrome) 74%, var(--accent-soft));
-  box-shadow: inset 0 1px rgb(255 255 255 / 58%), inset 0 -1px color-mix(in srgb, var(--ink) 14%, transparent), 0 3px 5px color-mix(in srgb, var(--ink) 17%, transparent);
-}
-
-.theme-button:active {
-  transform: translateY(1px);
-  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--ink) 18%, transparent), 0 1px 1px color-mix(in srgb, var(--ink) 12%, transparent);
-}
-
 .theme-button--dark {
-  background: linear-gradient(145deg, #53658d, #364563);
-  border-color: #64779e;
+  --gamepad-face: #5a6f9c;
+  --gamepad-face-dark: #3d5278;
+  --gamepad-rim: #2f4268;
+  --gamepad-icon: #edf3ff;
 }
-
-.theme-button--dark:hover { background: linear-gradient(145deg, #6074a0, #405272); }
 
 .theme-button--light {
-  background: linear-gradient(145deg, #fffdf1, #f8df9f);
-  border-color: #d9b36c;
+  --gamepad-face: #ffe9a8;
+  --gamepad-face-dark: #e8c86a;
+  --gamepad-rim: #c9a24a;
+  --gamepad-icon: #5a4210;
 }
-
-.theme-button--light:hover { background: linear-gradient(145deg, #fffef7, #fbe7b1); }
 
 .theme-button-moon {
   color: #d8e5ff;
@@ -530,9 +624,7 @@ a:focus-visible {
   border-bottom: 1px solid #00000020;
 }
 
-.move-handle,
-.note-actions button,
-.restore-note {
+.move-handle {
   min-width: 32px;
   min-height: 32px;
   border: 1px solid transparent;
@@ -547,11 +639,9 @@ a:focus-visible {
 .move-handle:active { cursor: grabbing; }
 .move-handle:disabled { cursor: default; }
 
-.move-handle:hover:not(:disabled),
-.note-actions button:hover:not(:disabled),
-.restore-note:hover { background: #ffffff72; border-color: #00000024; }
+.move-handle:hover:not(:disabled) { background: #ffffff72; border-color: #00000024; }
 
-.note-actions { display: flex; gap: 3px; }
+.note-actions { display: flex; gap: 5px; align-items: center; }
 .note-actions button:disabled, .move-handle:disabled { opacity: .45; }
 
 .markdown-view {
@@ -770,25 +860,7 @@ a:focus-visible {
 .archive-delete-confirmation .secondary-button { min-height: 34px; padding: 5px 9px; font-size: 12px; }
 
 .archived-note { position: relative; width: 100%; }
-.archived-note-actions { display: flex; align-items: center; gap: 4px; }
-.restore-note { gap: 5px; padding: 4px 8px; font-size: 12px; font-weight: 700; }
-.delete-note-permanently {
-  min-height: 32px;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  border: 1px solid transparent;
-  border-radius: 7px;
-  background: transparent;
-  padding: 4px 7px;
-  color: #9b3028;
-  font-size: 11px;
-  font-weight: 700;
-}
-.delete-note-permanently:hover {
-  border-color: #c8655d;
-  background: #fff2f0a8;
-}
+.archived-note-actions { display: flex; align-items: center; gap: 5px; }
 .empty-board { margin: 40px; }
 
 @media (max-width: 760px) {
