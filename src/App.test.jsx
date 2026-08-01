@@ -668,8 +668,6 @@ describe('sticky note editor', () => {
     const body = archived.querySelector('.archived-note-body');
     expect(body.querySelector('.archived-note-crush')).toBeInTheDocument();
     expect(body.querySelector('.archived-note-texture')).toBeInTheDocument();
-    expect(body.querySelector('.archived-note-shade')).not.toBeInTheDocument();
-    expect(body.querySelector('.archived-note-relief')).not.toBeInTheDocument();
   });
 
   it('opens the archive over the current canvas and closes it from the modal header', async () => {

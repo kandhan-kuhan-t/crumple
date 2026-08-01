@@ -787,7 +787,6 @@ a:focus-visible {
   flex-direction: column;
   overflow: hidden;
   border-radius: 0 0 7px 7px;
-  isolation: isolate;
 }
 
 .archived-note-crumple-defs {
@@ -815,15 +814,14 @@ a:focus-visible {
 
 .archived-note-texture {
   position: absolute;
-  inset: -8%;
+  inset: 0;
   z-index: 2;
   pointer-events: none;
   background-position: center;
   background-repeat: no-repeat;
-  background-size: cover;
-  opacity: 0.9;
-  transform-origin: center center;
-  mix-blend-mode: overlay;
+  background-size: 100% 100%;
+  opacity: 0.42;
+  mix-blend-mode: screen;
 }
 
 .archived-note-actions { display: flex; align-items: center; gap: 4px; }
