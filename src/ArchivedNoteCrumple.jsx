@@ -10,14 +10,14 @@ export function ArchivedNoteCrumple({
   shaderParams = {},
   children,
 }) {
-  const captureRef = useRef(null);
+  const contentRef = useRef(null);
   const [image, setImage] = useState(null);
   const [failed, setFailed] = useState(false);
   const params = archivedCrumpleParams(seed, surfaceColor, shaderParams);
 
   useEffect(() => {
     let cancelled = false;
-    const node = captureRef.current;
+    const node = contentRef.current;
     if (!node) return undefined;
 
     const capture = async () => {
@@ -51,16 +51,17 @@ export function ArchivedNoteCrumple({
     };
   }, [captureKey, params.colorBack]);
 
+  const showShader = Boolean(image) && !failed;
+
   return (
     <div className="archived-note-crumple">
       <div
-        ref={captureRef}
-        className="archived-note-crumple__capture"
-        aria-hidden="true"
+        ref={contentRef}
+        className={`archived-note-crumple__content${showShader ? ' archived-note-crumple__content--hidden' : ''}`}
       >
         {children}
       </div>
-      {image && !failed ? (
+      {showShader ? (
         <div className="archived-note-crumple__shader" aria-hidden="true">
           <PaperTexture
             image={image}
@@ -69,9 +70,7 @@ export function ArchivedNoteCrumple({
             {...params}
           />
         </div>
-      ) : (
-        <div className="archived-note-crumple__fallback">{children}</div>
-      )}
+      ) : null}
     </div>
   );
 }

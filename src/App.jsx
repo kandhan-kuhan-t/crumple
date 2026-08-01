@@ -47,7 +47,6 @@ import {
   noteTreatmentSupportsTransparent,
   noteTreatment as resolveNoteTreatment,
 } from './noteTreatments';
-import { ArchivedNoteCrumple } from './ArchivedNoteCrumple';
 
 const COLORS = [
   { id: 'sun', label: 'Yellow' },
@@ -1177,6 +1176,22 @@ function ArchivedNote({
   const treatmentStyle = animationTreatment.surfaceOverride
     ? { '--note-surface': animationTreatment.surface }
     : {};
+  const [CrumpleBody, setCrumpleBody] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    import('./ArchivedNoteCrumple')
+      .then((module) => {
+        if (!cancelled) setCrumpleBody(() => module.ArchivedNoteCrumple);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const noteBody = <MarkdownView source={note.content} />;
+
   return (
     <article
       className={`note archived-note note-${note.color} note-treatment-${treatment}`}
@@ -1204,16 +1219,17 @@ function ArchivedNote({
         </div>
       </header>
       <div className="archived-note-body">
-        <div className="sr-only">
-          <MarkdownView source={note.content} />
-        </div>
-        <ArchivedNoteCrumple
-          seed={note.id}
-          surfaceColor={animationTreatment.surface}
-          captureKey={`${note.id}:${note.content}:${note.color}:${treatment}`}
-        >
-          <MarkdownView source={note.content} />
-        </ArchivedNoteCrumple>
+        {CrumpleBody ? (
+          <CrumpleBody
+            seed={note.id}
+            surfaceColor={animationTreatment.surface}
+            captureKey={`${note.id}:${note.content}:${note.color}:${treatment}`}
+          >
+            {noteBody}
+          </CrumpleBody>
+        ) : (
+          noteBody
+        )}
       </div>
     </article>
   );

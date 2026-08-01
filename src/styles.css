@@ -874,7 +874,11 @@ a:focus-visible {
   display: flex;
   flex-direction: column;
 }
-.archived-note-crumple__capture {
+.archived-note-crumple__content {
+  flex: 1;
+  min-height: 166px;
+}
+.archived-note-crumple__content--hidden {
   position: absolute;
   inset: 0;
   opacity: 0;
@@ -890,10 +894,6 @@ a:focus-visible {
   display: block;
   width: 100% !important;
   height: 100% !important;
-}
-.archived-note-crumple__fallback {
-  flex: 1;
-  min-height: 166px;
 }
 .archived-note-actions { display: flex; align-items: center; gap: 5px; }
 .empty-board { margin: 40px; }
