@@ -377,7 +377,7 @@ function BurnFlight({ flight, onComplete }) {
         }}
       >
         <header className="note-bar"><PinOff size={17} /></header>
-        <ArchivedNoteCrumpleBody noteId={flight.note.id}>
+        <ArchivedNoteCrumpleBody noteId={flight.note.id} noteColor={flight.note.color}>
           <MarkdownView source={flight.note.content} />
         </ArchivedNoteCrumpleBody>
       </article>
@@ -1203,7 +1203,7 @@ function ArchivedNote({
             </button>
           </div>
         </header>
-        <ArchivedNoteCrumpleBody noteId={note.id}>
+        <ArchivedNoteCrumpleBody noteId={note.id} noteColor={note.color}>
           <MarkdownView source={note.content} />
         </ArchivedNoteCrumpleBody>
       </article>

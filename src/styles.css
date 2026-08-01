@@ -787,6 +787,7 @@ a:focus-visible {
   flex-direction: column;
   overflow: hidden;
   border-radius: 0 0 7px 7px;
+  isolation: isolate;
 }
 
 .archived-note-crumple-defs {
@@ -804,6 +805,7 @@ a:focus-visible {
   min-height: 0;
   display: flex;
   flex-direction: column;
+  transform-origin: center center;
 }
 
 .archived-note-crush > .markdown-view {
@@ -811,14 +813,17 @@ a:focus-visible {
   min-height: 0;
 }
 
-.archived-note-relief {
+.archived-note-texture {
   position: absolute;
-  inset: 0;
+  inset: -8%;
   z-index: 2;
   pointer-events: none;
-  background: #7f7f7f;
-  mix-blend-mode: soft-light;
-  border-radius: inherit;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  opacity: 0.9;
+  transform-origin: center center;
+  mix-blend-mode: overlay;
 }
 
 .archived-note-actions { display: flex; align-items: center; gap: 4px; }

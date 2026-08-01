@@ -270,7 +270,7 @@ export function NotePreview({
     <MarkdownView source={content} onEdit={() => {}} />
   );
   const archivedBody = archived && !editing ? (
-    <ArchivedNoteCrumpleBody noteId="storybook-archived">
+    <ArchivedNoteCrumpleBody noteId="storybook-archived" noteColor={color}>
       {body}
     </ArchivedNoteCrumpleBody>
   ) : body;
