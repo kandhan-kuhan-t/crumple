@@ -633,11 +633,11 @@ describe('sticky note editor', () => {
     expect(screen.getByRole('region', { name: /archive canvas/i }))
       .toHaveStyle({ '--archive-columns': '2' });
     const second = screen.getByRole('heading', { name: 'Second' }).closest('article');
-    expect(second).toHaveStyle({ gridColumn: '2', gridRow: '1' });
+    expect(second.parentElement).toHaveStyle({ gridColumn: '2', gridRow: '1' });
 
     const first = screen.getByRole('heading', { name: 'First' }).closest('article');
     await user.click(within(first).getByRole('button', { name: /restore/i }));
-    expect(second).toHaveStyle({ gridColumn: '2', gridRow: '1' });
+    expect(second.parentElement).toHaveStyle({ gridColumn: '2', gridRow: '1' });
     expect(useBoard.getState().canvases[0].notes).toEqual(expect.arrayContaining([
       expect.objectContaining({ id: 'first', x: 40, y: 100, pinned: true }),
       expect.objectContaining({ id: 'second', x: 420, y: 170, pinned: false }),
@@ -665,7 +665,7 @@ describe('sticky note editor', () => {
     await user.click(screen.getByRole('button', { name: /open archived notes/i }));
     const archived = screen.getByRole('heading', { name: 'Crumpled note' }).closest('article');
     expect(archived).toHaveClass('archived-note');
-    expect(archived).toHaveStyle({ rotate: expect.stringMatching(/deg$/) });
+    expect(archived.style.getPropertyValue('--archive-crumple-rotate')).toMatch(/deg$/);
     expect(archived.querySelector('.archived-note-crumple')).toBeInTheDocument();
   });
 

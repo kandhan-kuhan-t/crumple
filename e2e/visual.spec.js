@@ -292,9 +292,11 @@ test('archived notes retain their stable slots when another note is restored', a
   const archive = page.getByRole('region', { name: 'Default archive canvas' });
   const firstNote = page.locator('.archived-note').filter({ hasText: 'Product direction' });
   const laterNote = page.locator('.archived-note').filter({ hasText: 'Later note' });
+  const firstSlot = page.locator('.archived-note-slot').filter({ hasText: 'Product direction' });
+  const laterSlot = page.locator('.archived-note-slot').filter({ hasText: 'Later note' });
   const archiveBox = await archive.boundingBox();
-  const firstBox = await firstNote.boundingBox();
-  const beforeRestore = await laterNote.boundingBox();
+  const firstBox = await firstSlot.boundingBox();
+  const beforeRestore = await laterSlot.boundingBox();
   expect(firstBox.x - archiveBox.x).toBeCloseTo(24, 0);
   expect(archiveBox.x + archiveBox.width - beforeRestore.x - beforeRestore.width)
     .toBeCloseTo(24, 0);
@@ -321,7 +323,7 @@ test('archived notes retain their stable slots when another note is restored', a
   await expect(page.getByText('Note restored')).toBeAttached();
   await expect(page.getByRole('region', { name: 'Default canvas' }).getByText('Product direction')).toBeVisible();
   await expect(laterNote).toBeVisible();
-  expect(await laterNote.boundingBox()).toEqual(beforeRestore);
+  expect(await laterSlot.boundingBox()).toEqual(beforeRestore);
 });
 
 test('permanently deleted archived notes burn away and leave the canvas intact', async ({ page }) => {

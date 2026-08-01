@@ -769,6 +769,11 @@ a:focus-visible {
 .archive-delete-confirmation { display: flex; align-items: center; gap: 7px; color: #7d322d; font-size: 12px; font-weight: 700; }
 .archive-delete-confirmation .secondary-button { min-height: 34px; padding: 5px 9px; font-size: 12px; }
 
+.archived-note-slot {
+  position: relative;
+  width: 100%;
+}
+
 .archived-note {
   position: relative;
   width: 100%;
@@ -854,7 +859,7 @@ a:focus-visible {
     justify-content: center;
   }
 
-  .archived-note {
+  .archived-note-slot {
     grid-column: 1 !important;
     grid-row: auto !important;
   }

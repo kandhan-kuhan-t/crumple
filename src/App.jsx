@@ -1180,32 +1180,34 @@ function ArchivedNote({
     : {};
   const crumpleStyle = archivedNoteCrumpleStyle(note.id);
   return (
-    <article
-      className={`note archived-note note-${note.color} note-treatment-${treatment}`}
-      style={{ ...position, ...treatmentStyle, ...crumpleStyle }}
-    >
-      <span className="archived-note-crumple" aria-hidden="true" />
-      <header className="note-bar">
-        <PinOff size={17} aria-label="Archived" />
-        <div className="archived-note-actions">
-          <button
-            className="delete-note-permanently"
-            type="button"
-            onClick={(event) => onDelete(note, event.currentTarget)}
-          >
-            <X size={15} /> Delete permanently
-          </button>
-          <button
-            className="restore-note"
-            type="button"
-            onClick={(event) => onRestore(note, event.currentTarget)}
-          >
-            <Pin size={15} /> Restore
-          </button>
-        </div>
-      </header>
-      <MarkdownView source={note.content} />
-    </article>
+    <div className="archived-note-slot" style={position}>
+      <article
+        className={`note archived-note note-${note.color} note-treatment-${treatment}`}
+        style={{ ...treatmentStyle, ...crumpleStyle }}
+      >
+        <span className="archived-note-crumple" aria-hidden="true" />
+        <header className="note-bar">
+          <PinOff size={17} aria-label="Archived" />
+          <div className="archived-note-actions">
+            <button
+              className="delete-note-permanently"
+              type="button"
+              onClick={(event) => onDelete(note, event.currentTarget)}
+            >
+              <X size={15} /> Delete permanently
+            </button>
+            <button
+              className="restore-note"
+              type="button"
+              onClick={(event) => onRestore(note, event.currentTarget)}
+            >
+              <Pin size={15} /> Restore
+            </button>
+          </div>
+        </header>
+        <MarkdownView source={note.content} />
+      </article>
+    </div>
   );
 }
 
