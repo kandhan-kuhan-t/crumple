@@ -668,6 +668,7 @@ describe('sticky note editor', () => {
     expect(archived).toHaveClass('archived-note');
     const body = archived.querySelector('.archived-note-body');
     expect(body.querySelector('.archived-note-crush')).toBeInTheDocument();
+    expect(body.querySelector('.archived-note-relief')).toBeInTheDocument();
     expect(body.querySelector('.archived-note-shade')).not.toBeInTheDocument();
     expect(crumpleFilterId('crumpled')).toBe('archived-crumple-warp-crumpled');
   });

@@ -811,6 +811,16 @@ a:focus-visible {
   min-height: 0;
 }
 
+.archived-note-relief {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: #7f7f7f;
+  mix-blend-mode: soft-light;
+  border-radius: inherit;
+}
+
 .archived-note-actions { display: flex; align-items: center; gap: 4px; }
 .restore-note { gap: 5px; padding: 4px 8px; font-size: 12px; font-weight: 700; }
 .delete-note-permanently {
