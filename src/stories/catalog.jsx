@@ -18,7 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { MarkdownView } from '../App';
-import { archivedNoteCrumpleStyle } from '../archivedNoteCrumple';
+import { ArchivedNoteCrumpleBody } from '../archivedNoteCrumple.jsx';
 import { Button } from '../Button';
 import { NOTE_TREATMENTS } from '../noteTreatments';
 export { NOTE_TREATMENTS } from '../noteTreatments';
@@ -249,7 +249,6 @@ export function NotePreview({
 }) {
   const editing = state === 'editing';
   const archived = state === 'archived';
-  const crumpleStyle = archived ? archivedNoteCrumpleStyle('storybook-archived') : {};
   const body = editing ? (
     <div className="markdown-view">
       <h1>Product direction</h1>
@@ -271,10 +270,9 @@ export function NotePreview({
     <MarkdownView source={content} onEdit={() => {}} />
   );
   const archivedBody = archived && !editing ? (
-    <div className="archived-note-body" style={crumpleStyle}>
+    <ArchivedNoteCrumpleBody noteId="storybook-archived">
       {body}
-      <span className="archived-note-creases" aria-hidden="true" />
-    </div>
+    </ArchivedNoteCrumpleBody>
   ) : body;
   const noteBody = (
     <>

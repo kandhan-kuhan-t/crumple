@@ -47,7 +47,7 @@ import {
   noteTreatmentSupportsTransparent,
   noteTreatment as resolveNoteTreatment,
 } from './noteTreatments';
-import { archivedNoteCrumpleStyle } from './archivedNoteCrumple';
+import { ArchivedNoteCrumpleBody } from './archivedNoteCrumple.jsx';
 
 const COLORS = [
   { id: 'sun', label: 'Yellow' },
@@ -370,7 +370,6 @@ function BurnFlight({ flight, onComplete }) {
         className={`note archived-note burn-note-ghost note-${flight.note.color} note-treatment-${flight.treatment.id} burn-family-${flight.treatment.family}`}
         style={{
           '--note-surface': flight.treatment.surface,
-          ...archivedNoteCrumpleStyle(flight.note.id),
           left: flight.sourceX - flight.width / 2,
           top: flight.sourceY - flight.height / 2,
           width: flight.width,
@@ -378,10 +377,9 @@ function BurnFlight({ flight, onComplete }) {
         }}
       >
         <header className="note-bar"><PinOff size={17} /></header>
-        <div className="archived-note-body" style={archivedNoteCrumpleStyle(flight.note.id)}>
+        <ArchivedNoteCrumpleBody noteId={flight.note.id}>
           <MarkdownView source={flight.note.content} />
-          <span className="archived-note-creases" aria-hidden="true" />
-        </div>
+        </ArchivedNoteCrumpleBody>
       </article>
       <canvas
         ref={canvasRef}
@@ -1180,7 +1178,6 @@ function ArchivedNote({
   const treatmentStyle = animationTreatment.surfaceOverride
     ? { '--note-surface': animationTreatment.surface }
     : {};
-  const crumpleStyle = archivedNoteCrumpleStyle(note.id);
   return (
     <div className="archived-note-slot" style={position}>
       <article
@@ -1206,10 +1203,9 @@ function ArchivedNote({
             </button>
           </div>
         </header>
-        <div className="archived-note-body" style={crumpleStyle}>
+        <ArchivedNoteCrumpleBody noteId={note.id}>
           <MarkdownView source={note.content} />
-          <span className="archived-note-creases" aria-hidden="true" />
-        </div>
+        </ArchivedNoteCrumpleBody>
       </article>
     </div>
   );
