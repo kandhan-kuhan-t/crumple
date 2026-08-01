@@ -47,6 +47,7 @@ import {
   noteTreatmentSupportsTransparent,
   noteTreatment as resolveNoteTreatment,
 } from './noteTreatments';
+import { ArchivedNoteCrumple } from './ArchivedNoteCrumple';
 
 const COLORS = [
   { id: 'sun', label: 'Yellow' },
@@ -1202,7 +1203,18 @@ function ArchivedNote({
           </button>
         </div>
       </header>
-      <MarkdownView source={note.content} />
+      <div className="archived-note-body">
+        <div className="sr-only">
+          <MarkdownView source={note.content} />
+        </div>
+        <ArchivedNoteCrumple
+          seed={note.id}
+          surfaceColor={animationTreatment.surface}
+          captureKey={`${note.id}:${note.content}:${note.color}:${treatment}`}
+        >
+          <MarkdownView source={note.content} />
+        </ArchivedNoteCrumple>
+      </div>
     </article>
   );
 }
