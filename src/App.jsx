@@ -47,6 +47,7 @@ import {
   noteTreatmentSupportsTransparent,
   noteTreatment as resolveNoteTreatment,
 } from './noteTreatments';
+import { archivedNoteCrumpleStyle } from './archivedNoteCrumple';
 
 const COLORS = [
   { id: 'sun', label: 'Yellow' },
@@ -369,12 +370,14 @@ function BurnFlight({ flight, onComplete }) {
         className={`note archived-note burn-note-ghost note-${flight.note.color} note-treatment-${flight.treatment.id} burn-family-${flight.treatment.family}`}
         style={{
           '--note-surface': flight.treatment.surface,
+          ...archivedNoteCrumpleStyle(flight.note.id),
           left: flight.sourceX - flight.width / 2,
           top: flight.sourceY - flight.height / 2,
           width: flight.width,
           height: flight.height,
         }}
       >
+        <span className="archived-note-crumple" aria-hidden="true" />
         <header className="note-bar"><PinOff size={17} /></header>
         <MarkdownView source={flight.note.content} />
       </article>
@@ -1175,11 +1178,13 @@ function ArchivedNote({
   const treatmentStyle = animationTreatment.surfaceOverride
     ? { '--note-surface': animationTreatment.surface }
     : {};
+  const crumpleStyle = archivedNoteCrumpleStyle(note.id);
   return (
     <article
       className={`note archived-note note-${note.color} note-treatment-${treatment}`}
-      style={{ ...position, ...treatmentStyle }}
+      style={{ ...position, ...treatmentStyle, ...crumpleStyle }}
     >
+      <span className="archived-note-crumple" aria-hidden="true" />
       <header className="note-bar">
         <PinOff size={17} aria-label="Archived" />
         <div className="archived-note-actions">

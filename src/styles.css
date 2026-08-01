@@ -769,7 +769,59 @@ a:focus-visible {
 .archive-delete-confirmation { display: flex; align-items: center; gap: 7px; color: #7d322d; font-size: 12px; font-weight: 700; }
 .archive-delete-confirmation .secondary-button { min-height: 34px; padding: 5px 9px; font-size: 12px; }
 
-.archived-note { position: relative; width: 100%; }
+.archived-note {
+  position: relative;
+  width: 100%;
+  rotate: var(--archive-crumple-rotate, -1deg);
+  scale: var(--archive-crumple-scale, 0.99);
+  clip-path: var(
+    --archive-crumple-clip,
+    polygon(1.2% 1.8%, 98.6% 1.1%, 98.2% 98.4%, 1.4% 98.7%)
+  );
+  border-radius: 7px 10px 8px 9px / 9px 7px 10px 8px;
+  overflow: hidden;
+  filter:
+    drop-shadow(0 2px 3px #00000024)
+    drop-shadow(0 8px 16px #0000001f);
+}
+
+.archived-note-crumple {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    linear-gradient(
+      var(--archive-crumple-crease-a, 30deg),
+      transparent 40%,
+      #0000001a 42% 45%,
+      transparent 47%
+    ),
+    linear-gradient(
+      var(--archive-crumple-crease-b, 138deg),
+      transparent 48%,
+      #ffffff42 50% 53%,
+      transparent 55%
+    ),
+    linear-gradient(
+      var(--archive-crumple-crease-c, 74deg),
+      transparent 62%,
+      #00000012 64% 66%,
+      transparent 68%
+    ),
+    radial-gradient(ellipse 44% 30% at 74% 24%, #00000012, transparent 72%),
+    radial-gradient(ellipse 36% 34% at 18% 80%, #ffffff2e, transparent 70%),
+    radial-gradient(ellipse 22% 18% at 46% 52%, #0000000a, transparent 74%);
+  mix-blend-mode: multiply;
+  opacity: 0.78;
+  box-shadow:
+    inset 5px 4px 10px #00000014,
+    inset -4px -6px 12px #00000010,
+    inset 14px -3px 8px #ffffff30,
+    inset -10px 8px 9px #0000000c;
+}
+
 .archived-note-actions { display: flex; align-items: center; gap: 4px; }
 .restore-note { gap: 5px; padding: 4px 8px; font-size: 12px; font-weight: 700; }
 .delete-note-permanently {

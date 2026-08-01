@@ -223,6 +223,29 @@ export const InteractionStates = {
   ),
 };
 
+export const ArchivedCrumple = {
+  parameters: {
+    docs: {
+      description: {
+        story: 'Archived notes keep their content readable but gain a subtle crumpled, discarded-paper texture.',
+      },
+    },
+  },
+  render: () => (
+    <section className="storybook-section">
+      <h2>Archived crumple</h2>
+      <p>Each discarded note gets a deterministic crease pattern and slightly irregular silhouette.</p>
+      <div className="storybook-grid">
+        {NOTE_COLORS.map((color) => (
+          <div className="storybook-stage" key={color.id}>
+            <NotePreview state="archived" color={color.id} />
+          </div>
+        ))}
+      </div>
+    </section>
+  ),
+};
+
 export const EmptyCanvas = {
   render: () => (
     <div className="storybook-stage">

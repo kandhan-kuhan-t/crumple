@@ -655,6 +655,20 @@ describe('sticky note editor', () => {
     expect(container.querySelector('.board-hint')).not.toBeInTheDocument();
   });
 
+  it('shows a crumpled texture overlay on archived notes in the archive modal', async () => {
+    resetBoard([
+      { id: 'crumpled', content: '# Crumpled note', color: 'sun', x: 40, y: 100, pinned: false, updatedAt: 1 },
+    ]);
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: /open archived notes/i }));
+    const archived = screen.getByRole('heading', { name: 'Crumpled note' }).closest('article');
+    expect(archived).toHaveClass('archived-note');
+    expect(archived).toHaveStyle({ rotate: expect.stringMatching(/deg$/) });
+    expect(archived.querySelector('.archived-note-crumple')).toBeInTheDocument();
+  });
+
   it('opens the archive over the current canvas and closes it from the modal header', async () => {
     resetBoard([
       { id: 'current', content: '# Current canvas note', color: 'sun', x: 40, y: 100, pinned: true, updatedAt: 1 },

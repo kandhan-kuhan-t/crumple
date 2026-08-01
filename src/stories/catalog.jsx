@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { MarkdownView } from '../App';
+import { archivedNoteCrumpleStyle } from '../archivedNoteCrumple';
 import { Button } from '../Button';
 import { NOTE_TREATMENTS } from '../noteTreatments';
 export { NOTE_TREATMENTS } from '../noteTreatments';
@@ -248,12 +249,15 @@ export function NotePreview({
 }) {
   const editing = state === 'editing';
   const archived = state === 'archived';
+  const crumpleStyle = archived ? archivedNoteCrumpleStyle('storybook-archived') : {};
 
   return (
     <article
       className={`note note-${color} note-treatment-${treatment} ${editing ? 'is-editing' : ''} ${archived ? 'archived-note' : ''}`}
+      style={crumpleStyle}
       aria-label={`${color} note, ${state}, ${treatment}`}
     >
+      {archived && <span className="archived-note-crumple" aria-hidden="true" />}
       <header className="note-bar">
         {archived ? (
           <span>Archived note</span>
