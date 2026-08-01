@@ -267,10 +267,6 @@ export function NotePreview({
         <li>Render everything else</li>
       </ul>
     </div>
-  ) : archived ? (
-    <div className="archived-note-visual" style={crumpleStyle}>
-      <MarkdownView source={content} onEdit={() => {}} />
-    </div>
   ) : (
     <MarkdownView source={content} onEdit={() => {}} />
   );
@@ -308,9 +304,11 @@ export function NotePreview({
   return (
     <article
       className={`note note-${color} note-treatment-${treatment} ${editing ? 'is-editing' : ''} ${archived ? 'archived-note' : ''}`}
+      style={crumpleStyle}
       aria-label={`${color} note, ${state}, ${treatment}`}
     >
       {noteBody}
+      {archived && <span className="archived-note-creases" aria-hidden="true" />}
     </article>
   );
 }

@@ -378,9 +378,8 @@ function BurnFlight({ flight, onComplete }) {
         }}
       >
         <header className="note-bar"><PinOff size={17} /></header>
-        <div className="archived-note-visual" style={archivedNoteCrumpleStyle(flight.note.id)}>
-          <MarkdownView source={flight.note.content} />
-        </div>
+        <MarkdownView source={flight.note.content} />
+        <span className="archived-note-creases" aria-hidden="true" />
       </article>
       <canvas
         ref={canvasRef}
@@ -1184,7 +1183,7 @@ function ArchivedNote({
     <div className="archived-note-slot" style={position}>
       <article
         className={`note archived-note note-${note.color} note-treatment-${treatment}`}
-        style={treatmentStyle}
+        style={{ ...treatmentStyle, ...crumpleStyle }}
       >
         <header className="note-bar">
           <PinOff size={17} aria-label="Archived" />
@@ -1205,9 +1204,8 @@ function ArchivedNote({
             </button>
           </div>
         </header>
-        <div className="archived-note-visual" style={crumpleStyle}>
-          <MarkdownView source={note.content} />
-        </div>
+        <MarkdownView source={note.content} />
+        <span className="archived-note-creases" aria-hidden="true" />
       </article>
     </div>
   );

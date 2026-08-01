@@ -6,10 +6,10 @@ describe('archivedNoteCrumpleStyle', () => {
     expect(archivedNoteCrumpleStyle('archive-two')).toEqual(archivedNoteCrumpleStyle('archive-two'));
   });
 
-  it('varies rotation and clip-path between different archived notes', () => {
+  it('varies crease angles between different archived notes', () => {
     const first = archivedNoteCrumpleStyle('archive-one');
     const second = archivedNoteCrumpleStyle('archive-two');
-    expect(first['--archive-crumple-transform']).not.toBe(second['--archive-crumple-transform']);
-    expect(first['--archive-crumple-clip']).not.toMatch(second['--archive-crumple-clip']);
+    expect(first['--archive-crumple-crease-a']).not.toBe(second['--archive-crumple-crease-a']);
+    expect(first['--archive-crumple-crease-b']).not.toMatch(second['--archive-crumple-crease-b']);
   });
 });

@@ -665,9 +665,8 @@ describe('sticky note editor', () => {
     await user.click(screen.getByRole('button', { name: /open archived notes/i }));
     const archived = screen.getByRole('heading', { name: 'Crumpled note' }).closest('article');
     expect(archived).toHaveClass('archived-note');
-    const visual = archived.querySelector('.archived-note-visual');
-    expect(visual.style.getPropertyValue('--archive-crumple-transform')).toMatch(/rotate\(/);
-    expect(visual).toBeInTheDocument();
+    expect(archived.style.getPropertyValue('--archive-crumple-crease-a')).toMatch(/deg$/);
+    expect(archived.querySelector('.archived-note-creases')).toBeInTheDocument();
   });
 
   it('opens the archive over the current canvas and closes it from the modal header', async () => {
