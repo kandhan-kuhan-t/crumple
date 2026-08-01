@@ -777,65 +777,128 @@ a:focus-visible {
 .archived-note {
   position: relative;
   width: 100%;
-  rotate: var(--archive-crumple-rotate, -2.5deg);
-  scale: var(--archive-crumple-scale, 0.96);
-  skew: var(--archive-crumple-skew, -1deg);
-  clip-path: var(
-    --archive-crumple-clip,
-    polygon(2.8% 3.6%, 97.1% 1.4%, 96.4% 96.8%, 1.8% 97.2%)
-  );
-  border-radius: 11px 16px 9px 14px / 13px 8px 15px 10px;
-  overflow: hidden;
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
   filter:
-    brightness(0.97)
-    contrast(1.04)
-    drop-shadow(0 3px 5px #00000030)
-    drop-shadow(0 10px 20px #00000028);
+    drop-shadow(0 4px 7px #00000038)
+    drop-shadow(0 12px 24px #0000002e);
 }
 
-.archived-note-crumple {
-  position: absolute;
+.archived-note-visual {
+  position: relative;
+  flex: 1;
+  min-height: 166px;
+  display: flex;
+  flex-direction: column;
+  transform: var(--archive-crumple-transform, rotate(-4deg) skewX(-2deg) scale(0.95));
+  transform-origin: 52% 48%;
+  clip-path: var(
+    --archive-crumple-clip,
+    polygon(3% 5%, 18% 2%, 82% 4%, 97% 10%, 98% 42%, 96% 94%, 72% 98%, 8% 96%, 2% 58%)
+  );
+  border-radius: 0 0 14px 18px / 0 0 12px 17px;
+  overflow: hidden;
+  filter:
+    brightness(0.94)
+    contrast(1.08)
+    saturate(0.92);
+}
+
+.archived-note > .note-bar {
+  position: relative;
   z-index: 2;
+  filter: brightness(0.96) contrast(1.03);
+  box-shadow: inset 0 -1px 0 #00000012;
+}
+
+.archived-note-visual::before,
+.archived-note-visual::after {
+  position: absolute;
   inset: 0;
+  z-index: 4;
   pointer-events: none;
   border-radius: inherit;
+  content: '';
+}
+
+.archived-note-visual::before {
+  opacity: 0.94;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E"),
+    linear-gradient(
+      var(--archive-crumple-crease-a, 28deg),
+      transparent 28%,
+      #00000052 29.2%,
+      #ffffff8a 30.4%,
+      #00000038 32%,
+      transparent 35%
+    ),
+    linear-gradient(
+      var(--archive-crumple-crease-b, 142deg),
+      transparent 36%,
+      #00000045 37.5%,
+      #ffffff7a 38.8%,
+      #00000030 40.5%,
+      transparent 44%
+    ),
+    linear-gradient(
+      var(--archive-crumple-crease-c, 68deg),
+      transparent 52%,
+      #00000040 53.5%,
+      #ffffff70 54.8%,
+      #00000028 56.5%,
+      transparent 60%
+    ),
+    linear-gradient(
+      var(--archive-crumple-crease-d, -18deg),
+      transparent 64%,
+      #00000036 65.5%,
+      #ffffff66 66.8%,
+      transparent 69%
+    ),
+    linear-gradient(
+      var(--archive-crumple-crease-e, 108deg),
+      transparent 18%,
+      #00000030 19.5%,
+      #ffffff62 20.8%,
+      transparent 23%
+    ),
+    radial-gradient(ellipse 52% 38% at 78% 20%, #00000030, transparent 66%),
+    radial-gradient(ellipse 46% 42% at 12% 82%, #ffffff4a, transparent 62%),
+    radial-gradient(ellipse 34% 28% at 48% 54%, #00000024, transparent 68%);
+  background-size: 180px 180px, auto, auto, auto, auto, auto, auto, auto, auto;
+  box-shadow:
+    inset 10px 8px 20px #00000030,
+    inset -9px -12px 22px #00000024,
+    inset 20px -6px 14px #ffffff42,
+    inset -16px 14px 16px #0000001a,
+    inset 0 0 36px #0000001e;
+}
+
+.archived-note-visual::after {
+  opacity: 0.88;
   background:
     linear-gradient(
-      var(--archive-crumple-crease-a, 30deg),
-      transparent 34%,
-      #00000030 37% 43%,
-      transparent 46%
+      calc(var(--archive-crumple-crease-a, 28deg) + 24deg),
+      transparent 44%,
+      #0000002e 45.5%,
+      transparent 47%
     ),
     linear-gradient(
-      var(--archive-crumple-crease-b, 138deg),
-      transparent 42%,
-      #ffffff66 45% 51%,
-      transparent 54%
-    ),
-    linear-gradient(
-      var(--archive-crumple-crease-c, 74deg),
-      transparent 56%,
-      #00000024 58% 63%,
-      transparent 66%
-    ),
-    linear-gradient(
-      var(--archive-crumple-crease-d, -12deg),
-      transparent 68%,
-      #0000001c 70% 74%,
-      transparent 77%
-    ),
-    radial-gradient(ellipse 48% 34% at 76% 22%, #00000022, transparent 68%),
-    radial-gradient(ellipse 42% 38% at 14% 78%, #ffffff42, transparent 64%),
-    radial-gradient(ellipse 28% 24% at 44% 50%, #00000016, transparent 70%),
-    radial-gradient(ellipse 20% 18% at 82% 68%, #00000014, transparent 72%);
-  mix-blend-mode: multiply;
-  opacity: 0.94;
+      calc(var(--archive-crumple-crease-c, 68deg) - 18deg),
+      transparent 72%,
+      #00000024 73.5%,
+      transparent 75%
+    );
   box-shadow:
-    inset 8px 6px 16px #00000024,
-    inset -7px -10px 18px #0000001c,
-    inset 18px -5px 12px #ffffff38,
-    inset -14px 12px 14px #00000014,
-    inset 0 0 28px #00000012;
+    inset 0 0 0 1px #0000001f,
+    inset 0 0 0 2px #ffffff2e;
+}
+
+.note.archived-note .archived-note-visual > .markdown-view {
+  flex: 1;
+  min-height: 0;
 }
 
 .archived-note-actions { display: flex; align-items: center; gap: 4px; }

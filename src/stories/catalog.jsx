@@ -250,14 +250,32 @@ export function NotePreview({
   const editing = state === 'editing';
   const archived = state === 'archived';
   const crumpleStyle = archived ? archivedNoteCrumpleStyle('storybook-archived') : {};
-
-  return (
-    <article
-      className={`note note-${color} note-treatment-${treatment} ${editing ? 'is-editing' : ''} ${archived ? 'archived-note' : ''}`}
-      style={crumpleStyle}
-      aria-label={`${color} note, ${state}, ${treatment}`}
-    >
-      {archived && <span className="archived-note-crumple" aria-hidden="true" />}
+  const body = editing ? (
+    <div className="markdown-view">
+      <h1>Product direction</h1>
+      <p className="active-markdown-block">
+        <textarea
+          className="inline-block-editor"
+          aria-label="Edit Markdown block"
+          rows={2}
+          readOnly
+          value="Keep the canvas **calm** and the note source exact."
+        />
+      </p>
+      <ul>
+        <li>One focused editor</li>
+        <li>Render everything else</li>
+      </ul>
+    </div>
+  ) : archived ? (
+    <div className="archived-note-visual" style={crumpleStyle}>
+      <MarkdownView source={content} onEdit={() => {}} />
+    </div>
+  ) : (
+    <MarkdownView source={content} onEdit={() => {}} />
+  );
+  const noteBody = (
+    <>
       <header className="note-bar">
         {archived ? (
           <span>Archived note</span>
@@ -283,26 +301,16 @@ export function NotePreview({
           )}
         </div>
       </header>
-      {editing ? (
-        <div className="markdown-view">
-          <h1>Product direction</h1>
-          <p className="active-markdown-block">
-            <textarea
-              className="inline-block-editor"
-              aria-label="Edit Markdown block"
-              rows={2}
-              readOnly
-              value="Keep the canvas **calm** and the note source exact."
-            />
-          </p>
-          <ul>
-            <li>One focused editor</li>
-            <li>Render everything else</li>
-          </ul>
-        </div>
-      ) : (
-        <MarkdownView source={content} onEdit={() => {}} />
-      )}
+      {body}
+    </>
+  );
+
+  return (
+    <article
+      className={`note note-${color} note-treatment-${treatment} ${editing ? 'is-editing' : ''} ${archived ? 'archived-note' : ''}`}
+      aria-label={`${color} note, ${state}, ${treatment}`}
+    >
+      {noteBody}
     </article>
   );
 }

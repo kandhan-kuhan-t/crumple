@@ -9,7 +9,7 @@ describe('archivedNoteCrumpleStyle', () => {
   it('varies rotation and clip-path between different archived notes', () => {
     const first = archivedNoteCrumpleStyle('archive-one');
     const second = archivedNoteCrumpleStyle('archive-two');
-    expect(first['--archive-crumple-rotate']).not.toBe(second['--archive-crumple-rotate']);
+    expect(first['--archive-crumple-transform']).not.toBe(second['--archive-crumple-transform']);
     expect(first['--archive-crumple-clip']).not.toMatch(second['--archive-crumple-clip']);
   });
 });
