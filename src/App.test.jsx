@@ -534,7 +534,9 @@ describe('sticky note editor', () => {
       })),
       close: vi.fn(),
     };
-    vi.stubGlobal('AudioContext', vi.fn(() => audioContext));
+    vi.stubGlobal('AudioContext', vi.fn(function MockAudioContext() {
+      return audioContext;
+    }));
 
     const user = userEvent.setup();
     render(<App />);
@@ -607,7 +609,9 @@ describe('sticky note editor', () => {
       createGain: vi.fn(gain),
       close: vi.fn(),
     };
-    vi.stubGlobal('AudioContext', vi.fn(() => audioContext));
+    vi.stubGlobal('AudioContext', vi.fn(function MockAudioContext() {
+      return audioContext;
+    }));
 
     const user = userEvent.setup();
     render(<App />);
@@ -762,7 +766,9 @@ describe('sticky note editor', () => {
       })),
       close: vi.fn(),
     };
-    vi.stubGlobal('AudioContext', vi.fn(() => audioContext));
+    vi.stubGlobal('AudioContext', vi.fn(function MockAudioContext() {
+      return audioContext;
+    }));
 
     const user = userEvent.setup();
     render(<App />);

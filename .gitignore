@@ -10,3 +10,10 @@ coverage/
 playwright-report/
 test-results/
 storybook-static/
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example

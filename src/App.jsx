@@ -37,7 +37,6 @@ import {
   replaceBlockSource,
 } from './markdownEditing';
 import { DEFAULT_THEME, useBoard } from './store';
-import { createBoardArchive, readBoardArchive } from './boardTransfer';
 import { Dustbin } from './Dustbin';
 import { Button } from './Button';
 import {
@@ -1436,7 +1435,8 @@ export function App() {
     setStatus(`${archivedNotes.length} archived ${archivedNotes.length === 1 ? 'note' : 'notes'} permanently deleted`);
   };
 
-  const exportBoard = () => {
+  const exportBoard = async () => {
+    const { createBoardArchive } = await import('./boardTransfer');
     const archive = createBoardArchive({ canvases, selectedCanvas });
     const url = URL.createObjectURL(new Blob([archive], { type: 'application/zip' }));
     const link = document.createElement('a');
@@ -1452,6 +1452,7 @@ export function App() {
     event.target.value = '';
     if (!file) return;
     try {
+      const { readBoardArchive } = await import('./boardTransfer');
       replaceBoard(readBoardArchive(await file.arrayBuffer()));
       save();
       setShowArchive(false);

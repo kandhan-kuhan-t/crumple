@@ -2,6 +2,8 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
+import { cloudflare } from "@cloudflare/vite-plugin";
+
 export default defineConfig({
   plugins: [react(), VitePWA({
     registerType: 'autoUpdate',
@@ -17,8 +19,13 @@ export default defineConfig({
         { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
       ],
     },
-  })],
-  build: { manifest: true },
+  }), cloudflare()],
+  build: {
+    manifest: true,
+    minify: 'terser',
+    target: 'es2022',
+    terserOptions: { module: true, compress: { passes: 3 } },
+  },
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test-setup.js'],

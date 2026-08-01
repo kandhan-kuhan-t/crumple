@@ -113,6 +113,15 @@ and visual-regression tests.
 
 Markdown rendering supports CommonMark plus GitHub-flavored tables, task lists, autolinks, and strikethrough. Raw HTML is ignored.
 
+## Suggestions, ideas, and next steps
+
+1. Link notes together.
+2. Hyperlink a note title from another note.
+3. Move notes by dragging the menu bar.
+4. Refactor parts of the Crumple main menu bar UI.
+5. Add a helper note covering basic Markdown rules.
+6. Allow note width and height to be increased.
+
 ## Technical shape
 
 - React 18 and Vite

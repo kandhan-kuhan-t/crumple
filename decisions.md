@@ -156,6 +156,17 @@ use this file as a task backlog or copy minor implementation details into it.
   Unknown values fall back to the default theme.
 - **Evidence:** `dda1de6`.
 
+## 2026-08-01 — Keep the Vite toolchain on one compatible major
+
+- **Decision:** Use Vite 6 with React plugin 5, PWA plugin 1, and Vitest 4 so
+  every Vite-coupled development dependency declares Vite 6 support.
+- **Why:** A mixed Vite 5/6 dependency tree prevented clean npm installs and
+  made the build and test toolchain depend on invalid peer resolutions.
+- **Alternatives considered:** Downgrading Vite to 5 and bypassing npm's peer
+  checks with `--force` or `--legacy-peer-deps`.
+- **Notes:** Production targets ES2022 and uses Terser. Backup ZIP code loads on
+  first import or export, keeping the initial bundle within its existing budget.
+
 
 ## 2026-07-31 — Place new notes in the nearest available space
 

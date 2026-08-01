@@ -54,6 +54,15 @@ If Chromium is missing, install it; do not skip the Playwright portion.
 Run the gate after the final edit, and report the exact blocker if any stage
 cannot pass.
 
+For documentation-only changes (including Markdown files such as `README.md`,
+`AGENTS.md`, and files under `docs/`) that do not alter executable code,
+configuration, dependencies, build commands, release instructions, or snapshot
+workflows, do not run `npm run check` or any browser tests. Review the diff and
+run only lightweight checks relevant to the edited documentation, such as
+`git diff --check` and verification of changed links or commands. This exception
+overrides any general documentation-only verification guidance elsewhere in the
+repository.
+
 ## Visual snapshots
 
 - Playwright specifications live in `e2e/`.
