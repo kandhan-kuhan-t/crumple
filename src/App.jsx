@@ -1176,6 +1176,22 @@ function ArchivedNote({
   const treatmentStyle = animationTreatment.surfaceOverride
     ? { '--note-surface': animationTreatment.surface }
     : {};
+  const [CrumpleBody, setCrumpleBody] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    import('./ArchivedNoteCrumple')
+      .then((module) => {
+        if (!cancelled) setCrumpleBody(() => module.ArchivedNoteCrumple);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const noteBody = <MarkdownView source={note.content} />;
+
   return (
     <article
       className={`note archived-note note-${note.color} note-treatment-${treatment}`}
@@ -1202,7 +1218,19 @@ function ArchivedNote({
           </button>
         </div>
       </header>
-      <MarkdownView source={note.content} />
+      <div className="archived-note-body">
+        {CrumpleBody ? (
+          <CrumpleBody
+            seed={note.id}
+            surfaceColor={animationTreatment.surface}
+            captureKey={`${note.id}:${note.content}:${note.color}:${treatment}`}
+          >
+            {noteBody}
+          </CrumpleBody>
+        ) : (
+          noteBody
+        )}
+      </div>
     </article>
   );
 }

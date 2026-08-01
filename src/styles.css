@@ -860,6 +860,43 @@ a:focus-visible {
 .archive-delete-confirmation .secondary-button { min-height: 34px; padding: 5px 9px; font-size: 12px; }
 
 .archived-note { position: relative; width: 100%; }
+.archived-note-body {
+  position: relative;
+  flex: 1;
+  min-height: 166px;
+  display: flex;
+  flex-direction: column;
+}
+.archived-note-crumple {
+  position: relative;
+  flex: 1;
+  min-height: 166px;
+  display: grid;
+  grid-template-rows: minmax(166px, auto);
+}
+.archived-note-crumple__content,
+.archived-note-crumple__shader {
+  grid-area: 1 / 1;
+  min-height: 166px;
+}
+.archived-note-crumple__content {
+  width: 100%;
+}
+.archived-note-crumple__content--hidden {
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.archived-note-crumple__shader {
+  z-index: 1;
+  width: 100%;
+}
+.archived-note-crumple__shader canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
 .archived-note-actions { display: flex; align-items: center; gap: 5px; }
 .empty-board { margin: 40px; }
 
