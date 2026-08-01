@@ -48,9 +48,7 @@
 
 .note-treatment-hard-candy .move-handle,
 .note-treatment-hard-candy .note-actions button {
-  border: 1px solid #ffffff69;
-  background: #ffffff2e;
-  box-shadow: inset 0 2px #ffffff70, 0 2px 0 #00000018;
+  border-radius: 50%;
 }
 
 .note-treatment-marshmallow {
@@ -81,8 +79,7 @@
 
 .note-treatment-marshmallow .move-handle,
 .note-treatment-marshmallow .note-actions button {
-  border-radius: 999px;
-  box-shadow: inset 0 1px #ffffff78;
+  border-radius: 50%;
 }
 
 .note-treatment-figjam-workshop {

@@ -174,9 +174,8 @@ export function ColorMenu() {
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
-        <button className="icon-button" type="button" aria-label={`Choose note color: ${selectedLabel}`}>
+        <button className="icon-button palette-button" type="button" aria-label={`Choose note color: ${selectedLabel}`}>
           <Palette size={17} />
-          Choose color
         </button>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
@@ -206,7 +205,9 @@ export function AppearanceMenu() {
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
         <button className="icon-button palette-button" type="button" aria-label="Choose accent color">
-          <Paintbrush size={18} />
+          <span className="palette-button-icon" aria-hidden="true">
+            <Paintbrush size={18} strokeWidth={2.2} />
+          </span>
         </button>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
@@ -269,11 +270,22 @@ export function NotePreview({
           <button type="button" aria-label="Redo note edit" disabled>
             <Redo2 size={16} />
           </button>
-          <button type="button" aria-label={archived ? 'Restore note' : 'Unpin note'}>
-            {archived ? <Pin size={16} /> : <PinOff size={16} />}
-          </button>
           {!archived && (
-            <button type="button" aria-label="Archive note">
+            <button type="button" className="gamepad-button--palette" aria-label="Change note color">
+              <Palette size={17} />
+            </button>
+          )}
+          {archived ? (
+            <>
+              <button type="button" className="delete-note-permanently" aria-label="Delete permanently">
+                <X size={15} />
+              </button>
+              <button type="button" className="restore-note" aria-label="Restore">
+                <Pin size={15} />
+              </button>
+            </>
+          ) : (
+            <button type="button" className="gamepad-button--danger" aria-label="Archive note">
               <X size={17} />
             </button>
           )}
