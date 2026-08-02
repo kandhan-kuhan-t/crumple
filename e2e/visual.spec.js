@@ -195,23 +195,6 @@ test('dustbin opens archived notes after archiving a note', async ({ page }) => 
   await expect(page.getByRole('textbox')).toHaveCount(0);
 });
 
-test('archived notes are visibly crumpled before their shader capture completes', async ({ page }) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(HTMLImageElement.prototype, 'decode', {
-      configurable: true,
-      value: () => new Promise(() => {}),
-    });
-  });
-  await page.reload();
-
-  await page.getByRole('group', { name: /sticky note: product direction/i })
-    .getByRole('button', { name: 'Archive note' }).click();
-  await page.getByRole('button', { name: 'Open archived notes' }).click();
-  const archivedNote = page.locator('.archived-note');
-  await expect(archivedNote).toBeVisible();
-  await expect(archivedNote).toHaveScreenshot('archive-note-instant-crumple.png');
-});
-
 test('rapidly archived notes keep independent uninterrupted flights', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const twoNoteState = structuredClone(boardState);

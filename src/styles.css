@@ -912,10 +912,6 @@ a:focus-visible {
 .archived-note-crumple--capturing {
   isolation: isolate;
   overflow: hidden;
-  clip-path: polygon(1% 1%, 95% 0, 100% 7%, 99% 91%, 94% 100%, 6% 99%, 0 94%, 0 6%);
-  box-shadow:
-    inset 12px 8px 18px #fff8,
-    inset -15px -11px 22px #69501452;
 }
 .archived-note--capturing::after,
 .archived-note-crumple--capturing::after {
@@ -924,15 +920,13 @@ a:focus-visible {
   z-index: 1;
   inset: 0;
   pointer-events: none;
-  opacity: 1;
+  opacity: .48;
   mix-blend-mode: multiply;
   background:
-    linear-gradient(142deg, transparent 0 29%, #ffffffa8 31% 35%, #453414a3 37% 40%, transparent 43%),
-    linear-gradient(28deg, transparent 0 39%, #4837168c 42% 45%, #fff9 48% 51%, transparent 54%),
-    linear-gradient(166deg, transparent 0 59%, #5a451d72 62% 64%, #fff8 67% 69%, transparent 72%),
-    radial-gradient(ellipse at 78% 19%, #4a3d1c85, transparent 39%),
-    radial-gradient(ellipse at 18% 85%, #fff9, transparent 36%),
-    repeating-linear-gradient(104deg, transparent 0 17px, #ffffff61 19px 20px, transparent 22px 38px);
+    linear-gradient(138deg, transparent 36%, #ffffff70 46%, #40361f3d 49%, transparent 58%),
+    linear-gradient(24deg, transparent 43%, #3b301b36 49%, #ffffff66 52%, transparent 60%),
+    radial-gradient(ellipse at 76% 20%, #4a3d1c3d, transparent 42%),
+    repeating-linear-gradient(104deg, transparent 0 18px, #ffffff26 19px 20px, transparent 21px 38px);
 }
 .archived-note-actions { position: relative; z-index: 2; display: flex; align-items: center; gap: 5px; }
 .empty-board { margin: 40px; }
