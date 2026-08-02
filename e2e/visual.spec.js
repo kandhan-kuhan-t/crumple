@@ -54,6 +54,15 @@ test('rendered note baseline', async ({ page }) => {
   await page.screenshot({ path: screenshotPath('note-rendered-desktop.png'), fullPage: true });
 });
 
+test('sticky-note action buttons are compact translucent controls', async ({ page }) => {
+  const note = page.getByRole('group', { name: /sticky note: product direction/i });
+  const archiveButton = note.getByRole('button', { name: 'Archive note' });
+
+  await expect(archiveButton).toHaveCSS('--gamepad-size', '24px');
+  await expect(archiveButton).toHaveCSS('backdrop-filter', /blur\(10px\)/);
+  await expect(archiveButton).toHaveScreenshot('note-archive-control.png');
+});
+
 test('top bar uses the pinned-note logo mark', async ({ page }) => {
   const logo = page.locator('.brand-mark');
 
