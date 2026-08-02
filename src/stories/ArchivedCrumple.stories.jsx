@@ -52,21 +52,24 @@ function ArchivedCrumplePreview({
 }) {
   const surfaceColor = surfaceByColor[color] ?? surfaceByColor.sun;
   return (
-    <article className={`note note-${color} archived-note`} style={{ position: 'relative', width: 300 }}>
-      <header className="note-bar">
-        <span>Archived note</span>
-      </header>
-      <div className="archived-note-body">
-        <ArchivedNoteCrumple
-          seed={seed}
-          surfaceColor={surfaceColor}
-          captureKey={`${seed}:${content}:${color}`}
-          shaderParams={shaderParams}
-        >
+    <ArchivedNoteCrumple
+      as="article"
+      className="archived-note"
+      style={{ position: 'relative', width: 300 }}
+      seed={seed}
+      surfaceColor={surfaceColor}
+      captureKey={`${seed}:${content}:${color}`}
+      shaderParams={shaderParams}
+    >
+      <div className={`note note-${color}`}>
+        <header className="note-bar">
+          <span>Archived note</span>
+        </header>
+        <div className="archived-note-body">
           <MarkdownView source={content} onEdit={() => {}} />
-        </ArchivedNoteCrumple>
+        </div>
       </div>
-    </article>
+    </ArchivedNoteCrumple>
   );
 }
 

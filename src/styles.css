@@ -786,8 +786,8 @@ a:focus-visible {
   grid-auto-rows: max-content;
   align-content: start;
   align-items: start;
-  justify-content: space-between;
-  gap: 12px 0;
+  justify-content: start;
+  gap: 24px;
   overflow: auto;
   min-height: 0;
   padding: 24px;
@@ -869,18 +869,23 @@ a:focus-visible {
 }
 .archived-note-crumple {
   position: relative;
-  flex: 1;
-  min-height: 166px;
+  width: 100%;
+  min-height: 210px;
   display: grid;
-  grid-template-rows: minmax(166px, auto);
+  grid-template-rows: minmax(210px, auto);
 }
 .archived-note-crumple__content,
 .archived-note-crumple__shader {
   grid-area: 1 / 1;
-  min-height: 166px;
+  min-height: 210px;
 }
 .archived-note-crumple__content {
   width: 100%;
+}
+.archived-note-crumple__content > .note {
+  position: relative;
+  width: 100%;
+  max-height: none;
 }
 .archived-note-crumple__content--hidden {
   opacity: 0;
@@ -897,7 +902,33 @@ a:focus-visible {
   width: 100% !important;
   height: 100% !important;
 }
-.archived-note-actions { display: flex; align-items: center; gap: 5px; }
+.archived-note-crumple__controls {
+  position: absolute;
+  z-index: 2;
+  top: 5px;
+  right: 7px;
+}
+.archived-note--capturing,
+.archived-note-crumple--capturing {
+  isolation: isolate;
+  overflow: hidden;
+}
+.archived-note--capturing::after,
+.archived-note-crumple--capturing::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  opacity: .48;
+  mix-blend-mode: multiply;
+  background:
+    linear-gradient(138deg, transparent 36%, #ffffff70 46%, #40361f3d 49%, transparent 58%),
+    linear-gradient(24deg, transparent 43%, #3b301b36 49%, #ffffff66 52%, transparent 60%),
+    radial-gradient(ellipse at 76% 20%, #4a3d1c3d, transparent 42%),
+    repeating-linear-gradient(104deg, transparent 0 18px, #ffffff26 19px 20px, transparent 21px 38px);
+}
+.archived-note-actions { position: relative; z-index: 2; display: flex; align-items: center; gap: 5px; }
 .empty-board { margin: 40px; }
 
 @media (max-width: 760px) {

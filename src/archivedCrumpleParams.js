@@ -34,7 +34,7 @@ export const ARCHIVED_CRUMPLE_DEFAULTS = {
   foldCount: 12,
   fade: 0.04,
   drops: 0.04,
-  scale: 0.72,
+  scale: 1,
   fit: 'cover',
   speed: 0,
   frame: 0,

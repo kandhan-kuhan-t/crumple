@@ -8,6 +8,10 @@ export function ArchivedNoteCrumple({
   surfaceColor,
   captureKey,
   shaderParams = {},
+  as: Container = 'div',
+  className = '',
+  style,
+  controls,
   children,
 }) {
   const contentRef = useRef(null);
@@ -54,7 +58,10 @@ export function ArchivedNoteCrumple({
   const showShader = Boolean(image) && !failed;
 
   return (
-    <div className="archived-note-crumple">
+    <Container
+      className={`archived-note-crumple${showShader ? '' : ' archived-note-crumple--capturing'}${className ? ` ${className}` : ''}`}
+      style={style}
+    >
       <div
         ref={contentRef}
         className={`archived-note-crumple__content${showShader ? ' archived-note-crumple__content--hidden' : ''}`}
@@ -71,6 +78,7 @@ export function ArchivedNoteCrumple({
           />
         </div>
       ) : null}
-    </div>
+      {controls ? <div className="archived-note-crumple__controls">{controls}</div> : null}
+    </Container>
   );
 }

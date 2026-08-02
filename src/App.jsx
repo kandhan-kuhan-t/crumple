@@ -1191,47 +1191,62 @@ function ArchivedNote({
   }, []);
 
   const noteBody = <MarkdownView source={note.content} />;
+  const actions = (
+    <div className="archived-note-actions">
+      <button
+        className="delete-note-permanently"
+        type="button"
+        aria-label="Delete permanently"
+        onClick={(event) => onDelete(note, event.currentTarget)}
+      >
+        <X size={15} />
+      </button>
+      <button
+        className="restore-note"
+        type="button"
+        aria-label="Restore"
+        onClick={(event) => onRestore(note, event.currentTarget)}
+      >
+        <Pin size={15} />
+      </button>
+    </div>
+  );
 
   return (
-    <article
-      className={`note archived-note note-${note.color} note-treatment-${treatment}`}
-      style={{ ...position, ...treatmentStyle }}
-    >
-      <header className="note-bar">
-        <PinOff size={17} aria-label="Archived" />
-        <div className="archived-note-actions">
-          <button
-            className="delete-note-permanently"
-            type="button"
-            aria-label="Delete permanently"
-            onClick={(event) => onDelete(note, event.currentTarget)}
-          >
-            <X size={15} />
-          </button>
-          <button
-            className="restore-note"
-            type="button"
-            aria-label="Restore"
-            onClick={(event) => onRestore(note, event.currentTarget)}
-          >
-            <Pin size={15} />
-          </button>
-        </div>
-      </header>
-      <div className="archived-note-body">
-        {CrumpleBody ? (
-          <CrumpleBody
-            seed={note.id}
-            surfaceColor={animationTreatment.surface}
-            captureKey={`${note.id}:${note.content}:${note.color}:${treatment}`}
-          >
+    CrumpleBody ? (
+      <CrumpleBody
+        as="article"
+        className="archived-note"
+        style={{ ...position, ...treatmentStyle }}
+        seed={note.id}
+        surfaceColor={animationTreatment.surface}
+        captureKey={`${note.id}:${note.content}:${note.color}:${treatment}`}
+        controls={actions}
+      >
+        <div
+          className={`note note-${note.color} note-treatment-${treatment}`}
+          style={position}
+        >
+          <header className="note-bar">
+            <PinOff size={17} aria-label="Archived" />
+          </header>
+          <div className="archived-note-body">
             {noteBody}
-          </CrumpleBody>
-        ) : (
-          noteBody
-        )}
-      </div>
-    </article>
+          </div>
+        </div>
+      </CrumpleBody>
+    ) : (
+      <article
+        className={`note archived-note archived-note--capturing note-${note.color} note-treatment-${treatment}`}
+        style={{ ...position, ...treatmentStyle }}
+      >
+        <header className="note-bar">
+          <PinOff size={17} aria-label="Archived" />
+          {actions}
+        </header>
+        <div className="archived-note-body">{noteBody}</div>
+      </article>
+    )
   );
 }
 
@@ -1395,7 +1410,7 @@ export function App() {
   };
 
   const restoreWithFlight = (note, origin) => {
-    const sourceNote = origin.closest('.note');
+    const sourceNote = origin.closest('.archived-note') ?? origin.closest('.note');
     const source = sourceNote?.getBoundingClientRect();
     const topbar = topbarRef.current?.getBoundingClientRect();
     const id = `restore-${note.id}-${Date.now()}-${Math.random()}`;
@@ -1409,7 +1424,7 @@ export function App() {
         noteId: note.id,
         treatment: {
           ...noteAnimationTreatment(selectedNoteTreatment.id, note.color),
-          surface: getComputedStyle(sourceNote).backgroundColor,
+          surface: noteAnimationTreatment(selectedNoteTreatment.id, note.color).surface,
         },
         color: note.color,
         title: readableLines[0] ?? 'Untitled note',
@@ -1431,7 +1446,7 @@ export function App() {
   };
 
   const deleteWithBurn = (note, origin) => {
-    const sourceNote = origin.closest('.note');
+    const sourceNote = origin.closest('.archived-note') ?? origin.closest('.note');
     const source = sourceNote?.getBoundingClientRect();
     const id = `burn-${note.id}-${Date.now()}-${Math.random()}`;
     if (source) {
@@ -1440,7 +1455,7 @@ export function App() {
         note,
         treatment: {
           ...noteAnimationTreatment(selectedNoteTreatment.id, note.color),
-          surface: getComputedStyle(sourceNote).backgroundColor,
+          surface: noteAnimationTreatment(selectedNoteTreatment.id, note.color).surface,
         },
         seed: window.__CRUMPLE_BURN_SEED__ ?? id,
         sourceX: source.left + source.width / 2,

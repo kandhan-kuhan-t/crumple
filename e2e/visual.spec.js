@@ -296,8 +296,7 @@ test('archived notes retain their stable slots when another note is restored', a
   const firstBox = await firstNote.boundingBox();
   const beforeRestore = await laterNote.boundingBox();
   expect(firstBox.x - archiveBox.x).toBeCloseTo(24, 0);
-  expect(archiveBox.x + archiveBox.width - beforeRestore.x - beforeRestore.width)
-    .toBeCloseTo(24, 0);
+  expect(beforeRestore.x - firstBox.x - firstBox.width).toBeCloseTo(24, 0);
   await expect(archive).toHaveScreenshot('archive-board.png');
   await page.screenshot({ path: screenshotPath('archive-board-desktop.png'), fullPage: true });
 
