@@ -156,6 +156,26 @@ use this file as a task backlog or copy minor implementation details into it.
   Unknown values fall back to the default theme.
 - **Evidence:** `dda1de6`.
 
+## 2026-08-03 — Cache shader-ready archived-note captures without flashing a plain card
+
+- **Decision:** Keep the existing DOM-derived shader texture for archived notes,
+  but cache each decoded capture in memory by note content, color, treatment,
+  rendered dimensions, and device pixel ratio. A cold cache reserves the card
+  geometry while hidden until the texture is ready; a warm cache renders the
+  shader in the first paint. A failed capture falls back to a readable, usable
+  unshaded note.
+- **Why:** The archive must retain the established crumpled appearance and
+  source text without visibly changing from a plain sticky note after opening.
+  Reusing a decoded texture removes repeat capture work without persisting
+  derived images or changing canonical Markdown.
+- **Alternatives considered:** A CSS crumple placeholder, an always-on shader
+  over live DOM content, storing rendered images in board data, and delaying
+  the archive state transition until capture completion.
+- **Notes:** The cache is intentionally session-only and bounded to 50 images.
+  Its key invalidates on source, surface, treatment, dimensions, or pixel-ratio
+  changes. Playwright covers cold, warm, and failed-capture behavior alongside
+  the visual baseline.
+
 
 ## 2026-07-31 — Place new notes in the nearest available space
 

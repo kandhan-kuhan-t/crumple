@@ -887,6 +887,11 @@ a:focus-visible {
   width: 100%;
   max-height: none;
 }
+.archived-note--loading,
+.archived-note-crumple--pending {
+  opacity: 0;
+  pointer-events: none;
+}
 .archived-note-crumple__content--hidden {
   opacity: 0;
   pointer-events: none;
@@ -896,6 +901,7 @@ a:focus-visible {
 .archived-note-crumple__shader {
   z-index: 1;
   width: 100%;
+  pointer-events: none;
 }
 .archived-note-crumple__shader canvas {
   display: block;

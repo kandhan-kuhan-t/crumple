@@ -195,6 +195,69 @@ test('dustbin opens archived notes after archiving a note', async ({ page }) => 
   await expect(page.getByRole('textbox')).toHaveCount(0);
 });
 
+test('cold archive captures stay hidden rather than flashing an uncrumpled note', async ({ page }) => {
+  await page.addInitScript(() => {
+    const decode = HTMLImageElement.prototype.decode;
+    Object.defineProperty(HTMLImageElement.prototype, 'decode', {
+      configurable: true,
+      value() {
+        return this.src.startsWith('data:image/png') ? new Promise(() => {}) : decode.call(this);
+      },
+    });
+  });
+  await page.reload();
+
+  await page.getByRole('group', { name: /sticky note: product direction/i })
+    .getByRole('button', { name: 'Archive note' }).click();
+  await page.getByRole('button', { name: 'Open archived notes' }).click();
+
+  const archivedNote = page.locator('.archived-note');
+  await expect(archivedNote).toHaveAttribute('aria-busy', 'true');
+  await expect(archivedNote).toHaveCSS('opacity', '0');
+  await expect(archivedNote.locator('.archived-note-crumple__shader canvas')).toHaveCount(0);
+});
+
+test('warm archive captures open immediately with the original note content and geometry', async ({ page }) => {
+  const note = page.getByRole('group', { name: /sticky note: product direction/i });
+  const noteBox = await note.boundingBox();
+  await note.getByRole('button', { name: 'Archive note' }).click();
+  await page.getByRole('button', { name: 'Open archived notes' }).click();
+
+  const archivedNote = page.locator('.archived-note');
+  const shader = archivedNote.locator('.archived-note-crumple__shader canvas');
+  await expect(shader).toBeVisible();
+  await expect(archivedNote.getByRole('heading', { name: 'Product direction' })).toBeVisible();
+  await expect(archivedNote.getByText('Keep the canvas calm while editing one block at a time.')).toBeVisible();
+  const archivedBox = await archivedNote.boundingBox();
+  expect(archivedBox.width).toBeCloseTo(noteBox.width, 0);
+  expect(Math.abs(archivedBox.height - noteBox.height)).toBeLessThanOrEqual(1);
+  await expect(archivedNote).toHaveScreenshot('archive-note-crumpled.png');
+
+  await page.getByRole('button', { name: 'Close archive' }).click();
+  await page.getByRole('button', { name: 'Open archived notes' }).click();
+  await expect(shader).toBeVisible({ timeout: 100 });
+  await expect(archivedNote).not.toHaveAttribute('aria-busy', 'true');
+});
+
+test('archive capture failures retain a readable, usable note', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(HTMLCanvasElement.prototype, 'toDataURL', {
+      configurable: true,
+      value: () => 'data:image/png;base64,',
+    });
+  });
+  await page.reload();
+
+  await page.getByRole('group', { name: /sticky note: product direction/i })
+    .getByRole('button', { name: 'Archive note' }).click();
+  await page.getByRole('button', { name: 'Open archived notes' }).click();
+
+  const archivedNote = page.locator('.archived-note');
+  await expect(archivedNote.getByRole('heading', { name: 'Product direction' })).toBeVisible();
+  await expect(archivedNote.getByRole('button', { name: 'Restore' })).toBeVisible();
+  await expect(archivedNote.locator('.archived-note-crumple__shader canvas')).toHaveCount(0);
+});
+
 test('rapidly archived notes keep independent uninterrupted flights', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const twoNoteState = structuredClone(boardState);
@@ -290,6 +353,7 @@ test('archived notes retain their stable slots when another note is restored', a
   await expect(page.getByRole('region', { name: 'Default canvas' })).toBeVisible();
 
   const archive = page.getByRole('region', { name: 'Default archive canvas' });
+  await expect(archive.locator('.archived-note-crumple__shader canvas')).toHaveCount(2);
   const firstNote = page.locator('.archived-note').filter({ hasText: 'Product direction' });
   const laterNote = page.locator('.archived-note').filter({ hasText: 'Later note' });
   const archiveBox = await archive.boundingBox();

@@ -48,6 +48,8 @@ import {
   noteTreatment as resolveNoteTreatment,
 } from './noteTreatments';
 
+const archivedCrumpleModule = import('./ArchivedNoteCrumple');
+
 const COLORS = [
   { id: 'sun', label: 'Yellow' },
   { id: 'blush', label: 'Pink' },
@@ -1180,7 +1182,7 @@ function ArchivedNote({
 
   useEffect(() => {
     let cancelled = false;
-    import('./ArchivedNoteCrumple')
+    archivedCrumpleModule
       .then((module) => {
         if (!cancelled) setCrumpleBody(() => module.ArchivedNoteCrumple);
       })
@@ -1237,7 +1239,7 @@ function ArchivedNote({
       </CrumpleBody>
     ) : (
       <article
-        className={`note archived-note archived-note--capturing note-${note.color} note-treatment-${treatment}`}
+        className={`note archived-note archived-note--loading note-${note.color} note-treatment-${treatment}`}
         style={{ ...position, ...treatmentStyle }}
       >
         <header className="note-bar">

@@ -7,18 +7,6 @@ function hashSeed(value) {
   return hash >>> 0;
 }
 
-function shadeHex(hex, amount) {
-  const normalized = hex.replace('#', '');
-  const rgb = normalized.length >= 6 ? normalized.slice(0, 6) : normalized;
-  const value = Number.parseInt(rgb, 16);
-  if (Number.isNaN(value)) return '#6b6250';
-  const clamp = (channel) => Math.min(255, Math.max(0, channel + Math.round(255 * amount)));
-  const r = clamp(value >> 16);
-  const g = clamp((value >> 8) & 0xff);
-  const b = clamp(value & 0xff);
-  return `#${((r << 16) | (g << 8) | b).toString(16).padStart(6, '0')}`;
-}
-
 export function archivedCrumpleSeed(seed) {
   return (hashSeed(seed) % 100000) / 100;
 }
@@ -48,7 +36,7 @@ export function archivedCrumpleParams(seed, surfaceColor = '#ffec99', overrides 
     ...ARCHIVED_CRUMPLE_DEFAULTS,
     seed: archivedCrumpleSeed(seed),
     colorBack: opaqueSurface,
-    colorFront: shadeHex(opaqueSurface, -0.24),
+    colorFront: opaqueSurface,
     ...overrides,
   };
 }
